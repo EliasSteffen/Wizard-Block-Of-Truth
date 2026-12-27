@@ -98,6 +98,9 @@ final class Demo {
     try playRound(&running, bets: true, tricks: false, finalize: false)
     try store("tricks", running, daysAgo: 0.01)
     try store("bets", make(name("Freitagsrunde", "Friday table"), crew, rules: anniversary, rounds: 5), daysAgo: 1)
+    if ProcessInfo.processInfo.environment["SCREEN"] == "guests" {
+      try store("g1", make("Card club", ["Ida", "Paul", "Rosa"], rules: anniversary), daysAgo: 0.1)
+    }
     try container.mainContext.save()
   }
 

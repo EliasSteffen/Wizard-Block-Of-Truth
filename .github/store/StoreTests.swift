@@ -153,6 +153,23 @@ final class StoreTests: XCTestCase {
     shoot("play-over")
   }
 
+  /// The orb knows people from earlier games: it has a favorite before the first round is over.
+  func testOrb() {
+    continueAfterFailure = true
+    start("dark", screen: "guests")
+    for (index, last) in ["Card club", "Cabin night"].enumerated() {
+      tap("", last)
+      tap("", "Same table again")
+      tap("", "Deal the first round")
+      check(has("Round 1 of"), "\(last): round 1")
+      check(has("orb", 10), "\(last): the orb already knows them: \(labels().filter { $0.contains("orb") })")
+      shoot("orb-\(index)")
+      let orb = app.buttons.matching(NSPredicate(format: "label CONTAINS 'orb'")).firstMatch
+      if orb.exists { orb.tap(); sleep(2); shoot("orb-sheet-\(index)"); tap("", "Done") }
+      back()
+    }
+  }
+
   func seat(_ name: String) -> XCUIElement {
     app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND (label CONTAINS ', seat' OR label CONTAINS ', deals')", name)).firstMatch
   }
