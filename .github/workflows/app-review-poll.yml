@@ -1,0 +1,28 @@
+# Asks Apple hourly for the review result. app-store.yml enables this workflow while a release pull request is with Apple;
+# afterwards it disables itself. Do not rename the file.
+name: Apple review poll
+
+on:
+  schedule:
+    # Not on the full hour, scheduled runs often start late then
+    - cron: '13 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  statuses: write
+  actions: write
+
+concurrency:
+  group: app-review-poll
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    name: Apple review
+    uses: EliasSteffen/App-Store-App-Release-Template/.github/workflows/app-review-poll.yml@cc661107d91554ca1b9df5fe502eacdd50668d0b
+    secrets:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}

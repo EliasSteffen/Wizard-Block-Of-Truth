@@ -15,3 +15,10 @@ build/
 *.mobileprovision
 *.ipa
 *.xcarchive/
+
+# Created by the release pipeline ("What's New" comes from release-notes.json)
+.pipeline/
+fastlane/metadata/*/release_notes.txt
+# Contact data for Apple's review stays in App Store Connect; it doesn't belong in a public repo
+fastlane/metadata/review_information/
+fastlane/metadata/trade_representative_contact_information/

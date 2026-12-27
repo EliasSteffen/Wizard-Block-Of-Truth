@@ -1,0 +1,15 @@
+{
+  "bundleId": "de.elias-steffen.WizardBlockOfTruth",
+  "versionFile": "version.json",
+  "releaseNotes": "release-notes.json",
+  "ios": {
+    "project": "Wizard-Block-Of-Truth.xcodeproj",
+    "scheme": "Wizard Block of Truth",
+    "infoPlist": "Wizard-Block-Of-Truth/Info.plist"
+  },
+  "commands": {
+    "check": "swift test"
+  },
+  "deployWorkflow": "release.yml",
+  "requiredChecks": ["test"]
+}

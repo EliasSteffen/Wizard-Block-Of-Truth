@@ -1,0 +1,52 @@
+[
+  {
+    "version": "1.2.0",
+    "date": "2026-11",
+    "title": { "de": "Neu in 1.2", "en": "What's new in 1.2" },
+    "highlights": [
+      {
+        "de": "Frühere Runden korrigieren: Gebote, Stiche, Bombe und Wolke jeder abgeschlossenen Runde ändern; die Gesamtpunkte werden automatisch neu berechnet.",
+        "en": "Correct earlier rounds: edit bids, tricks, Bomb and Cloud of any finished round; totals are recalculated automatically."
+      },
+      {
+        "de": "Neue Hausregel: In der ersten Runde dürfen die Gebote der Handgröße entsprechen.",
+        "en": "New house rule: the bids in the first round may add up to the hand size."
+      },
+      {
+        "de": "Mehrere iPhones überarbeitet: Hosts erscheinen sofort, Geräte verbinden sich nach der Bildschirmsperre automatisch neu, Gäste erhalten klare Rückmeldungen und der Host ordnet Plätze und Namen in der Lobby.",
+        "en": "Rebuilt multi-phone play: instant host discovery, automatic reconnect after screen lock, clear feedback for guests, and seat/name arrangement by the host in the lobby."
+      },
+      {
+        "de": "Sitzungen mit mehreren iPhones enden sauber mit dem Spiel; Gäste behalten den Endstand.",
+        "en": "Multi-phone sessions end cleanly when the game is finished; guests keep the final scoreboard."
+      },
+      {
+        "de": "Hinweis, wenn eine neue Version im App Store ist, und die App lässt sich in den Einstellungen bewerten.",
+        "en": "Update notice when a new version is available in the App Store, and a way to rate the app in Settings."
+      }
+    ]
+  },
+  {
+    "version": "1.1.0",
+    "date": "2026-05",
+    "title": { "en": "What's new in 1.1" },
+    "highlights": [
+      { "en": "Local multiplayer on the same Wi-Fi network (host and guests)." },
+      { "en": "Guests join with a session code and choose their player name." },
+      { "en": "Host is the source of truth for rounds, scoring, and all player inputs." },
+      { "en": "Clearer bet and trick entry, including validation when bets must not equal hand size." },
+      { "en": "Per-player round history from the scoreboard." },
+      { "en": "Appearance and language settings (English and German)." }
+    ]
+  },
+  {
+    "version": "1.0.0",
+    "date": "2026-03",
+    "title": { "en": "The first version" },
+    "highlights": [
+      { "en": "Digital score sheet for Wizard: bids, tricks, and round scoring." },
+      { "en": "Games for 2–6 players with saved history on device." },
+      { "en": "Round flow with dealer rotation and optional cloud-card handling." }
+    ]
+  }
+]

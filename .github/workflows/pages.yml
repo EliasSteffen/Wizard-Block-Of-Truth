@@ -1,35 +1,32 @@
+# Website (site/): pull requests only build it. On release it is deployed to GitHub Pages: by release.yml after a release, or
+# by hand (Run workflow on release).
 name: Deploy GitHub Pages
 
 on:
-  push:
-    branches:
-      - main
+  workflow_call:
+  pull_request:
     paths:
       - "site/**"
+      - "release-notes.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Never cancels a running deployment; pull requests don't queue behind it
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
+    name: Build site
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -48,10 +45,24 @@ jobs:
           cp -R site/dist/. _site/
 
       - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/release'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
+  deploy:
+    name: Deploy
+    needs: build
+    if: github.ref == 'refs/heads/release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

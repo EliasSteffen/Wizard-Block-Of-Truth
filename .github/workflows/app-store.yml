@@ -1,0 +1,31 @@
+# Submits a pull request to release to Apple. Run workflow on release only uploads the store texts.
+# Do not rename the file: the pipeline looks here for the last submission.
+name: App Store
+
+on:
+  pull_request:
+    branches: [release]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, labeled, unlabeled]
+  workflow_dispatch:
+    inputs:
+      screenshots:
+        description: Also upload the screenshots (replaces the current ones)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write
+  statuses: write
+  pull-requests: write
+
+jobs:
+  store:
+    name: App Store
+    uses: EliasSteffen/App-Store-App-Release-Template/.github/workflows/app-store.yml@cc661107d91554ca1b9df5fe502eacdd50668d0b
+    with:
+      screenshots: ${{ inputs.screenshots || false }}
+    secrets:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}

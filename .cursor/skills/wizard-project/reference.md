@@ -44,9 +44,9 @@ Tests/
 | Path | Purpose |
 |------|---------|
 | `site/` | Astro marketing / support / privacy site (builds to GitHub Pages) |
-| `.github/workflows/` | CI: `pages.yml` deploys `site/`; `ios.yml` runs `swift test` + an unsigned iOS Simulator build on every push/PR and, on every push to `main`, archives, uploads to TestFlight and syncs the App Store texts (README → Release pipeline) |
-| `scripts/asc-*.ts`, `ci/ExportOptions.plist` | Release pipeline: App Store Connect pre-flight, upload and metadata sync (Node, run directly with `node`), signed export options |
-| `fastlane/metadata/<locale>/` | App Store texts (description, promotional text, release notes) synced by `ios.yml`; fastlane itself is not used |
+| `.github/workflows/`, `app-release.json` | Release pipeline: short workflows that call the shared repo App-Store-App-Release-Template. Branches `develop` (next version, TestFlight on every push) and `release` (live; a pull request to it submits to Apple). README → Release pipeline |
+| `version.json`, `release-notes.json` | App version (set by the pipeline) and release notes for App Store and website |
+| `fastlane/` | App Store texts per locale; only locale folders may be in `fastlane/metadata`. `release_notes.txt` is generated from `release-notes.json` |
 | `Assets/icon.png` | App icon source asset |
 
 ## Docs in repo

@@ -1,0 +1,24 @@
+# Unit tests for pull requests. Before every TestFlight upload the pipeline runs them again (app-release.json → commands.check).
+name: Tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Required check "test". Skipped (counts as passed) for pull requests to release: that code was tested before its upload.
+  test:
+    name: test
+    if: github.event_name != 'pull_request' || github.base_ref != 'release'
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test

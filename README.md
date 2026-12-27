@@ -66,93 +66,83 @@ The modern score sheet for Wizard nights. Replace paper chaos with a fast, trans
 ### Project structure
 
 ```
-Sources/       App source code (Swift)
-Tests/         Unit tests
-Assets/        App assets
-fastlane/      App Store texts per locale (synced by the release pipeline; fastlane itself is not used)
-scripts/       App Store Connect scripts for the release pipeline (Node, no dependencies)
-ci/            ExportOptions.plist for the signed App Store export
-screenshots/   App Store screenshots
-site/          Marketing website (Astro, GitHub Pages)
+Sources/            App source code (Swift)
+Tests/              Unit tests
+Assets/             App assets
+app-release.json    Settings for the release pipeline
+version.json        App version
+release-notes.json  Release notes for the App Store and the website
+fastlane/           App Store texts per locale
+screenshots/        App Store screenshots
+site/               Marketing website (Astro, GitHub Pages)
 ```
 
 ---
 
 ## 🚀 Release pipeline
 
-`.github/workflows/ios.yml` runs on GitHub's `macos-26` runners.
+Build, TestFlight, submission to Apple, versions and tags come from the shared pipeline [App-Store-App-Release-Template](https://github.com/EliasSteffen/App-Store-App-Release-Template) (documented there, in German). This repo only contains short workflows that call it and [`app-release.json`](app-release.json) with the settings of this app.
 
-| Trigger | `test` job | `release` job |
-| :--- | :--- | :--- |
-| Push to any branch, pull request | `swift test` + unsigned iOS Simulator build of the Xcode app target | – |
-| Push to `main` | ✓ | archive, sign, upload to TestFlight, sync App Store texts |
-| *Actions → iOS → Run workflow* | ✓ | if **Upload** is checked (default), from the selected branch |
-
-- The Simulator build compiles the Xcode project, not the SPM package: code that uses a Swift file missing from `project.pbxproj` fails here, even though `swift test` passes.
-- Pushes that only touch `site/**`, `*.md`, `screenshots/**` or `.github/workflows/pages.yml` don't start the workflow.
-- On `main` a running release is never cancelled (the next push waits); on other branches a newer push cancels the older run.
-- **Every push to `main` produces a new TestFlight build** as long as the version in `MARKETING_VERSION` is not released yet.
-
-What the `release` job does:
-
-1. **Pre-flight** (`scripts/asc-check.ts`): checks the API key and that the app (bundle id from the project) exists, looks up the App Store version for `MARKETING_VERSION` and picks the build number = highest build number in App Store Connect (all versions, TestFlight included) + 1. If that version, or a higher one, is already released, the job stops here with a warning and stays green – bump `MARKETING_VERSION`.
-2. **Archive** with cloud-managed signing through the API key (`-allowProvisioningUpdates`). Version and build number are passed as `xcodebuild` overrides; nothing is committed back to the repo.
-3. **Export** the signed `.ipa` with `ci/ExportOptions.plist` (the workflow fills in the team ID).
-4. **Upload** (`scripts/asc-upload.ts`) through the App Store Connect API (`buildUploads`) and wait for Apple's processing; Apple's error messages end up in the log. Xcode's own upload is not used because it rejects team keys with "Cannot verify client's JWT headers".
-5. **App Store texts** (`scripts/asc-metadata.ts`): finds or creates the App Store version for `MARKETING_VERSION` and writes, for every locale folder in `fastlane/metadata/` (`de-DE`, `en-GB`, …):
-
-   | File | App Store Connect field |
-   | :--- | :--- |
-   | `description.txt` | Description |
-   | `promotional_text.txt` | Promotional Text |
-   | `release_notes.txt` | What's New in This Version |
-
-   Missing or empty files leave the field in App Store Connect untouched. Once Apple has processed the build, it is attached to the version. **Nothing is submitted for review.** While a version is in review its texts are locked; the build still goes to TestFlight.
-
-The job summary shows the version, build number and what was synced. Signing keys are removed at the end of every run.
-
-### One-time setup
-
-1. **API key:** App Store Connect → *Users and Access → Integrations → App Store Connect API → Team Keys* → **+**, role **Admin** (Xcode needs it to manage certificates and profiles). Download the `.p8` file (possible only once) and note the key ID and the issuer ID shown above the list.
-2. **GitHub secrets** (*Settings → Secrets and variables → Actions*, or with the CLI):
-
-   ```bash
-   gh secret set ASC_KEY_ID
-   ```
-
-   ```bash
-   gh secret set ASC_ISSUER_ID
-   ```
-
-   ```bash
-   gh secret set ASC_KEY_P8 < AuthKey_XXXXXXXXXX.p8
-   ```
-
-3. **Optional:**
-   - Secrets `IOS_CERT_P12_BASE64` and `IOS_CERT_PASSWORD`: your "Apple Development" certificate exported from Keychain Access as `.p12`. Without it, Xcode creates a new development certificate on every release run.
-
-     ```bash
-     base64 -i certificate.p12 | gh secret set IOS_CERT_P12_BASE64
-     ```
-
-   - Repository variable `APPLE_TEAM_ID` (`gh variable set APPLE_TEAM_ID`); defaults to the project's team `5CZDRHVFCY`.
-
-Without the three `ASC_*` secrets the `release` job only prints a warning.
+| Branch | What |
+| :--- | :--- |
+| `develop` | default branch, the next version. Every push goes to TestFlight. |
+| `release` | exactly what is live: App Store and website. Changes only through a pull request that Apple has approved. |
+| `hotfix/*` | created from `release` for a fix that cannot wait; also goes to TestFlight on every push. |
 
 ### Shipping a new version
 
-1. Bump `MARKETING_VERSION` (Xcode → target *Wizard Block of Truth* → *General* → *Version*, e.g. `1.1` → `1.2`). The build number is set by CI; `CURRENT_PROJECT_VERSION` only serves as a minimum.
-2. Update `fastlane/metadata/de-DE/release_notes.txt` and `fastlane/metadata/en-GB/release_notes.txt` (and the other texts if needed).
-3. Merge to `main`. The build appears in TestFlight, the texts are in the App Store version.
-4. In App Store Connect: check the version (screenshots, attached build) and **submit it for review manually**.
+1. **Merge to `develop`.** The first push after a release sets the next minor version in `version.json` (1.2.0 → 1.3.0, on `hotfix/*` 1.2.1). Set a major version there by hand; the automation never lowers it.
+2. **Write the release notes:** a new entry at the top of [`release-notes.json`](release-notes.json) with `version`, `date`, and `title` and `highlights` in German and English. The App Store and the website both use it.
+3. **Open a pull request `develop` → `release`.** ⚠️ This submits the version to Apple. A draft submits nothing until it is marked ready.
+4. **Wait.** The check *Apple-Prüfung* shows the state. After the approval the pull request is merged, the website deployed, the version released in the App Store and tagged. After a rejection there is a comment; a new commit submits again.
+5. After a **hotfix**, merge `release` into `develop`.
 
-After the version is released, pushes to `main` skip the upload with a warning until `MARKETING_VERSION` is bumped again.
+### Workflows
 
-**Locally** (Node ≥ 22.18, no `npm install`): `asc-check.ts` only reads, `asc-metadata.ts` writes to App Store Connect.
+| Workflow | What |
+| :--- | :--- |
+| [`version.yml`](.github/workflows/version.yml) | sets the next version and starts the TestFlight build |
+| [`ios.yml`](.github/workflows/ios.yml) | Simulator build for pull requests; tests and TestFlight upload for `develop` and `hotfix/*` |
+| [`test.yml`](.github/workflows/test.yml) | `swift test` for pull requests |
+| [`release-gate.yml`](.github/workflows/release-gate.yml) | store texts are complete and exactly this code is in TestFlight |
+| [`app-store.yml`](.github/workflows/app-store.yml), [`app-review-poll.yml`](.github/workflows/app-review-poll.yml) | submit to Apple, then ask hourly for the result |
+| [`release.yml`](.github/workflows/release.yml) | after the merge: website ([`pages.yml`](.github/workflows/pages.yml)), tag and GitHub release |
+| [`store-promo.yml`](.github/workflows/store-promo.yml) | sets a changed `promotional_text.txt` live right away |
+
+- Don't rename `ios.yml`, `app-store.yml`, `app-review-poll.yml` or the jobs `ios` and `Release-Gate`; the pipeline finds them by name.
+- Website changes go live with the next app release. To deploy the website again without one: *Actions → Deploy GitHub Pages → Run workflow* on `release`.
+- The version in the Xcode project only applies to local builds; the pipeline takes it from `version.json`.
+- The workflows call the pipeline at a fixed commit, because it has no version tag yet. Once it has one, use `@v…` instead; Dependabot then proposes updates.
+
+### App Store texts
+
+One file per field in `fastlane/metadata/<locale>/`. `name.txt`, `description.txt` and `keywords.txt` are required for a release. With the pipeline cloned next to this repo, fetch all current texts and review answers from App Store Connect (needs Ruby and once `bundle install` in the pipeline's folder). Do the same whenever someone changed texts there, otherwise the next submission overwrites them:
 
 ```bash
-ASC_KEY_ID=XXXXXXXXXX ASC_ISSUER_ID=<issuer-uuid> ASC_KEY_PATH=AuthKey_XXXXXXXXXX.p8 node scripts/asc-check.ts
+ASC_KEY_ID=XXXXXXXXXX ASC_ISSUER_ID=<issuer-uuid> ASC_KEY_PATH=<path to AuthKey_XXXXXXXXXX.p8> ../App-Store-App-Release-Template/bin/fastlane download_metadata
 ```
+
+Check them:
+
+```bash
+node ../App-Store-App-Release-Template/scripts/store-metadata.ts
+```
+
+### One-time setup
+
+1. Secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (App Store Connect team key, role **Admin**) and the variable with the Apple team:
+
+   ```bash
+   gh variable set APPLE_TEAM_ID --body 5CZDRHVFCY
+   ```
+
+2. Branches, merge settings and branch rules. Without `--apply` the script only shows what it would change:
+
+   ```bash
+   node ../App-Store-App-Release-Template/scripts/setup-repo.ts --apply
+   ```
+
+3. *Settings → Environments → github-pages*: allow deployments from `release`.
 
 ---
 

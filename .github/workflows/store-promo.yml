@@ -1,0 +1,22 @@
+# Sets changed promotional texts live right away, without a release or review
+name: App Store promotional text
+
+on:
+  push:
+    branches: [develop, release]
+    paths:
+      - 'fastlane/metadata/*/promotional_text.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  promo:
+    name: Promotional text
+    uses: EliasSteffen/App-Store-App-Release-Template/.github/workflows/store-promo.yml@cc661107d91554ca1b9df5fe502eacdd50668d0b
+    secrets:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}

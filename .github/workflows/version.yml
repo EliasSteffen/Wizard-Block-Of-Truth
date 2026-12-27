@@ -1,0 +1,15 @@
+# After a release: set the next version (version.json) and start the TestFlight build
+name: Version
+
+on:
+  push:
+    branches: [develop, 'hotfix/**']
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  version:
+    name: Version
+    uses: EliasSteffen/App-Store-App-Release-Template/.github/workflows/version.yml@cc661107d91554ca1b9df5fe502eacdd50668d0b
