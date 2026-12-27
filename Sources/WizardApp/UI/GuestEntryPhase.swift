@@ -35,7 +35,7 @@ enum GuestEntryPhase: Equatable {
 }
 
 /// Everything the entry panel needs to know about the current round. It is also the identity used to reseed the
-/// stepper (L8): a new round, another phase or a changed own value starts from a fresh draft.
+/// draft (L8): a new round, another phase or a changed own value starts from a fresh draft.
 struct GuestEntryContext: Equatable {
   var roundIndex: Int
   var handSize: Int
@@ -48,8 +48,6 @@ struct GuestEntryContext: Equatable {
   /// Canadian rule: the guest is the dealer, leads alone and has to wait for every other bet.
   var mustBetLast: Bool = false
 
-  var valueRange: ClosedRange<Int> { 0...max(0, handSize) }
-
   /// Own value of `kind` (nil = not entered yet).
   func ownValue(of kind: GuestEntryKind) -> Int? {
     switch kind {
@@ -60,7 +58,7 @@ struct GuestEntryContext: Equatable {
     }
   }
 
-  /// Changes exactly when the stepper has to start over: another round, another kind to enter (e.g. bets
+  /// Changes exactly when the entry has to start over: another round, another kind to enter (e.g. bets
   /// complete → won tricks), or the own value changed (accepted, or corrected by the host). Other players'
   /// entries do not reset a draft in progress.
   struct DraftSeedKey: Equatable {
@@ -130,17 +128,17 @@ enum GuestEntryPhaseResolver {
     game.forbiddenBet(for: guestPlayerID, inRoundAt: game.currentRoundIndex)
   }
 
-  /// Where the stepper starts (L8): the own value when correcting it; for a first won-tricks entry the own bet
-  /// (making one's bet is the most common outcome, so it is usually one tap); otherwise 0. Clamped to the hand.
-  static func initialDraft(kind: GuestEntryKind, ownBet: Int?, ownGot: Int?, handSize: Int) -> Int {
-    let proposal: Int
+  /// The number that is selected at first (L8): the own value when correcting it; for a first won-tricks entry the own
+  /// bet (making one's bet is the most common outcome, so it is usually one tap). A first bet starts without one.
+  static func initialDraft(kind: GuestEntryKind, ownBet: Int?, ownGot: Int?, handSize: Int) -> Int? {
+    let proposal: Int?
     switch kind {
     case .bet:
-      proposal = ownBet ?? 0
+      proposal = ownBet
     case .got:
-      proposal = ownGot ?? ownBet ?? 0
+      proposal = ownGot ?? ownBet
     }
-    return min(max(0, proposal), max(0, handSize))
+    return proposal.map { min(max(0, $0), max(0, handSize)) }
   }
 
   static func isGameFinished(_ game: Game) -> Bool {

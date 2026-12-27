@@ -157,12 +157,12 @@ final class GuestSessionPresentationTests: XCTestCase {
   // MARK: - Stepper seeding (L8)
 
   func testInitialDraftStartsFromOwnValueOrBet() {
-    XCTAssertEqual(GuestEntryPhaseResolver.initialDraft(kind: .bet, ownBet: nil, ownGot: nil, handSize: 3), 0)
+    XCTAssertNil(GuestEntryPhaseResolver.initialDraft(kind: .bet, ownBet: nil, ownGot: nil, handSize: 3))
     XCTAssertEqual(GuestEntryPhaseResolver.initialDraft(kind: .bet, ownBet: 2, ownGot: nil, handSize: 3), 2)
     XCTAssertEqual(GuestEntryPhaseResolver.initialDraft(kind: .got, ownBet: 2, ownGot: nil, handSize: 3), 2)
     XCTAssertEqual(GuestEntryPhaseResolver.initialDraft(kind: .got, ownBet: 2, ownGot: 1, handSize: 3), 1)
     XCTAssertEqual(GuestEntryPhaseResolver.initialDraft(kind: .got, ownBet: 5, ownGot: nil, handSize: 3), 3)
-    XCTAssertEqual(GuestEntryPhaseResolver.initialDraft(kind: .got, ownBet: nil, ownGot: nil, handSize: 3), 0)
+    XCTAssertNil(GuestEntryPhaseResolver.initialDraft(kind: .got, ownBet: nil, ownGot: nil, handSize: 3))
   }
 
   func testDraftIsReseededOnPhaseChangeButNotByOtherPlayers() throws {

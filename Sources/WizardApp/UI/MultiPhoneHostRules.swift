@@ -113,7 +113,7 @@ enum MultiPhoneHostRules {
     let handSize: Int
     /// The round was declared with the Bomb (sum must be `handSize - 1`).
     let bombPlayed: Bool
-    /// The game plays with special cards (the Bomb could be turned on).
+    /// The Bomb is in the deck (it could be turned on).
     let bombAvailable: Bool
     let expected: Int
     let actual: Int
@@ -124,22 +124,22 @@ enum MultiPhoneHostRules {
     bombPlayed ? max(0, handSize - 1) : handSize
   }
 
-  /// Round constraints for finalizing `round` (the declared Bomb only counts with special cards).
-  static func finalizeConstraints(for round: Round, playWithSpecialCards: Bool) -> [Constraint.RoundConstraint] {
-    [playWithSpecialCards && round.bombPlayed ? .gotSumEqualsHandSizeMinusOne : .gotSumEqualsHandSize]
+  /// Round constraints for finalizing `round` (the declared Bomb only counts with the Bomb in the deck).
+  static func finalizeConstraints(for round: Round, bombAvailable: Bool) -> [Constraint.RoundConstraint] {
+    [bombAvailable && round.bombPlayed ? .gotSumEqualsHandSizeMinusOne : .gotSumEqualsHandSize]
   }
 
   /// Why finalizing `round` fails on the won-tricks sum, or `nil` when it adds up (or values are still missing).
-  static func trickSumMismatch(in round: Round, playWithSpecialCards: Bool) -> TrickSumMismatch? {
+  static func trickSumMismatch(in round: Round, bombAvailable: Bool) -> TrickSumMismatch? {
     guard !round.entries.isEmpty, round.entries.values.allSatisfy({ $0.got != nil }) else { return nil }
-    let bombPlayed = playWithSpecialCards && round.bombPlayed
+    let bombPlayed = bombAvailable && round.bombPlayed
     let expected = expectedWonTricksSum(handSize: round.handSize, bombPlayed: bombPlayed)
     let actual = round.entries.values.reduce(0) { $0 + ($1.got ?? 0) }
     guard actual != expected else { return nil }
     return TrickSumMismatch(
       handSize: round.handSize,
       bombPlayed: bombPlayed,
-      bombAvailable: playWithSpecialCards,
+      bombAvailable: bombAvailable,
       expected: expected,
       actual: actual
     )

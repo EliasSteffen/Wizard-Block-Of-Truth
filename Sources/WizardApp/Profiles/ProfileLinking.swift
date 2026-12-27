@@ -49,6 +49,17 @@ enum ProfileLinking {
     return linked
   }
 
+  /// The game with the new name of `profile` on its seat; `nil` when the profile doesn't play in it or someone else at
+  /// the table already has that name.
+  static func renaming(_ profile: ProfileIdentity, in game: Game) -> Game? {
+    guard let index = game.players.firstIndex(where: { $0.profileId == profile.id }),
+          !game.players.contains(where: { $0.profileId != profile.id && isSameName($0.name, profile.name) })
+    else { return nil }
+    var renamed = game
+    renamed.players[index].name = profile.name
+    return renamed
+  }
+
   /// Seat id → profile id for every seat without a known link whose name is the name of a profile that has no seat yet.
   static func automaticLinks(for players: [Player], profiles: [ProfileIdentity]) -> [UUID: UUID] {
     let known = Set(profiles.map(\.id))

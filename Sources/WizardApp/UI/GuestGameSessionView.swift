@@ -7,18 +7,24 @@ import WizardNet
 #endif
 
 /// Guest's game screen: read-only scoreboard, own bet / won tricks entry (with corrections while allowed), connection
-/// banner, Bomb/Cloud indicator, leave controls, and the final scoreboard when the game is over.
+/// banner, Bomb/Cloud indicator, leave controls, and the final result when the game is over.
 struct GuestGameSessionView: View {
   @ObservedObject var store: MultiplayerGameStore
+
+  private struct ShownPlayer: Identifiable {
+    let id: UUID
+  }
 
   @Environment(\.dismiss) private var dismiss
   @Environment(\.locale) private var locale
 
-  @State private var draftValue: Int = 0
+  /// The number tapped but not sent yet.
+  @State private var draftValue: Int?
   /// The kind the guest is correcting (review → edit). A first entry needs no explicit edit mode.
   @State private var editingKind: GuestEntryKind?
   /// Error thrown while sending (e.g. not connected). The host's answer arrives in `store.lastCommandOutcome`.
   @State private var submitError: String?
+  @State private var shownPlayer: ShownPlayer?
 
   private var guestPlayerID: UUID? {
     if case .guest(let playerId) = store.role { return playerId }
@@ -46,21 +52,22 @@ struct GuestGameSessionView: View {
     submitError ?? GuestCommandFeedback.message(for: store.lastCommandOutcome)
   }
 
+  private func isFinished(_ game: Game) -> Bool {
+    game.isFinished || store.connectionState == .ended(.gameFinished)
+  }
+
   var body: some View {
     Group {
-      if let game = store.currentGame, let guestPlayerID {
-        content(game: game, guestPlayerID: guestPlayerID)
+      if let game = store.currentGame {
+        content(game: game)
       } else {
         ProgressView()
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
       }
     }
-    .navigationTitle(
-      store.currentGame?.name ?? String(localized: "UI.GameSession.NavigationFallback", defaultValue: "Game")
-    )
-#if os(iOS)
-    .navigationBarTitleDisplayMode(.inline)
-#endif
     .wizardBackground()
+    .navigationTitle(navigationTitle)
+    .inlineNavigationTitle()
     .guestSessionLeaveControls(store: store)
     .keepsScreenAwake(isLive)
     .reviewPromptOnGameFinish(
@@ -78,218 +85,209 @@ struct GuestGameSessionView: View {
     .onAppear {
       entryContextDidChange()
     }
+    .sheet(item: $shownPlayer) { player in
+      if let game = store.currentGame {
+        PlayerRoundHistorySheet(game: game, playerId: player.id)
+      }
+    }
+  }
+
+  private var navigationTitle: String {
+    guard let game = store.currentGame else {
+      return AppText.string("UI.GameSession.NavigationFallback", fallback: "Game")
+    }
+    return isFinished(game) ? game.name : GameSessionScoreboardMetrics.roundTitle(for: game)
   }
 
   // MARK: - Layout
 
-  @ViewBuilder
-  private func content(game: Game, guestPlayerID: UUID) -> some View {
-    let isFinished = GuestEntryPhaseResolver.isGameFinished(game) || store.connectionState == .ended(.gameFinished)
-    let totals = (try? game.totalPoints()) ?? [:]
-
+  private func content(game: Game) -> some View {
     ScrollView {
       VStack(spacing: 16) {
-        if isFinished {
-          finishedHeader
+        if isFinished(game) {
+          GameOverView(game: game, history: []) { shownPlayer = ShownPlayer(id: $0) }
+          if store.connectionState == .ended(.gameFinished) {
+            Text("UI.GuestSession.Finished.SavedCopy")
+              .font(.footnote)
+              .foregroundStyle(WizardColor.muted)
+              .multilineTextAlignment(.center)
+          }
+        } else {
+          GuestConnectionBannerView(store: store, onClose: { dismiss() })
+          GameSessionHeaderView(game: game)
+          GuestSpecialCardsIndicator(summary: GuestSpecialCardsSummary.make(game: game))
+          if isLive, let entryContext {
+            entryPanel(context: entryContext)
+          }
+          GameSessionScoreboardView(
+            game: game,
+            totals: (try? game.totalPoints()) ?? [:],
+            options: GameSessionScoreboardOptions(onPlayerCardTap: { shownPlayer = ShownPlayer(id: $0) })
+          )
+          .padding(.top, 6)
         }
-        GameSessionScoreboardView(game: game, totals: totals, options: .readOnly)
       }
-      .padding(.horizontal)
-      .padding(.top, 8)
-      .padding(.bottom, 16)
+      .padding(16)
     }
-    .safeAreaInset(edge: .top) {
-      VStack(spacing: 8) {
-        GuestConnectionBannerView(store: store, onClose: { dismiss() })
-        GameSessionHeaderView(game: game)
-        GuestSpecialCardsIndicator(summary: GuestSpecialCardsSummary.make(game: game))
+    .safeAreaInset(edge: .bottom) {
+      Group {
+        if isFinished(game) {
+          if store.connectionState == .ended(.gameFinished) {
+            Button("UI.GuestSession.Finished.Done") { dismiss() }
+              .buttonStyle(.wizardPrimary)
+          }
+        } else if isLive, let entryContext, let kind = enteredKind(in: entryContext) {
+          submitBar(kind: kind, context: entryContext)
+        }
       }
-      .padding(.horizontal)
-      .padding(.top, 8)
-    }
-    .safeAreaInset(edge: .bottom, spacing: 10) {
-      if isLive, !isFinished, let context = GuestEntryPhaseResolver.context(game: game, guestPlayerID: guestPlayerID) {
-        entryPanel(context: context, guestPlayerID: guestPlayerID)
-          .padding(.bottom, 8)
-      }
+      .padding(.horizontal, 16)
+      .padding(.vertical, 12)
+      .frame(maxWidth: .infinity)
+      .background(WizardColor.background)
     }
   }
 
-  private var finishedHeader: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      Text("UI.GameSession.FinalScoreboard.Title")
-        .font(.title3.weight(.bold))
-      if store.connectionState == .ended(.gameFinished) {
-        Label {
-          Text("UI.GuestSession.Finished.SavedCopy")
-        } icon: {
-          Image(systemName: "tray.and.arrow.down.fill")
-            .foregroundStyle(.green)
-        }
-        .font(.footnote)
-        Button {
-          dismiss()
-        } label: {
-          Text("UI.GuestSession.Finished.Done")
-        }
-        .buttonStyle(.borderedProminent)
-      }
+  // MARK: - Entry
+
+  /// The kind the guest picks a number for right now: a first entry, or a correction they started.
+  private func enteredKind(in context: GuestEntryContext) -> GuestEntryKind? {
+    switch context.phase {
+    case .enter(let kind):
+      return kind
+    case .review(let kind, _):
+      return editingKind == kind ? kind : nil
+    case .waiting, .gameFinished:
+      return nil
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  private func isCorrection(_ kind: GuestEntryKind, in context: GuestEntryContext) -> Bool {
+    context.ownValue(of: kind) != nil
   }
 
   @ViewBuilder
-  private func entryPanel(context: GuestEntryContext, guestPlayerID: UUID) -> some View {
-    switch context.phase {
-    case .enter(let kind):
-      entryEditor(kind: kind, context: context, guestPlayerID: guestPlayerID, isCorrection: false)
-    case .review(let kind, let value):
-      if editingKind == kind {
-        entryEditor(kind: kind, context: context, guestPlayerID: guestPlayerID, isCorrection: true)
-      } else {
-        reviewBar(kind: kind, value: value)
+  private func entryPanel(context: GuestEntryContext) -> some View {
+    if let kind = enteredKind(in: context) {
+      entryCard(kind: kind, context: context)
+    } else {
+      switch context.phase {
+      case .review(let kind, let value):
+        reviewCard(kind: kind, value: value)
+      case .waiting:
+        WizardNote(
+          text: context.mustBetLast
+            ? AppText.string(
+              "UI.GuestSession.Waiting.BetLast",
+              fallback: "You bet last in this round. Wait for the other bets."
+            )
+            : AppText.string("UI.GuestSession.Waiting", fallback: "You’re done. Waiting for the other players."),
+          glyph: "tricks",
+          tint: WizardColor.accent
+        )
+      case .enter, .gameFinished:
+        EmptyView()
       }
-    case .waiting:
-      GuestEntryBottomGlassPanel {
-        Text("UI.GuestSession.Waiting")
-          .font(.subheadline.weight(.semibold))
-          .multilineTextAlignment(.center)
-      }
-      .padding(.horizontal, 12)
-    case .gameFinished:
-      EmptyView()
     }
   }
 
-  /// Stepper + Submit for a first entry or a correction.
-  private func entryEditor(
-    kind: GuestEntryKind,
-    context: GuestEntryContext,
-    guestPlayerID: UUID,
-    isCorrection: Bool
-  ) -> some View {
-    let forbiddenBet: Int? = kind == .bet ? context.forbiddenBet : nil
-    let isForbidden = forbiddenBet == draftValue
-    let isUnchanged = isCorrection && context.ownValue(of: kind) == draftValue
-    let canSubmit = isConnected && !isPending && !isForbidden && !isUnchanged
-    let submitTitle: LocalizedStringKey = isPending ? "UI.GuestSession.Submit.Sending" : "UI.GuestSession.Submit"
+  private func entryCard(kind: GuestEntryKind, context: GuestEntryContext) -> some View {
+    let forbiddenBet = kind == .bet ? context.forbiddenBet : nil
+    return VStack(spacing: 14) {
+      Text(entryTitle(kind: kind, isCorrection: isCorrection(kind, in: context)))
+        .font(WizardFont.title)
+        .foregroundStyle(WizardColor.text)
+        .multilineTextAlignment(.center)
+        .accessibilityAddTraits(.isHeader)
 
-    return VStack(spacing: 10) {
-      GuestEntryBottomGlassPanel {
-        VStack(spacing: 12) {
-          Text(entryTitle(kind: kind, isCorrection: isCorrection))
-            .font(.title2.weight(.bold))
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 8)
+      NumberGrid(
+        maximum: context.handSize,
+        selected: draftValue,
+        forbidden: forbiddenBet,
+        isDisabled: isPending
+      ) { draftValue = $0 }
 
-          ValueStepperControl(
-            value: $draftValue,
-            range: context.valueRange,
-            isDisabled: isPending,
-            style: .prominent
+      if let forbiddenBet {
+        Text(
+          verbatim: AppText.format(
+            "UI.GuestSession.Hint.ForbiddenBet",
+            fallback: "%1$lld is not allowed – the bets may not add up to %2$lld.",
+            forbiddenBet,
+            context.handSize
           )
-
-          if let forbiddenBet {
-            Text(
-              verbatim: GuestText.format(
-                "UI.GuestSession.Hint.ForbiddenBet",
-                fallback: "%1$lld is not allowed – the bets may not add up to %2$lld.",
-                forbiddenBet,
-                context.handSize
-              )
-            )
-            .font(.footnote.weight(isForbidden ? .semibold : .regular))
-            .foregroundStyle(isForbidden ? Color.orange : Color.secondary)
-            .multilineTextAlignment(.center)
-          }
-        }
+        )
+        .font(.footnote)
+        .foregroundStyle(WizardColor.muted)
+        .multilineTextAlignment(.center)
       }
-      .padding(.horizontal, 12)
+    }
+    .frame(maxWidth: .infinity)
+    .wizardCard()
+  }
 
-      if let feedbackMessage {
-        Text(verbatim: feedbackMessage)
-          .font(.footnote)
-          .foregroundStyle(.red)
-          .multilineTextAlignment(.center)
-          .padding(.horizontal, 24)
-      }
-
-      HStack(spacing: 12) {
-        if isCorrection {
-          Button {
-            cancelEditing()
-          } label: {
-            Text("UI.Common.Cancel")
-              .frame(maxWidth: .infinity)
-              .padding(.vertical, 14)
-              .font(.headline)
-          }
-          .buttonStyle(.bordered)
-          .disabled(isPending)
+  private func submitBar(kind: GuestEntryKind, context: GuestEntryContext) -> some View {
+    let isForbidden = kind == .bet && draftValue != nil && draftValue == context.forbiddenBet
+    let canSubmit = isConnected && !isPending && !isForbidden && draftValue != nil
+      && draftValue != context.ownValue(of: kind)
+    return VStack(spacing: 8) {
+      feedback
+      HStack(spacing: 8) {
+        if isCorrection(kind, in: context) {
+          Button("UI.Common.Cancel") { cancelEditing() }
+            .buttonStyle(.wizardCompact)
+            .disabled(isPending)
         }
-
         Button {
-          submit(kind: kind, context: context, guestPlayerID: guestPlayerID)
+          submit(kind: kind, context: context)
         } label: {
           HStack(spacing: 8) {
             if isPending {
               ProgressView()
+                .tint(WizardColor.onAccent)
             }
-            Text(submitTitle)
+            Text(isPending ? "UI.GuestSession.Submit.Sending" : "UI.GuestSession.Submit")
           }
-          .frame(maxWidth: .infinity)
-          .padding(.vertical, 14)
-          .font(.headline)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.wizardPrimary)
         .disabled(!canSubmit)
       }
-      .padding(.horizontal, 12)
+    }
+  }
+
+  @ViewBuilder
+  private var feedback: some View {
+    if let feedbackMessage {
+      Text(verbatim: feedbackMessage)
+        .font(.footnote)
+        .foregroundStyle(WizardColor.ember)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
     }
   }
 
   /// Own value already entered and still changeable: show it with "Edit".
-  private func reviewBar(kind: GuestEntryKind, value: Int) -> some View {
-    let caption: LocalizedStringKey = kind == .bet ? "UI.GuestSession.Review.YourBet" : "UI.GuestSession.Review.YourWonTricks"
-    let hint: LocalizedStringKey = kind == .bet ? "UI.GuestSession.Review.BetHint" : "UI.GuestSession.Review.WonTricksHint"
-
-    return VStack(spacing: 10) {
-      GuestEntryBottomGlassPanel {
-        VStack(alignment: .leading, spacing: 10) {
-          HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-              Text(caption)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-              Text(verbatim: "\(value)")
-                .font(.system(size: 34, weight: .bold, design: .rounded))
-                .monospacedDigit()
-            }
-            Spacer(minLength: 8)
-            Button {
-              startEditing(kind: kind)
-            } label: {
-              Label("UI.GuestSession.Edit", systemImage: "pencil")
-            }
-            .buttonStyle(.bordered)
-            .disabled(!isConnected || isPending)
-          }
-          Text(hint)
-            .font(.footnote)
-            .foregroundStyle(.secondary)
+  private func reviewCard(kind: GuestEntryKind, value: Int) -> some View {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 0) {
+          Text(kind == .bet ? "UI.GuestSession.Review.YourBet" : "UI.GuestSession.Review.YourWonTricks")
+            .font(.subheadline)
+            .foregroundStyle(WizardColor.muted)
+          Text(verbatim: "\(value)")
+            .font(WizardFont.hero)
+            .foregroundStyle(WizardColor.text)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        Spacer(minLength: 8)
+        Button("UI.GuestSession.Edit") { startEditing(kind: kind) }
+          .buttonStyle(.wizardCompact)
+          .disabled(!isConnected || isPending)
       }
-      .padding(.horizontal, 12)
-
-      if let feedbackMessage {
-        Text(verbatim: feedbackMessage)
-          .font(.footnote)
-          .foregroundStyle(.red)
-          .multilineTextAlignment(.center)
-          .padding(.horizontal, 24)
-      }
+      Text(kind == .bet ? "UI.GuestSession.Review.BetHint" : "UI.GuestSession.Review.WonTricksHint")
+        .font(.footnote)
+        .foregroundStyle(WizardColor.muted)
+      feedback
     }
+    .wizardCard()
   }
 
   private func entryTitle(kind: GuestEntryKind, isCorrection: Bool) -> LocalizedStringKey {
@@ -307,7 +305,7 @@ struct GuestGameSessionView: View {
 
   // MARK: - Actions
 
-  /// New round, other kind or own value changed (L8): leave a correction, reseed the stepper and drop stale
+  /// New round, other kind or own value changed (L8): leave a correction, start the entry over and drop stale
   /// feedback. Other players' entries keep a draft in progress.
   private func entryContextDidChange() {
     editingKind = nil
@@ -342,7 +340,8 @@ struct GuestGameSessionView: View {
     reseedDraft()
   }
 
-  private func submit(kind: GuestEntryKind, context: GuestEntryContext, guestPlayerID: UUID) {
+  private func submit(kind: GuestEntryKind, context: GuestEntryContext) {
+    guard let guestPlayerID, let draftValue else { return }
     submitError = nil
     let command: GameCommand
     switch kind {
@@ -357,50 +356,5 @@ struct GuestGameSessionView: View {
         languageCode: AppLanguage.catalogLookupLanguageCode
       )
     }
-  }
-}
-
-// MARK: - Entry bottom glass chrome
-
-private struct GuestEntryBottomGlassPanel<Content: View>: View {
-  @ViewBuilder var content: () -> Content
-
-  var body: some View {
-    content()
-      .padding(.horizontal, 16)
-      .padding(.vertical, 16)
-      .frame(maxWidth: .infinity)
-      .background {
-        GuestEntryBottomGlassBackground()
-      }
-  }
-}
-
-private struct GuestEntryBottomGlassBackground: View {
-  private let cornerRadius: CGFloat = 22
-
-  var body: some View {
-    let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-
-    ZStack {
-      shape.fill(Color.black.opacity(0.05))
-      shape.fill(.ultraThinMaterial)
-      shape.fill(
-        LinearGradient(
-          colors: [
-            Color.white.opacity(0.10),
-            Color.white.opacity(0.02),
-            Color.clear,
-          ],
-          startPoint: .top,
-          endPoint: .bottom
-        )
-      )
-    }
-    .overlay {
-      shape.strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
-    }
-    .shadow(color: Color.black.opacity(0.14), radius: 20, x: 0, y: 10)
-    .shadow(color: Color.black.opacity(0.06), radius: 6, x: 0, y: 3)
   }
 }

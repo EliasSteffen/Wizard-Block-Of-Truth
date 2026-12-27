@@ -48,6 +48,13 @@ final class ProfileLinkingTests: XCTestCase {
     )
   }
 
+  func testRenamingAProfileRenamesItsSeats() throws {
+    let stored = try game([Player(id: UUID(), name: "Noar", profileId: nora.id), Player(id: UUID(), name: "Max")])
+    XCTAssertEqual(ProfileLinking.renaming(nora, in: stored)?.players.map(\.name), ["Nora", "Max"])
+    XCTAssertNil(ProfileLinking.renaming(max, in: stored), "Max plays there without this profile")
+    XCTAssertNil(ProfileLinking.renaming(ProfileIdentity(id: nora.id, name: "MAX"), in: stored), "two people called Max")
+  }
+
   func testNames() {
     XCTAssertNil(ProfileLinking.normalizedName("  \n"))
     XCTAssertEqual(ProfileLinking.normalizedName(" Nora "), "Nora")
@@ -111,6 +118,18 @@ final class TableDraftTests: XCTestCase {
     table.setDealer(table.seats[2].id)
     table.remove(table.seats[2].id)
     XCTAssertEqual(table.dealerID, table.seats[0].id, "a removed dealer falls back to the first seat")
+  }
+
+  func testOpenSeatsAreNamedAfterTheirPlace() {
+    var table = TableDraft()
+    table.addOpenSeat()
+    table.add(nora)
+    table.addOpenSeat()
+    table.move(table.seats[0].id, by: 1)
+    XCTAssertEqual(table.players { "Player \($0)" }.map(\.name), ["Nora", "Player 2", "Player 3"])
+    table.removeOpenSeats()
+    XCTAssertEqual(table.seats.map(\.name), ["Nora"])
+    XCTAssertTrue(table.openSeatIDs.isEmpty)
   }
 
   func testRematchPassesTheFirstDeal() throws {

@@ -19,6 +19,7 @@ struct JoinGameView: View {
   @Environment(\.locale) private var locale
   @Environment(\.modelContext) private var modelContext
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.profileDirectory) private var profiles
   @EnvironmentObject private var multiplayerCoordinator: MultiplayerCoordinator
 
   @State private var phase: JoinPhase = .browsing
@@ -49,28 +50,33 @@ struct JoinGameView: View {
   var body: some View {
     NavigationStack {
       Form {
-        if let notice, !isNoticeShownByBrowserSection(notice) {
-          noticeSection(notice)
-        }
+        Group {
+          if let notice, !isNoticeShownByBrowserSection(notice) {
+            noticeSection(notice)
+          }
 
-        switch phase {
-        case .browsing:
-          activeSessionSection
-          rejoinSection
-          browseSections
-        case .lookingForHost(let target):
-          progressSection(
-            title: GuestText.format("UI.JoinGame.State.LookingForHost", fallback: "Looking for “%@”…", target.gameName)
-          )
-        case .connecting(let target):
-          progressSection(
-            title: GuestText.format("UI.JoinGame.State.Connecting", fallback: "Connecting to “%@”…", target.gameName)
-          )
-        case .pickingSeat(let target), .claiming(let target):
-          seatSections(target: target)
+          switch phase {
+          case .browsing:
+            activeSessionSection
+            rejoinSection
+            browseSections
+          case .lookingForHost(let target):
+            progressSection(
+              title: AppText.format("UI.JoinGame.State.LookingForHost", fallback: "Looking for “%@”…", target.gameName)
+            )
+          case .connecting(let target):
+            progressSection(
+              title: AppText.format("UI.JoinGame.State.Connecting", fallback: "Connecting to “%@”…", target.gameName)
+            )
+          case .pickingSeat(let target), .claiming(let target):
+            seatSections(target: target)
+          }
         }
+        .wizardRow()
       }
+      .wizardForm()
       .navigationTitle(navigationTitle)
+      .inlineNavigationTitle()
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(cancelButtonTitle) {
@@ -189,7 +195,7 @@ struct JoinGameView: View {
         } label: {
           VStack(alignment: .leading, spacing: 4) {
             Text(
-              verbatim: GuestText.format(
+              verbatim: AppText.format(
                 "UI.JoinGame.Active.Open",
                 fallback: "Back to “%@”",
                 active.store.currentGame?.name ?? ""
@@ -197,9 +203,9 @@ struct JoinGameView: View {
             )
             .font(.headline)
             if let name = playerName(in: active.store) {
-              Text(verbatim: GuestText.format("UI.JoinGame.Active.PlayingAs", fallback: "You play as %@", name))
+              Text(verbatim: AppText.format("UI.JoinGame.Active.PlayingAs", fallback: "You play as %@", name))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(WizardColor.muted)
             }
           }
         }
@@ -219,7 +225,7 @@ struct JoinGameView: View {
         } label: {
           VStack(alignment: .leading, spacing: 4) {
             Text(
-              verbatim: GuestText.format(
+              verbatim: AppText.format(
                 "UI.JoinGame.Rejoin.Title",
                 fallback: "Rejoin “%1$@” as %2$@",
                 target.gameName,
@@ -228,10 +234,10 @@ struct JoinGameView: View {
             )
             .font(.headline)
             Text(
-              verbatim: GuestText.format("UI.JoinGame.Rejoin.Code", fallback: "Code: %@", savedSession.sessionCode)
+              verbatim: AppText.format("UI.JoinGame.Rejoin.Code", fallback: "Code: %@", savedSession.sessionCode)
             )
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(WizardColor.muted)
           }
         }
 
@@ -258,7 +264,7 @@ struct JoinGameView: View {
           Text("UI.JoinGame.State.SearchFailed")
         } icon: {
           Image(systemName: "exclamationmark.triangle.fill")
-            .foregroundStyle(.orange)
+            .foregroundStyle(WizardColor.amber)
         }
         Button("UI.JoinGame.TryAgain") {
           startBrowsing()
@@ -276,7 +282,7 @@ struct JoinGameView: View {
         HStack(spacing: 12) {
           ProgressView()
           Text("UI.JoinGame.State.Searching")
-            .foregroundStyle(.secondary)
+            .foregroundStyle(WizardColor.muted)
         }
         if showsEmptyHint {
           Label {
@@ -285,7 +291,7 @@ struct JoinGameView: View {
             Image(systemName: "wifi")
           }
           .font(.footnote)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(WizardColor.muted)
         }
       } else {
         ForEach(sessions) { session in
@@ -304,25 +310,25 @@ struct JoinGameView: View {
       join(session)
     } label: {
       HStack(spacing: 12) {
-        Image(systemName: "person.2.wave.2")
-          .foregroundStyle(.secondary)
+        Glyph("join", size: 26)
+          .foregroundStyle(WizardColor.accent)
         VStack(alignment: .leading, spacing: 2) {
           Text(verbatim: session.displayName)
             .font(.headline)
-            .foregroundStyle(.primary)
-          Text(verbatim: GuestText.format("UI.JoinGame.Rejoin.Code", fallback: "Code: %@", session.code))
+            .foregroundStyle(WizardColor.text)
+          Text(verbatim: AppText.format("UI.JoinGame.Rejoin.Code", fallback: "Code: %@", session.code))
             .font(.caption.monospaced())
-            .foregroundStyle(.secondary)
+            .foregroundStyle(WizardColor.muted)
           if let saved = savedSession, GuestJoinTarget.codesMatch(saved.sessionCode, session.code) {
-            Text(verbatim: GuestText.format("UI.JoinGame.Session.SavedSeat", fallback: "Your seat: %@", saved.playerName))
+            Text(verbatim: AppText.format("UI.JoinGame.Session.SavedSeat", fallback: "Your seat: %@", saved.playerName))
               .font(.caption)
-              .foregroundStyle(.green)
+              .foregroundStyle(WizardColor.accent)
           }
         }
         Spacer(minLength: 8)
         Image(systemName: "chevron.right")
           .font(.footnote.weight(.semibold))
-          .foregroundStyle(.tertiary)
+          .foregroundStyle(WizardColor.muted)
       }
       .contentShape(Rectangle())
     }
@@ -340,11 +346,11 @@ struct JoinGameView: View {
         )
       } icon: {
         Image(systemName: "wifi.exclamationmark")
-          .foregroundStyle(.orange)
+          .foregroundStyle(WizardColor.amber)
       }
       Text("UI.JoinGame.LocalNetwork.Explanation")
         .font(.footnote)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(WizardColor.muted)
       LocalNetworkSettingsButton()
       Button("UI.JoinGame.TryAgain") {
         startBrowsing()
@@ -364,7 +370,7 @@ struct JoinGameView: View {
       }
       Text("UI.JoinGame.State.Connecting.Hint")
         .font(.footnote)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(WizardColor.muted)
       Button("UI.Common.Cancel", role: .cancel) {
         backToBrowsing()
       }
@@ -384,7 +390,7 @@ struct JoinGameView: View {
         Text(verbatim: notice.message)
       } icon: {
         Image(systemName: noticeIcon(notice.kind))
-          .foregroundStyle(notice.kind == .seatReleased ? Color.blue : Color.orange)
+          .foregroundStyle(notice.kind == .seatReleased ? WizardColor.accent : WizardColor.amber)
       }
       switch notice.kind {
       case .localNetworkDenied:
@@ -458,7 +464,7 @@ struct JoinGameView: View {
       if let seatError {
         Text(verbatim: seatError)
           .font(.footnote)
-          .foregroundStyle(.red)
+          .foregroundStyle(WizardColor.ember)
       }
     } header: {
       Text(verbatim: lobbyGameName ?? target.gameName)
@@ -472,6 +478,9 @@ struct JoinGameView: View {
 
     if let slot = selectedSlot {
       Section {
+        if !profiles.profiles.isEmpty {
+          profileChips
+        }
         TextField("UI.JoinGame.Seat.NamePlaceholder", text: $displayName)
           .autocorrectionDisabled()
           .submitLabel(.join)
@@ -486,7 +495,7 @@ struct JoinGameView: View {
         if let nameMessage {
           Text(verbatim: nameMessage)
             .font(.footnote)
-            .foregroundStyle(.red)
+            .foregroundStyle(WizardColor.ember)
         }
 
         Button {
@@ -509,6 +518,40 @@ struct JoinGameView: View {
     }
   }
 
+  /// The people with a profile on this phone, to pick instead of typing.
+  private var profileChips: some View {
+    ScrollView(.horizontal) {
+      HStack(spacing: 8) {
+        ForEach(profiles.profiles) { profile in
+          let isSelected = ProfileLinking.isSameName(profile.name, displayName)
+          Button {
+            displayName = profile.name
+          } label: {
+            HStack(spacing: 8) {
+              PlayerAvatarView(appearance: profile.appearance, name: profile.name, size: 28)
+              Text(verbatim: profile.name)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(WizardColor.text)
+            }
+            .padding(.leading, 6)
+            .padding(.trailing, 12)
+            .frame(minHeight: 44)
+            .background(WizardColor.raised, in: Capsule())
+            .overlay {
+              if isSelected {
+                Capsule().strokeBorder(WizardColor.accent, lineWidth: 2)
+              }
+            }
+          }
+          .accessibilityAddTraits(isSelected ? .isSelected : [])
+        }
+      }
+      .buttonStyle(.plain)
+    }
+    .scrollIndicators(.hidden)
+    .disabled(isClaiming)
+  }
+
   private func seatRow(_ slot: LobbyPlayerSlot, number: Int) -> some View {
     let isSelected = selectedSeatID == slot.playerId && slot.isClaimable
     return Button {
@@ -517,25 +560,25 @@ struct JoinGameView: View {
       HStack(spacing: 10) {
         Text(verbatim: "\(number).")
           .font(.subheadline.weight(.semibold).monospacedDigit())
-          .foregroundStyle(.secondary)
+          .foregroundStyle(WizardColor.muted)
           .frame(minWidth: 24, alignment: .leading)
         VStack(alignment: .leading, spacing: 2) {
           Text(verbatim: slot.name)
-            .foregroundStyle(slot.isClaimable ? Color.primary : Color.secondary)
+            .foregroundStyle(slot.isClaimable ? WizardColor.text : WizardColor.muted)
           Text(seatStatus(slot))
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(WizardColor.muted)
         }
         Spacer(minLength: 8)
         if isSelected {
           Image(systemName: "checkmark.circle.fill")
-            .foregroundStyle(.green)
+            .foregroundStyle(WizardColor.accent)
         } else if !slot.isClaimable {
           Image(systemName: "lock.fill")
-            .foregroundStyle(.secondary)
+            .foregroundStyle(WizardColor.muted)
         } else {
           Image(systemName: "circle")
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(WizardColor.muted)
         }
       }
       .contentShape(Rectangle())
@@ -556,7 +599,7 @@ struct JoinGameView: View {
 
   private func joinButtonTitle(seat: LobbyPlayerSlot) -> String {
     let name = SeatNameRules.normalized(displayName) ?? "…"
-    return GuestText.format("UI.JoinGame.Seat.JoinAs", fallback: "Join as %@", name)
+    return AppText.format("UI.JoinGame.Seat.JoinAs", fallback: "Join as %@", name)
   }
 
   // MARK: - Actions
@@ -619,7 +662,7 @@ struct JoinGameView: View {
       phase = .browsing
       notice = JoinNotice(
         kind: .general,
-        message: GuestText.string(
+        message: AppText.string(
           "UI.JoinGame.State.HostNotFound",
           fallback: "The host wasn’t found. Make sure you’re on the same Wi-Fi as the host and the game is open there."
         )

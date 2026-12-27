@@ -58,6 +58,8 @@ public struct PlayerStatistics: Equatable, Sendable {
   /// Missed rounds with a bet above / below the tricks won.
   public private(set) var overbids = 0
   public private(set) var underbids = 0
+  /// Tricks between bet and result, summed over all missed rounds.
+  public private(set) var missedTricks = 0
   /// Longest run of exact bets, across game boundaries.
   public private(set) var longestHitStreak = 0
   public private(set) var bestRound: BestRound?
@@ -73,6 +75,11 @@ public struct PlayerStatistics: Equatable, Sendable {
   public var wins: Int { results.filter { $0.place == 1 }.count }
   public var winRate: Double? { Self.average(results.map { $0.place == 1 ? 1 : 0 }) }
   public var hitRate: Double? { rounds == 0 ? nil : Double(hits) / Double(rounds) }
+  /// How many tricks a missed bet is off on average.
+  public var averageMiss: Double? {
+    let misses = overbids + underbids
+    return misses == 0 ? nil : Double(missedTricks) / Double(misses)
+  }
   public var averageScore: Double? { Self.average(results.map(\.score)) }
   public var averagePlace: Double? { Self.average(results.map(\.place)) }
   public var bestScore: Int? { results.map(\.score).max() }
@@ -126,6 +133,7 @@ public struct PlayerStatistics: Equatable, Sendable {
         } else {
           currentStreak = 0
           if bet > got { overbids += 1 } else { underbids += 1 }
+          missedTricks += abs(bet - got)
         }
         accuracy[round.handSize] = bucket
         if bet == got, points > bestRound?.points ?? 0 {

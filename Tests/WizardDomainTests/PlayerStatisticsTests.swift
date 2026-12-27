@@ -54,6 +54,7 @@ final class PlayerStatisticsTests: XCTestCase {
     XCTAssertEqual(stats.bestScore, 90)
     XCTAssertEqual(stats.averagePlace, 1)
     XCTAssertEqual(stats.bestRound, .init(points: 40, bet: 2, handSize: 2))
+    XCTAssertNil(stats.averageMiss, "no miss yet")
     XCTAssertEqual(stats.opponents, [.init(profileId: max, games: 1, ahead: 1, behind: 0)], "the guest has no profile")
 
     let maxStats = PlayerStatistics(profileId: max, games: [game])
@@ -114,6 +115,7 @@ final class PlayerStatisticsTests: XCTestCase {
     let game = try makeGame(rounds: tooHigh)
     let stats = PlayerStatistics(profileId: nora, games: [game, game])
     XCTAssertEqual(stats.tendency(), .overbids(share: 1))
+    XCTAssertEqual(try XCTUnwrap(stats.averageMiss), 5.0 / 3.0, accuracy: 0.001)
     XCTAssertNil(PlayerStatistics(profileId: nora, games: [game]).tendency())
     XCTAssertEqual(PlayerStatistics(profileId: max, games: [game, game]).tendency(), .underbids(share: 1))
   }

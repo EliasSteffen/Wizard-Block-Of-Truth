@@ -15,14 +15,14 @@ struct HostSessionHealthBanner: View {
   var body: some View {
     HStack(alignment: .top, spacing: 10) {
       Image(systemName: "exclamationmark.triangle.fill")
-        .foregroundStyle(.orange)
+        .foregroundStyle(WizardColor.amber)
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 4) {
         Text("UI.Multiplayer.HostHealth.Title")
           .font(.subheadline.weight(.semibold))
         Text(message)
           .font(.footnote)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(WizardColor.muted)
           .fixedSize(horizontal: false, vertical: true)
       }
       Spacer(minLength: 0)
@@ -107,13 +107,13 @@ struct LobbySeatStatusBadge: View {
   private var color: Color {
     switch status {
     case .host:
-      return .blue
+      return WizardColor.amber
     case .phoneConnected:
-      return .green
+      return WizardColor.accent
     case .phoneOffline:
-      return .orange
+      return WizardColor.ember
     case .noPhone:
-      return .secondary
+      return WizardColor.muted
     }
   }
 }
@@ -131,7 +131,7 @@ struct HostGuestPhonesStrip: View {
         HStack(spacing: 8) {
           Text("UI.GameSession.Multiplayer.Phones")
             .font(.caption.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(WizardColor.muted)
           ForEach(guests, id: \.id) { player in
             guestChip(player: player, isConnected: connectedPlayerIDs.contains(player.id))
           }
@@ -150,10 +150,10 @@ struct HostGuestPhonesStrip: View {
       Image(systemName: isConnected ? "iphone" : "iphone.slash")
     }
     .font(.caption.weight(.semibold))
-    .foregroundStyle(isConnected ? Color.green : Color.orange)
+    .foregroundStyle(isConnected ? WizardColor.accent : WizardColor.ember)
     .padding(.horizontal, 10)
     .padding(.vertical, 5)
-    .background(.ultraThinMaterial, in: Capsule())
+    .background(WizardColor.raised, in: Capsule())
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
       Text(verbatim: "\(player.name), \(LobbySeatStatusBadge.title(for: status, languageCode: AppLanguage.catalogLookupLanguageCode))")
@@ -169,6 +169,7 @@ struct HostSessionCodeSection: View {
     Section {
       Text(verbatim: sessionCode)
         .font(.system(.title, design: .monospaced).weight(.bold))
+        .foregroundStyle(WizardColor.text)
         .frame(maxWidth: .infinity, alignment: .center)
         .textSelection(.enabled)
     } header: {

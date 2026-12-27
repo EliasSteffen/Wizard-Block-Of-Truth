@@ -1,57 +1,41 @@
 import SwiftUI
 
+/// About the app, inside Settings.
 struct AboutInfoView: View {
-  @Environment(\.dismiss) private var dismiss
-  @AppStorage("app.language") private var appLanguageRaw: String = AppLanguage.system.rawValue
+  @Environment(\.locale) private var locale
 
   private static let wizardWikipediaURL = URL(string: "https://en.wikipedia.org/wiki/Wizard_(card_game)")!
   private static let releaseNotesURL = URL(
     string: "https://eliassteffen.github.io/Wizard-Block-Of-Truth/release-notes/"
   )!
 
-  private var currentLanguageCode: String? {
-    let selected = AppLanguage(rawValue: appLanguageRaw) ?? .system
-    return selected == .system ? nil : selected.rawValue
-  }
-
   var body: some View {
-    NavigationStack {
-      ScrollView {
-        VStack(alignment: .leading, spacing: 16) {
-          Text("UI.Info.Body")
-            .font(.body)
-            .foregroundStyle(.primary)
-
+    ScrollView {
+      VStack(alignment: .leading, spacing: 14) {
+        Illustration(name: "scene.cube", width: 140, height: 140)
+          .frame(maxWidth: .infinity)
+        Text("UI.Info.Body")
+          .font(.body)
+          .foregroundStyle(WizardColor.text)
+          .fixedSize(horizontal: false, vertical: true)
+          .wizardCard()
+        VStack(alignment: .leading, spacing: 0) {
           Link(destination: Self.wizardWikipediaURL) {
-            Text("UI.Info.LinkTitle")
+            Text("UI.Info.LinkTitle").linkRow()
           }
-          .font(.body.weight(.medium))
-
           Link(destination: Self.releaseNotesURL) {
-            Text("UI.Info.ReleaseNotes.LinkTitle")
-          }
-          .font(.body.weight(.medium))
-
-          Text("UI.Info.Attribution")
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-      }
-      .navigationTitle(
-        AppLocalization.string("UI.Info.Title", languageCode: currentLanguageCode, fallback: "About")
-      )
-#if os(iOS)
-      .navigationBarTitleDisplayMode(.inline)
-#endif
-      .toolbar {
-        ToolbarItem(placement: .confirmationAction) {
-          Button("UI.Common.Done") {
-            dismiss()
+            Text("UI.Info.ReleaseNotes.LinkTitle").linkRow()
           }
         }
+        .wizardCard(padding: 14)
+        Text("UI.Info.Attribution")
+          .font(.footnote)
+          .foregroundStyle(WizardColor.muted)
       }
+      .padding(16)
     }
+    .wizardBackground()
+    .navigationTitle("UI.Info.Title")
+    .inlineNavigationTitle()
   }
 }

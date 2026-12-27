@@ -13,6 +13,8 @@ struct TableDraft: Equatable {
   }
 
   private(set) var seats: [Player] = []
+  /// Seats kept free for whoever joins with their own phone. They get their names in `players(placeholderName:)`.
+  private(set) var openSeatIDs: Set<UUID> = []
   private var chosenDealerID: UUID?
 
   init(seats: [Player] = []) {
@@ -63,8 +65,32 @@ struct TableDraft: Equatable {
     return nil
   }
 
+  /// Keeps a seat free for someone with their own phone.
+  mutating func addOpenSeat() {
+    guard !isFull else { return }
+    let seat = Player(id: UUID(), name: "")
+    seats.append(seat)
+    openSeatIDs.insert(seat.id)
+  }
+
+  mutating func removeOpenSeats() {
+    seats.removeAll { openSeatIDs.contains($0.id) }
+    openSeatIDs = []
+  }
+
   mutating func remove(_ seatID: UUID) {
     seats.removeAll { $0.id == seatID }
+    openSeatIDs.remove(seatID)
+  }
+
+  /// The seats as players of a game; open seats are called after their number ("Player 3").
+  func players(placeholderName: (_ seatNumber: Int) -> String) -> [Player] {
+    seats.enumerated().map { index, seat in
+      guard openSeatIDs.contains(seat.id) else { return seat }
+      var player = seat
+      player.name = placeholderName(index + 1)
+      return player
+    }
   }
 
   mutating func setDealer(_ seatID: UUID) {

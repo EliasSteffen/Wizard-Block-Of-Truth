@@ -7,7 +7,7 @@ import WizardNet
 #endif
 
 /// Host lobby content without its own `NavigationStack`: it lives in a pushed screen (`GameSessionContainerView`) or
-/// in a sheet's stack (`NewGameView`, `HostMultiplayerSheet`). The host arranges the seats (names of seats without a
+/// in a sheet's stack (`HostMultiplayerSheet`). The host arranges the seats (names of seats without a
 /// phone, order, unassigning a guest's phone, their own seat), picks dealer and rules and can start at any time – not
 /// every seat needs a phone (decision 3).
 struct MultiplayerLobbyView: View {
@@ -18,15 +18,17 @@ struct MultiplayerLobbyView: View {
   var onSessionEnded: () -> Void = {}
 
   @EnvironmentObject private var multiplayerCoordinator: MultiplayerCoordinator
+  @Environment(\.locale) private var locale
+  @Environment(\.profileDirectory) private var profiles
 
   /// Name edits that are not committed yet (committed on submit / focus loss, never per keystroke).
   @State private var nameDrafts: [UUID: String] = [:]
   @FocusState private var focusedSeat: UUID?
   /// Dealer tracked by player id, so reordering seats never changes it.
   @State private var dealerId: UUID?
-  @State private var enabledGameConstraints: Set<Constraint.GameConstraint> = [.betSumNotEqualHandSize]
-  @State private var firstRoundBetSumMayEqualHandSize = false
-  @State private var playWithSpecialCards = true
+  /// `nil` until changed here: the rules the game was created with.
+  @State private var changedRules: GameRules?
+  @State private var isEditingRules = false
   @State private var errorMessage: String?
   @State private var seatToUnassign: LobbyPlayerSlot?
   @State private var confirmsEndSession = false
@@ -44,55 +46,81 @@ struct MultiplayerLobbyView: View {
     return !lobby.hasStarted
   }
 
+  private var rules: GameRules {
+    changedRules ?? multiplayerCoordinator.store(for: gameID)?.currentGame?.rules ?? NewGamePreferences.lastRules()
+  }
+
   private var languageCode: String? {
     AppLanguage.catalogLookupLanguageCode
   }
 
   var body: some View {
     Form {
-      if let lobby {
-        HostSessionCodeSection(sessionCode: lobby.sessionCode)
+      Group {
+        if let lobby {
+          HostSessionCodeSection(sessionCode: lobby.sessionCode)
 
-        if let health = MultiPhoneHostRules.sessionHealth(for: lobby.listenerState) {
-          Section {
-            HostSessionHealthBanner(health: health) {
-              multiplayerCoordinator.handleScenePhase(.active)
+          if let health = MultiPhoneHostRules.sessionHealth(for: lobby.listenerState) {
+            Section {
+              HostSessionHealthBanner(health: health) {
+                multiplayerCoordinator.handleScenePhase(.active)
+              }
             }
           }
-        }
 
-        seatsSection(lobby)
-        hostSeatSection(lobby)
-        gameSetupSection(lobby)
-        rulesSection
-        startSection(lobby)
+          seatsSection(lobby)
+          hostSeatSection(lobby)
+          gameSetupSection(lobby)
 
-        Section {
-          Button(role: .destructive) {
-            confirmsEndSession = true
-          } label: {
-            Text("UI.GameSession.EndSession.Confirm.Action")
+          Section {
+            Button(role: .destructive) {
+              confirmsEndSession = true
+            } label: {
+              Text("UI.GameSession.EndSession.Confirm.Action")
+            }
+          } footer: {
+            startNote(lobby)
+          }
+        } else {
+          Section {
+            ProgressView()
+              .frame(maxWidth: .infinity)
           }
         }
-      } else {
-        Section {
-          ProgressView()
-            .frame(maxWidth: .infinity)
-        }
       }
+      .wizardRow()
     }
+    .wizardForm()
     .scrollDismissesKeyboard(.interactively)
     .navigationTitle("UI.MultiplayerLobby.Title")
+    .inlineNavigationTitle()
 #if os(iOS)
-    .navigationBarTitleDisplayMode(.inline)
     .environment(\.editMode, $editMode)
 #endif
-    .toolbar {
-      ToolbarItem(placement: .confirmationAction) {
-        Button("UI.MultiplayerLobby.StartGame") {
-          startGame()
+    .safeAreaInset(edge: .bottom) {
+      Button {
+        startGame()
+      } label: {
+        Label { Text("UI.MultiplayerLobby.StartGame") } icon: { Glyph("games") }
+      }
+      .buttonStyle(.wizardPrimary)
+      .disabled(!canStart)
+      .padding(.horizontal, 16)
+      .padding(.vertical, 12)
+      .background(WizardColor.background)
+    }
+    .sheet(isPresented: $isEditingRules) {
+      NavigationStack {
+        RulesEditorView(
+          rules: Binding(get: { rules }, set: { changedRules = $0 }),
+          playerCount: lobby?.slots.count ?? 4,
+          showsPresets: true
+        )
+        .toolbar {
+          ToolbarItem(placement: .confirmationAction) {
+            Button("UI.Common.Done") { isEditingRules = false }
+          }
         }
-        .disabled(!canStart)
       }
     }
     .keepsScreenAwake(true)
@@ -174,11 +202,9 @@ struct MultiplayerLobbyView: View {
     let isDealer = MultiPhoneHostRules.resolvedDealerID(selected: dealerId, seatIDs: lobby.slots.map(\.playerId))
       == slot.playerId
     HStack(alignment: .center, spacing: 12) {
-      Text(verbatim: "\(seatNumber)")
-        .font(.subheadline.weight(.semibold).monospacedDigit())
-        .foregroundStyle(.secondary)
-        .frame(minWidth: 18, alignment: .leading)
-        .accessibilityHidden(true)
+      if let player = lobby.players.first(where: { $0.id == slot.playerId }) {
+        PlayerBadge(player: player, players: lobby.players, size: 38, isDealer: isDealer)
+      }
 
       VStack(alignment: .leading, spacing: 4) {
         if MultiPhoneHostRules.isNameEditableByHost(slot) {
@@ -195,22 +221,25 @@ struct MultiplayerLobbyView: View {
         } else {
           Text(verbatim: slot.name)
         }
-        HStack(spacing: 8) {
-          LobbySeatStatusBadge(status: MultiPhoneHostRules.deviceStatus(of: slot))
-          if isDealer {
-            Text("UI.GameSession.Header.Dealer")
-              .font(.caption2.weight(.semibold))
-              .padding(.horizontal, 6)
-              .padding(.vertical, 2)
-              .background(Color.secondary.opacity(0.18), in: Capsule())
-          }
-        }
+        LobbySeatStatusBadge(status: MultiPhoneHostRules.deviceStatus(of: slot))
       }
+      Spacer(minLength: 0)
+      Menu {
+        seatActions(slot, lobby: lobby)
+      } label: {
+        Image(systemName: "ellipsis")
+          .font(.headline)
+          .foregroundStyle(WizardColor.accent)
+          .frame(minWidth: 44, minHeight: 44)
+          .contentShape(Rectangle())
+      }
+      .accessibilityLabel(
+        Text(verbatim: AppText.format("UI.MultiplayerLobby.Seat.Actions", fallback: "Seat of %@", slot.name))
+      )
     }
     .padding(.vertical, 2)
-    .contextMenu {
-      seatActions(slot, lobby: lobby)
-    }
+    .accessibilityElement(children: .contain)
+    .accessibilitySortPriority(Double(lobby.slots.count - seatNumber))
     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
       if slot.isBoundToDevice {
         Button(role: .destructive) {
@@ -225,6 +254,21 @@ struct MultiplayerLobbyView: View {
   @ViewBuilder
   private func seatActions(_ slot: LobbyPlayerSlot, lobby: HostLobbyState) -> some View {
     let ids = lobby.slots.map(\.playerId)
+    if !lobby.hasStarted, MultiPhoneHostRules.isNameEditableByHost(slot) {
+      let seated = Set(lobby.players.compactMap(\.profileId))
+      let available = profiles.profiles.filter { !seated.contains($0.id) }
+      if !available.isEmpty {
+        Section("UI.MultiplayerLobby.Seat.AssignProfile") {
+          ForEach(available) { profile in
+            Button {
+              assign(profile, to: slot)
+            } label: {
+              Text(verbatim: profile.name)
+            }
+          }
+        }
+      }
+    }
     if !lobby.hasStarted {
       if let movedUp = MultiPhoneHostRules.movedIDs(ids, moving: slot.playerId, by: -1) {
         Button {
@@ -306,63 +350,36 @@ struct MultiplayerLobbyView: View {
       }
       .pickerStyle(.menu)
 
-      Toggle(isOn: $playWithSpecialCards) {
-        Text("UI.NewGame.PlayWithSpecialCards.Toggle")
+      Button {
+        isEditingRules = true
+      } label: {
+        HStack(spacing: 12) {
+          RulesSummaryLabel(rules: rules, playerCount: lobby.slots.count)
+          Image(systemName: "chevron.forward")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(WizardColor.muted)
+            .accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
       }
+      .buttonStyle(.plain)
+      .disabled(lobby.hasStarted)
     } header: {
       Text("UI.MultiplayerLobby.Setup.Header")
     }
   }
 
-  private var rulesSection: some View {
-    Section {
-      ForEach(Constraint.GameConstraint.allCases, id: \.self) { constraint in
-        Toggle(isOn: Binding(
-          get: { enabledGameConstraints.contains(constraint) },
-          set: { isEnabled in
-            if isEnabled {
-              enabledGameConstraints.insert(constraint)
-            } else {
-              enabledGameConstraints.remove(constraint)
-            }
-          }
-        )) {
-          Text(LocalizedStringKey(constraint.titleKey))
-        }
-        if constraint == .betSumNotEqualHandSize, enabledGameConstraints.contains(.betSumNotEqualHandSize) {
-          Toggle(isOn: $firstRoundBetSumMayEqualHandSize) {
-            Text("UI.NewGame.HouseRules.FirstRoundMayEqualHandSize")
-          }
-        }
-      }
-    } header: {
-      Text("UI.NewGame.HouseRules.Header")
-    }
-  }
-
-  private func startSection(_ lobby: HostLobbyState) -> some View {
-    Section {
-      Button {
-        startGame()
-      } label: {
-        Text("UI.MultiplayerLobby.StartGame")
-          .font(.headline)
-          .frame(maxWidth: .infinity)
-      }
-      .disabled(!canStart)
-    } footer: {
-      VStack(alignment: .leading, spacing: 6) {
-        Text("UI.MultiplayerLobby.WaitingForPlayers.Footer")
-        Text(
-          AppLocalization.format(
-            "UI.MultiplayerLobby.DevicesConnected.Footer",
-            languageCode: languageCode,
-            fallback: "%lld of %lld devices connected",
-            MultiPhoneHostRules.connectedDeviceCount(lobby.slots),
-            lobby.slots.count
-          )
+  private func startNote(_ lobby: HostLobbyState) -> some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text("UI.MultiplayerLobby.WaitingForPlayers.Footer")
+      Text(
+        verbatim: AppText.format(
+          "UI.MultiplayerLobby.DevicesConnected.Footer",
+          fallback: "%lld of %lld devices connected",
+          MultiPhoneHostRules.connectedDeviceCount(lobby.slots),
+          lobby.slots.count
         )
-      }
+      )
     }
   }
 
@@ -401,10 +418,27 @@ struct MultiplayerLobbyView: View {
     }
   }
 
+  /// Puts a known person on a seat without a phone. The host's own name follows their seat.
+  private func assign(_ profile: PlayerProfile, to slot: LobbyPlayerSlot) {
+    nameDrafts[slot.playerId] = nil
+    do {
+      try multiplayerCoordinator.assignProfile(gameID: gameID, playerId: slot.playerId, profile: profile.identity)
+      if slot.isHost {
+        multiplayerCoordinator.updateHostSlot(gameID: gameID, playerId: slot.playerId, displayName: profile.name)
+        GuestJoinPreferences.hostDisplayName = profile.name
+      }
+    } catch {
+      errorMessage = AppErrorMessage.presentableMessage(for: error, languageCode: languageCode)
+    }
+  }
+
   private func moveHost(to seat: UUID) {
     commitPendingNames()
-    guard let lobby, !lobby.hasStarted, seat != lobby.hostPlayerId else { return }
-    let hostName = currentHostName(lobby)
+    guard let lobby, !lobby.hasStarted, seat != lobby.hostPlayerId,
+          let slot = lobby.slots.first(where: { $0.playerId == seat })
+    else { return }
+    // A seat that already has a name is that person: "I am Max". An open seat takes the host's name along.
+    let hostName = slot.isPlaceholderName ? currentHostName(lobby) : slot.name
     if let rejection = MultiPhoneHostRules.hostSeatChangeRejection(
       to: seat,
       hostName: hostName,
@@ -415,6 +449,7 @@ struct MultiplayerLobbyView: View {
       return
     }
     multiplayerCoordinator.updateHostSlot(gameID: gameID, playerId: seat, displayName: hostName)
+    GuestJoinPreferences.hostDisplayName = hostName
   }
 
   /// The host's name: their seat's name, unless that seat still has its default name.
@@ -445,16 +480,15 @@ struct MultiplayerLobbyView: View {
     guard let lobby, !lobby.hasStarted,
           let dealer = MultiPhoneHostRules.resolvedDealerID(selected: dealerId, seatIDs: lobby.slots.map(\.playerId))
     else { return }
-    let constraints = Constraint.GameConstraint.allCases.filter { enabledGameConstraints.contains($0) }
+    let rules = rules
     do {
       try multiplayerCoordinator.startHostedGame(
         gameID: gameID,
         startingDealerId: dealer,
-        gameConstraints: constraints,
-        playWithSpecialCards: playWithSpecialCards,
-        firstRoundBetSumMayEqualHandSize: firstRoundBetSumMayEqualHandSize
-          && constraints.contains(.betSumNotEqualHandSize)
+        rules: rules,
+        profiles: profiles.identities
       )
+      NewGamePreferences.saveRules(rules)
 #if os(iOS)
       editMode = .inactive
 #endif
