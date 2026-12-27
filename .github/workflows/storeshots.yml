@@ -1,0 +1,49 @@
+name: Storeshots
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/store/**', '.github/workflows/storeshots.yml']
+permissions:
+  contents: read
+jobs:
+  shoot:
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [testPlay, testGerman, testEnglish, testGermanGuest, testEnglishGuest]
+    runs-on: xcode-27
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Target
+        run: |
+          cp .github/store/StoreApp.swift Sources/WizardApp/WizardApp.swift
+          gem list xcodeproj | grep -q xcodeproj || sudo gem install xcodeproj
+          ruby .github/store/target.rb
+      - name: Build
+        run: xcodebuild build-for-testing -project Wizard-Block-Of-Truth.xcodeproj -scheme StoreTests -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Boot
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']; c=[(k,x['name'],x['udid']) for k,v in d.items() if 'iOS' in k for x in v if 'Pro Max' in x['name']]
+          print(sorted(c),file=sys.stderr); print(sorted(c)[-1][2])")
+          echo "ID=$ID" >> $GITHUB_ENV; xcrun simctl bootstatus $ID -b | tail -2
+          xcrun simctl status_bar $ID override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 --operatorName ''
+      - name: Test
+        run: |
+          set +e
+          xcodebuild test-without-building -project Wizard-Block-Of-Truth.xcodeproj -scheme StoreTests -only-testing:StoreTests/StoreTests/${{ matrix.test }} -destination "id=$ID" -derivedDataPath build -resultBundlePath r.xcresult -parallel-testing-enabled NO > t.log 2>&1; R=$?
+          grep -E "STORE|label: |error:|\*\* TEST" t.log | cut -c1-700; grep -v '^$' t.log | tail -25 | cut -c1-500
+          xcrun xcresulttool export attachments --path r.xcresult --output-path a
+          python3 - <<'P'
+          import json,base64,subprocess,os
+          for t in json.load(open('a/manifest.json')):
+              for x in t['attachments']:
+                  n=x['suggestedHumanReadableName'].split('_')[0]; f='a/'+x['exportedFileName']
+                  if n[:3] not in ('de-','en-'): continue
+                  subprocess.run(['sips','-s','format','jpeg','-s','formatOptions','95',f,'--out','o.jpg'],capture_output=True)
+                  b=base64.b64encode(open('o.jpg','rb').read()).decode()
+                  for i in range(0,len(b),4000): print('IMG',n+'.jpg',b[i:i+4000])
+          P
+          exit $R
