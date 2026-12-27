@@ -42,7 +42,7 @@ struct GameOverView: View {
                   .font(.headline)
                   .foregroundStyle(WizardColor.text)
                 Spacer(minLength: 8)
-                Text(verbatim: "\(standing.score)")
+                Text(verbatim: GameSessionScoreboardMetrics.scoreText(standing.score))
                   .font(WizardFont.score)
                   .foregroundStyle(WizardColor.text)
               }
@@ -99,7 +99,7 @@ struct GameOverView: View {
           .lineLimit(1)
           .minimumScaleFactor(0.7)
         VStack(spacing: 4) {
-          Text(verbatim: "\(standing.score)")
+          Text(verbatim: GameSessionScoreboardMetrics.scoreText(standing.score))
             .font(isWinner ? WizardFont.hero : WizardFont.title)
             .lineLimit(1)
             .minimumScaleFactor(0.5)

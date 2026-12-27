@@ -4,7 +4,7 @@ APP=$(find build/Build/Products -maxdepth 2 -name '*.app' | head -1)
 BIN="$APP/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Contents/Info.plist")"
 export SHOTS=$PWD/shots; mkdir -p "$SHOTS"; cp .github/shots/list.txt "$SHOTS/"
 codesign --force --deep --sign - "$APP" 2>&1 | tail -1
-say start; "$BIN" > app.log 2>&1 & PID=$!
+say start; open -n --env SHOTS="$SHOTS" --stdout "$PWD/app.log" --stderr "$PWD/app.log" "$PWD/$APP"; sleep 3; PID=$(pgrep -f "$BIN" | head -1)
 for i in $(seq 1 90); do [ -f "$SHOTS/done" ] && break; kill -0 $PID 2>/dev/null || { say "app ended"; break; }; sleep 2; done
 say "finished: $(ls "$SHOTS" | grep -c jpg) pictures"; kill $PID 2>/dev/null
 tail -c 3000 app.log

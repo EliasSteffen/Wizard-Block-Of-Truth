@@ -165,6 +165,8 @@ struct PlayerProfileView: View {
         name
       )
     }
+    // "Off by one" is what a miss usually is; only more than that says something.
+    guard averageMiss >= 1.15 else { return direction }
     let miss = AppText.format(
       "UI.Profile.AverageMiss",
       fallback: "A miss is off by %@ tricks on average.",
@@ -198,7 +200,7 @@ struct PlayerProfileView: View {
               )
             )
             .foregroundStyle(result.place == 1 ? WizardColor.amber : WizardColor.muted)
-            Text(verbatim: "\(result.score)")
+            Text(verbatim: GameSessionScoreboardMetrics.scoreText(result.score))
               .font(WizardFont.section)
               .foregroundStyle(WizardColor.text)
               .frame(minWidth: 48, alignment: .trailing)
@@ -263,6 +265,8 @@ private struct HandSizeChart: View {
           VStack(spacing: 4) {
             CutTopShape(cut: 40, slope: 0.35)
               .fill(column.handSize == best?.handSize ? WizardColor.amber : WizardColor.accent)
+              // Played only once: too little to compete with the best one.
+              .opacity(best != nil && column.rounds < 2 ? 0.4 : 1)
               .frame(maxWidth: 32)
               // A hand size without a hit keeps a stub, so the column is still visible.
               .frame(height: max(4, Self.height * column.hitRate))

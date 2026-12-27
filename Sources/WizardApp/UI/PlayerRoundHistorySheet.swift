@@ -72,7 +72,7 @@ struct PlayerRoundHistorySheet: View {
         GameSessionScoreboardMetrics.placeText(standing.place),
         titleKey: "UI.GameSession.PlayerHistory.Banner.RankCaption"
       )
-      fact("\(standing.score)", titleKey: "UI.GameSession.PlayerHistory.Banner.TotalCaption")
+      fact(GameSessionScoreboardMetrics.scoreText(standing.score), titleKey: "UI.GameSession.PlayerHistory.Banner.TotalCaption")
     }
     .wizardCard(padding: 14)
   }
@@ -136,7 +136,11 @@ struct PlayerRoundHistorySheet: View {
       Text(verbatim: entry?.got.map(String.init) ?? "–")
       Text(verbatim: points.map(GameSessionScoreboardMetrics.pointsText) ?? "–")
         .foregroundStyle(points.map(GameSessionScoreboardMetrics.pointsColor) ?? WizardColor.muted)
-      Text(verbatim: round.isFinalized ? "\(game.score(of: playerId, throughRoundAt: index))" : "–")
+      Text(
+        verbatim: round.isFinalized
+          ? GameSessionScoreboardMetrics.scoreText(game.score(of: playerId, throughRoundAt: index))
+          : "–"
+      )
       if canEdit {
         editButton(index: index, round: round)
       }
@@ -161,7 +165,7 @@ struct PlayerRoundHistorySheet: View {
     .disabled(!round.isFinalized)
     .accessibilityHidden(!round.isFinalized)
     .accessibilityLabel(
-      Text(verbatim: AppText.format("UI.RoundEditor.Title", fallback: "Edit round %lld", index + 1))
+      Text(verbatim: AppText.format("UI.RoundEditor.Open", fallback: "Edit round %lld", index + 1))
     )
     .accessibilityHint(Text("UI.GameSession.PlayerHistory.EditRound.AccessibilityHint"))
   }

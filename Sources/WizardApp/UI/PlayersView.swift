@@ -213,7 +213,7 @@ struct PlayersView: View {
   /// Names in the stored games without a profile, most games first.
   private var knownGuests: [KnownGuest] {
     var guests: [String: KnownGuest] = [:]
-    for game in archive.gamesByAge {
+    for game in archive.gamesByAge where game.rounds.contains(where: \.isFinalized) {
       for (index, player) in game.players.enumerated()
       where profiles[player.profileId] == nil
         && !PlayerNaming.isPlaceholderName(player.name, playerNumber: index + 1)

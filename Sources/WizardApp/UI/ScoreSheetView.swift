@@ -114,7 +114,11 @@ struct ScoreSheetView: View {
     let isHit = entry?.bet != nil && entry?.bet == entry?.got
     let bet = game.areBetsRevealed(inRoundAt: index) ? entry?.bet.map(String.init) ?? "–" : "•"
     return VStack(spacing: 1) {
-      Text(verbatim: round.isFinalized ? "\(game.score(of: player.id, throughRoundAt: index))" : "–")
+      Text(
+        verbatim: round.isFinalized
+          ? GameSessionScoreboardMetrics.scoreText(game.score(of: player.id, throughRoundAt: index))
+          : "–"
+      )
         .font(WizardFont.section)
         .foregroundStyle(WizardColor.text)
       Text(verbatim: "\(bet) / \(entry?.got.map(String.init) ?? "–")")

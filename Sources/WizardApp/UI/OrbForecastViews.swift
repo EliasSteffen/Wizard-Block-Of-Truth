@@ -106,7 +106,7 @@ struct OrbForecastSheet: View {
               }
               Spacer(minLength: 8)
               VStack(alignment: .trailing, spacing: 2) {
-                Text(verbatim: "≈ \(player.finalScore)")
+                Text(verbatim: "≈ \(GameSessionScoreboardMetrics.scoreText(player.finalScore))")
                   .font(WizardFont.section)
                   .foregroundStyle(WizardColor.text)
                 Text("UI.Orb.Sheet.FinalScore")

@@ -5851,23 +5851,6 @@
         }
       }
     },
-    "UI.NewGame.Player.Placeholder" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spieler %lld"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Player %lld"
-          }
-        }
-      }
-    },
     "UI.NewGame.PlayerCount.Accessibility" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6755,7 +6738,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profil bearbeiten"
+            "value" : "Profil"
           }
         },
         "en" : {
@@ -7150,6 +7133,22 @@
         }
       }
     },
+    "UI.RoundEditor.Open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runde %lld bearbeiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit round %lld"
+          }
+        }
+      }
+    },
     "UI.RoundEditor.Save" : {
       "localizations" : {
         "de" : {
@@ -7187,13 +7186,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runde %lld bearbeiten"
+            "value" : "Runde %lld"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edit round %lld"
+            "value" : "Round %lld"
           }
         }
       }

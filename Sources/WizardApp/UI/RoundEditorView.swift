@@ -58,7 +58,7 @@ struct RoundEditorView: View {
         .padding(16)
       }
       .wizardBackground()
-      .navigationTitle(AppText.format("UI.RoundEditor.Title", fallback: "Edit round %lld", roundIndex + 1))
+      .navigationTitle(AppText.format("UI.RoundEditor.Title", fallback: "Round %lld", roundIndex + 1))
       .inlineNavigationTitle()
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

@@ -112,7 +112,7 @@ struct GameSessionScoreboardView: View {
           chip(.wonTricks, standing.player)
         }
       }
-      Text(verbatim: "\(standing.score)")
+      Text(verbatim: GameSessionScoreboardMetrics.scoreText(standing.score))
         .font(WizardFont.score)
         .foregroundStyle(isLeader ? WizardColor.amber : WizardColor.text)
         .lineLimit(1)
@@ -143,10 +143,13 @@ struct GameSessionScoreboardView: View {
           .foregroundStyle(WizardColor.text)
           .lineLimit(1)
           .minimumScaleFactor(0.8)
-        placeAndDelta(standing)
-          .font(.footnote)
-          .foregroundStyle(WizardColor.muted)
-          .lineLimit(1)
+        // Everybody would be first before a round is scored.
+        if game.rounds.contains(where: \.isFinalized) {
+          placeAndDelta(standing)
+            .font(.footnote)
+            .foregroundStyle(WizardColor.muted)
+            .lineLimit(1)
+        }
       }
       Spacer(minLength: 0)
     }
@@ -291,6 +294,11 @@ enum GameSessionScoreboardMetrics {
     default:
       return AppText.format("UI.Place.Other", fallback: "%lldth", place)
     }
+  }
+
+  /// "120" / "−20"
+  static func scoreText(_ score: Int) -> String {
+    score < 0 ? "−\(abs(score))" : "\(score)"
   }
 
   /// "+30" / "−20"

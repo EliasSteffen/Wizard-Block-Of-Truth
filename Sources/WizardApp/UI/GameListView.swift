@@ -340,7 +340,7 @@ private struct CurrentGameCard: View {
               size: standings.count > 5 ? 36 : 44
             )
             .padding(.bottom, 4)
-            Text(verbatim: "\(standing.score)")
+            Text(verbatim: GameSessionScoreboardMetrics.scoreText(standing.score))
               .font(WizardFont.section)
               .foregroundStyle(WizardColor.text)
             Text(verbatim: standing.player.name)

@@ -279,6 +279,8 @@ struct JoinGameView: View {
     Section {
       let sessions = discoveredSessions
       if sessions.isEmpty {
+        Illustration(name: "scene.join", width: 240, height: 155)
+          .frame(maxWidth: .infinity)
         HStack(spacing: 12) {
           ProgressView()
           Text("UI.JoinGame.State.Searching")
