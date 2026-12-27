@@ -31,6 +31,8 @@ struct GameListView: View {
         .navigationTitle("UI.GameList.NavigationTitle")
         .navigationDestination(for: UUID.self) { id in
           GameSessionContainerView(gameId: id)
+            // "Same table again" swaps the game in place: nothing of the finished one may stay.
+            .id(id)
             .hidesTabBar()
         }
         .searchable(text: $searchText, prompt: Text("UI.GameList.Search.Placeholder"))
