@@ -78,7 +78,7 @@ struct Variants: View {
     HStack { ForEach(0..<3) { i in tile(v, i).accessibilityIdentifier("t\(v)\(i)") } }
   }
 
-  private var sequence: some Gesture {
+  private var sequence: SequenceGesture<LongPressGesture, DragGesture> {
     LongPressGesture(minimumDuration: 0.3).sequenced(before: DragGesture(minimumDistance: 0))
   }
 
