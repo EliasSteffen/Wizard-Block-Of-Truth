@@ -4,7 +4,7 @@
 - [x] Add Game rules for each card (rulebook tab, special cards)
 - [x] Add Gamemode, which hides what the other players have bet until all bets are in or the round is finished (hidden / secret bets)
 - [x] Player profiles with statistics across games
-- [ ] New App Store screenshots of the redesign (`screenshots/`, website)
+- [x] New App Store screenshots of the redesign (`fastlane/screenshots/`, README, website)
 
 - reihenfolge ist anders, wenn es ein multi phone game ist.
   - zuerst das game erstellen mit den players
