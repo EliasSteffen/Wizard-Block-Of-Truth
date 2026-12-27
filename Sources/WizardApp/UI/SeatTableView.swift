@@ -43,7 +43,7 @@ struct SeatTableView: View {
       spacing: SeatGridLayout.rowSpacing
     ) {
       ForEach(Array(table.seats.enumerated()), id: \.element.id) { index, seat in
-        seatButton(seat, number: index + 1)
+        seatView(seat, number: index + 1)
       }
     }
     .animation(.snappy, value: table)
@@ -59,31 +59,32 @@ struct SeatTableView: View {
 
   // MARK: - Seats
 
-  private func seatButton(_ seat: Player, number: Int) -> some View {
+  private func seatView(_ seat: Player, number: Int) -> some View {
     let isDragged = drag?.seatID == seat.id
-    return Button {
-      // The finger that lets go of a dragged seat is not a tap.
-      if drag == nil { selectedSeatID = seat.id }
-    } label: {
-      seatLabel(seat, number: number)
-        .opacity(isDragged ? 0 : 1)
-        .background(alignment: .top) {
-          if isDragged { emptyHexagon(WizardColor.line) }
-        }
-        .contentShape(Rectangle())
-    }
-    .buttonStyle(.plain)
-    .accessibilityHint("UI.NewGame.Seat.AccessibilityHint")
-    .confirmationDialog(
-      Text(verbatim: title(of: seat)),
-      isPresented: Binding(
-        get: { selectedSeatID == seat.id },
-        set: { isPresented in if !isPresented, selectedSeatID == seat.id { selectedSeatID = nil } }
-      ),
-      titleVisibility: .visible
-    ) {
-      seatActions(seat)
-    }
+    // Not a `Button`: it would keep the touch for itself, and the table could not be dragged.
+    return seatLabel(seat, number: number)
+      .opacity(isDragged ? 0 : 1)
+      .background(alignment: .top) {
+        if isDragged { emptyHexagon(WizardColor.line) }
+      }
+      .contentShape(Rectangle())
+      .onTapGesture {
+        // The finger that lets go of a dragged seat is not a tap.
+        if drag == nil { selectedSeatID = seat.id }
+      }
+      .accessibilityElement(children: .combine)
+      .accessibilityAddTraits(.isButton)
+      .accessibilityHint("UI.NewGame.Seat.AccessibilityHint")
+      .confirmationDialog(
+        Text(verbatim: title(of: seat)),
+        isPresented: Binding(
+          get: { selectedSeatID == seat.id },
+          set: { isPresented in if !isPresented, selectedSeatID == seat.id { selectedSeatID = nil } }
+        ),
+        titleVisibility: .visible
+      ) {
+        seatActions(seat)
+      }
   }
 
   @ViewBuilder
