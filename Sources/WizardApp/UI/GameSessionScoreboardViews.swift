@@ -99,6 +99,10 @@ struct GameSessionScoreboardView: View {
     .animation(.snappy, value: standings.map(\.id))
   }
 
+  private var showsWonTricks: Bool {
+    game.currentRound?.showsWonTricks(isEditable: options.onWonChipTapForPlayer != nil) ?? false
+  }
+
   private func row(_ standing: Standing, isLeader: Bool) -> some View {
     let isLarge = dynamicTypeSize.isAccessibilitySize
     let layout = isLarge
@@ -109,7 +113,9 @@ struct GameSessionScoreboardView: View {
       if !game.isFinished {
         HStack(spacing: 6) {
           chip(.bet, standing.player)
-          chip(.wonTricks, standing.player)
+          if showsWonTricks {
+            chip(.wonTricks, standing.player)
+          }
         }
       }
       Text(verbatim: GameSessionScoreboardMetrics.scoreText(standing.score))

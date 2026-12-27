@@ -291,10 +291,12 @@ struct GameSessionView: View {
     switch item {
     case .values(let flow, let note):
       ValueEntryView(flow: flow, game: game, forecast: forecast, note: note) { commands in
-        save(commands, kind: flow.kind, requiresTrickSum: flow.requiresTrickSum)
+        save(commands, kind: flow.kind, roundIndex: flow.roundIndex, requiresTrickSum: flow.requiresTrickSum)
       }
     case .sealedBets(let playerIDs):
-      SealedBetsView(game: game, playerIDs: playerIDs) { save($0, kind: .bets) }
+      SealedBetsView(game: game, playerIDs: playerIDs) {
+        save($0, kind: .bets, roundIndex: game.currentRoundIndex)
+      }
     case .cloudCard:
       CloudCardView(game: game) { saveInline($0) }
     case .playerHistory(let playerId):
@@ -308,10 +310,15 @@ struct GameSessionView: View {
     }
   }
 
-  /// Saves values together; nothing is kept when they break a rule of this round.
-  private func save(_ commands: [GameCommand], kind: ValueEntryFlow.Kind, requiresTrickSum: Bool = false) -> Error? {
+  /// Saves values together; nothing is kept when they break a rule of their round. The last won tricks also end that
+  /// round, so `updated` may already be in the next one.
+  private func save(
+    _ commands: [GameCommand],
+    kind: ValueEntryFlow.Kind,
+    roundIndex index: Int,
+    requiresTrickSum: Bool = false
+  ) -> Error? {
     saveInline(commands) { updated in
-      let index = updated.currentRoundIndex
       let round = updated.rounds[index]
       try round.validateConstraints(
         players: updated.players,
@@ -470,7 +477,8 @@ struct GameSessionView: View {
     }
   }
 
-  /// Single-phone (and a multi-phone game without a live session).
+  /// Single-phone (and a multi-phone game without a live session). Saving the won tricks ends the round; the button to
+  /// finish it is only left for a round whose tricks came in another way (guests' phones, an older version).
   @ViewBuilder
   private func singlePhoneControls(game: Game) -> some View {
     if let round = game.currentRound, round.areAllBetsPlaced {

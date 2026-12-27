@@ -85,6 +85,59 @@ final class ValueEntryFlowTests: XCTestCase {
     XCTAssertNoThrow(try game.apply(.finalizeCurrentRound()))
   }
 
+  func testSavingTheTricksFinishesTheRound() throws {
+    var game = try game(GameRules(specialCards: [.bomb]))
+    var bets = try XCTUnwrap(ValueEntryFlow(kind: .bets, game: game, playerIDs: ids))
+    for value in [1, 1, 0] { bets.enter(value) }
+    XCTAssertFalse(bets.finishesRound)
+    XCTAssertEqual(bets.commandsToSave, bets.commands)
+    for command in bets.commandsToSave { try game.apply(command) }
+
+    var flow = try XCTUnwrap(ValueEntryFlow(kind: .wonTricks, game: game, playerIDs: ids))
+    flow.enter(0)
+    flow.enter(0)
+    XCTAssertFalse(flow.finishesRound, "a value is missing")
+    flow.enter(0)
+    XCTAssertFalse(flow.finishesRound, "the trick is missing")
+    flow.bombPlayed = true
+    XCTAssertTrue(flow.finishesRound)
+    XCTAssertEqual(flow.commandsToSave.last, .finalizeCurrentRound(roundConstraints: [.gotSumEqualsHandSizeMinusOne]))
+    for command in flow.commandsToSave { try game.apply(command) }
+    XCTAssertTrue(game.rounds[0].isFinalized)
+    XCTAssertTrue(game.rounds[0].bombPlayed)
+    XCTAssertEqual(game.currentRoundIndex, 1)
+  }
+
+  func testHostFinishesTheRoundOnlyWithEveryonesTricks() throws {
+    var game = try game(GameRules(length: .maximus))
+    for id in ids { try game.apply(.submitBet(playerId: id, roundIndex: 0, bet: 5)) }
+    try game.apply(.submitGot(playerId: ids[1], roundIndex: 0, got: 9))
+    var flow = try XCTUnwrap(
+      ValueEntryFlow(kind: .wonTricks, game: game, playerIDs: [ids[0]], requiresTrickSum: false)
+    )
+    flow.enter(3)
+    XCTAssertFalse(flow.finishesRound, "a guest is missing")
+    try game.apply(.submitGot(playerId: ids[2], roundIndex: 0, got: 7))
+    XCTAssertTrue(flow.refresh(from: game))
+    XCTAssertTrue(flow.canSave)
+    XCTAssertFalse(flow.finishesRound, "19 of 20 tricks")
+    XCTAssertEqual(flow.commandsToSave, flow.commands)
+    flow.enter(4)
+    XCTAssertTrue(flow.finishesRound)
+    for command in flow.commandsToSave { try game.apply(command) }
+    XCTAssertTrue(game.rounds[0].isFinalized)
+  }
+
+  func testWonTricksShowUpOnTheScoreboardOnceTheyMatter() throws {
+    var game = try game()
+    XCTAssertFalse(game.rounds[0].showsWonTricks(isEditable: true), "bets are missing")
+    for id in ids { try game.apply(.submitBet(playerId: id, roundIndex: 0, bet: 1)) }
+    XCTAssertFalse(game.rounds[0].showsWonTricks(isEditable: false))
+    XCTAssertTrue(game.rounds[0].showsWonTricks(isEditable: true), "the host enters for guests")
+    try game.apply(.submitGot(playerId: ids[0], roundIndex: 0, got: 1))
+    XCTAssertTrue(game.rounds[0].showsWonTricks(isEditable: false))
+  }
+
   func testHostSavesPartialTricksWithoutTheSum() throws {
     var game = try game(GameRules(length: .maximus))
     for id in ids { try game.apply(.submitBet(playerId: id, roundIndex: 0, bet: 5)) }

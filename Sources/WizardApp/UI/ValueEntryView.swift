@@ -3,7 +3,8 @@ import SwiftUI
 import WizardDomain
 #endif
 
-/// Bets or won tricks, one player after another: tap a number, the next player is up.
+/// Bets or won tricks, one player after another: tap a number, the next player is up. Saving the last won tricks also
+/// ends the round.
 struct ValueEntryView: View {
   /// The live game: values of guests' phones appear while this is open.
   let game: Game
@@ -227,10 +228,14 @@ struct ValueEntryView: View {
       .disabled(!flow.canUndo)
 
       Button(action: save) {
-        Label {
-          Text(flow.kind == .bets ? "UI.ValueEntry.Save.Bets" : "UI.ValueEntry.Save.WonTricks")
-        } icon: {
-          Glyph(flow.kind == .bets ? "seal" : "tricks")
+        if flow.finishesRound, game.isLastRound(at: flow.roundIndex) {
+          Label { Text("UI.Button.FinishGame") } icon: { Glyph("crown") }
+        } else {
+          Label {
+            Text(flow.kind == .bets ? "UI.ValueEntry.Save.Bets" : "UI.ValueEntry.Save.WonTricks")
+          } icon: {
+            Glyph(flow.kind == .bets ? "seal" : "tricks")
+          }
         }
       }
       .buttonStyle(.wizardPrimary)
@@ -242,7 +247,7 @@ struct ValueEntryView: View {
   }
 
   private func save() {
-    let commands = flow.commands
+    let commands = flow.commandsToSave
     guard !commands.isEmpty else {
       dismiss()
       return
