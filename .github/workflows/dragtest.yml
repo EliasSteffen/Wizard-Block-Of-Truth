@@ -18,7 +18,6 @@ jobs:
       - name: Target
         run: |
           gem list xcodeproj | grep -q xcodeproj || sudo gem install xcodeproj
-          cp .github/dragtest/VariantsApp.swift Sources/WizardApp/WizardApp.swift
           ruby .github/dragtest/target.rb
       - name: Build
         run: xcodebuild build-for-testing -project Wizard-Block-Of-Truth.xcodeproj -scheme DragTests -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet

@@ -84,7 +84,7 @@ final class Demo {
       people.forEach { container.mainContext.delete($0) }
       return
     }
-    let german = AppLanguage.catalogLookupLanguageCode == "de"
+    let german = Locale.preferredLanguages.first?.hasPrefix("de") == true
     func name(_ de: String, _ en: String) -> String { german ? de : en }
     let anniversary = GameRulesPreset.anniversary.rules
     let crew = ["Nora", "Max", "Lea", "Tom"]
@@ -117,7 +117,7 @@ final class Demo {
     try guest.connect()
     keep = [host, guest, transport]
     if started {
-      DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+      DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
         try? host.startGame(startingDealer: players[1].id, gameConstraints: [.betSumNotEqualHandSize], playWithSpecialCards: true)
         for p in [0, 2, 3].prefix(bets) {
           _ = try? host.applyHostCommands([.submitBet(playerId: players[p].id, roundIndex: 0, bet: 0)])
@@ -174,7 +174,6 @@ struct StoreApp: App {
   init() {
     WizardFont.applyToNavigationBars()
     try! Demo.shared.seed(empty: false)
-    if Self.isGuest { try! Demo.shared.startGuest(started: true, bets: 2) }
   }
 
   static var isGuest: Bool { ProcessInfo.processInfo.environment["SCREEN"] == "guest" }
@@ -182,7 +181,15 @@ struct StoreApp: App {
   var body: some Scene {
     WindowGroup {
       Group {
-        if Self.isGuest { Loaded { GuestHost(playing: true) } } else { RootView() }
+        if Self.isGuest {
+          Loaded { GuestHost(playing: true) }
+            .task {
+              try? await Task.sleep(for: .seconds(3))
+              try! Demo.shared.startGuest(started: true, bets: 2)
+            }
+        } else {
+          RootView()
+        }
       }
       .tint(WizardColor.accent)
       .preferredColorScheme(AppColorScheme(rawValue: colorSchemeRaw)?.colorScheme)

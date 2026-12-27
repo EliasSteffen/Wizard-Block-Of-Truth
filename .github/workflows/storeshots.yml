@@ -34,7 +34,7 @@ jobs:
         run: |
           set +e
           xcodebuild test-without-building -project Wizard-Block-Of-Truth.xcodeproj -scheme StoreTests -only-testing:StoreTests/StoreTests/${{ matrix.test }} -destination "id=$ID" -derivedDataPath build -resultBundlePath r.xcresult -parallel-testing-enabled NO > t.log 2>&1; R=$?
-          grep -E "STORE|error:|\*\* TEST" t.log | cut -c1-700; grep -v '^$' t.log | tail -25 | cut -c1-500
+          grep -E "STORE|label: |error:|\*\* TEST" t.log | cut -c1-700; grep -v '^$' t.log | tail -25 | cut -c1-500
           xcrun xcresulttool export attachments --path r.xcresult --output-path a
           python3 - <<'P'
           import json,base64,subprocess,os

@@ -4,31 +4,107 @@ import XCTest
 final class DragTests: XCTestCase {
   let app = XCUIApplication()
 
-  func tile(_ v: Int, _ i: Int) -> XCUIElement { app.descendants(matching: .any)["t\(v)\(i)"].firstMatch }
-  func log(_ v: Int) -> String { app.staticTexts["log\(v)"].label }
+  func seat(_ name: String) -> XCUIElement {
+    app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND (label CONTAINS 'seat' OR label CONTAINS 'deals')", name)).firstMatch
+  }
 
-  func testVariants() {
-    continueAfterFailure = true
-    app.launch()
-    XCTAssertTrue(tile(1, 0).waitForExistence(timeout: 90))
-    sleep(2)
-    for v in 1...8 {
-      let still = log(v)
-      tile(v, 0).tap()
-      let tapped = log(v)
-      tile(v, 0).press(forDuration: 0.7, thenDragTo: tile(v, 2), withVelocity: 200, thenHoldForDuration: 0.6)
-      let dragged = log(v)
-      let before = tile(v, 1).frame.midY
-      let from = tile(v, 1).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-      from.press(forDuration: 0.03, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -100)), withVelocity: 600, thenHoldForDuration: 0.2)
-      let after = tile(v, 1).frame.midY
-      print("DRAG v\(v) | \(still) | tap: \(tapped) | drag: \(dragged) | scroll \(Int(before - after)): \(log(v))")
-      if before - after > 5 {
-        let gap = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.4))
-        gap.press(forDuration: 0.03, thenDragTo: gap.withOffset(CGVector(dx: 0, dy: 250)), withVelocity: 600, thenHoldForDuration: 0.2)
-        sleep(1)
-      }
+  func order(_ names: [String]) -> [String] {
+    var places: [(name: String, frame: CGRect)] = []
+    for name in names { places.append((name: name, frame: seat(name).frame)) }
+    places.sort { (a: (name: String, frame: CGRect), b: (name: String, frame: CGRect)) -> Bool in
+      if abs(a.frame.midY - b.frame.midY) > 20 { return a.frame.midY < b.frame.midY }
+      return a.frame.midX < b.frame.midX
     }
-    print("DRAG done")
+    return places.map { $0.name }
+  }
+
+  func tab(_ name: String) {
+    let button = app.buttons[name].firstMatch
+    if !button.waitForExistence(timeout: 90) { say("no \(name)\n\(app.debugDescription)") }
+    button.tap()
+    sleep(3)
+  }
+
+  func say(_ text: String) { print("DRAG \(Date().formatted(date: .omitted, time: .standard)) \(text)") }
+
+  func expect(_ actual: [String], _ expected: [String], _ what: String) {
+    say("\(actual == expected ? "PASS" : "FAIL") \(what): \(actual)")
+    XCTAssertEqual(actual, expected, what)
+  }
+
+  func expect(_ ok: Bool, _ what: String) {
+    say("\(ok ? "PASS" : "FAIL") \(what)")
+    XCTAssertTrue(ok, what)
+  }
+
+  func drag(_ from: String, to: String) {
+    seat(from).press(forDuration: 0.7, thenDragTo: seat(to), withVelocity: 150, thenHoldForDuration: 1.2)
+    sleep(1)
+  }
+
+  func testDragging() {
+    continueAfterFailure = true
+    app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    sleep(2)
+    tab("Players")
+    say("title \(app.staticTexts["Players"].firstMatch.frame) button \(app.buttons["New player"].firstMatch.frame)")
+    tab("Rulebook")
+    app.swipeUp()
+    sleep(2)
+    tab("Games")
+    tab("New game")
+    let field = app.textFields.firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 60))
+    field.tap()
+    var names = ["Nora", "Max", "Lea", "Tom"]
+    for name in names { field.typeText(name + "\n") }
+    sleep(1)
+    say("labels: \(app.buttons.allElementsBoundByIndex.prefix(14).map(\.label))")
+    expect(order(names), ["Nora", "Max", "Lea", "Tom"], "start")
+
+    drag("Nora", to: "Lea")
+    expect(order(names), ["Max", "Lea", "Nora", "Tom"], "Nora onto the third seat")
+    expect(!app.buttons["Leaves the table"].exists, "no actions after a drag")
+    expect(seat("Nora").label.contains("deals"), "Nora still deals")
+
+    drag("Tom", to: "Max")
+    expect(order(names), ["Tom", "Max", "Lea", "Nora"], "Tom onto the first seat")
+
+    seat("Max").tap()
+    expect(app.buttons["Leaves the table"].waitForExistence(timeout: 20), "tap opens the actions")
+    sleep(1)
+    app.buttons["Deals first"].firstMatch.tap()
+    sleep(1)
+    expect(seat("Max").label.contains("deals"), "Max deals")
+
+    seat("Lea").press(forDuration: 0.8)
+    expect(app.buttons["Leaves the table"].waitForExistence(timeout: 20), "holding without moving opens the actions")
+    app.buttons["One seat later"].firstMatch.tap()
+    sleep(1)
+    expect(order(names), ["Tom", "Max", "Nora", "Lea"], "one seat later")
+
+    field.tap()
+    field.typeText("Omi\n")
+    field.typeText("Alex\n")
+    names += ["Omi", "Alex"]
+    sleep(1)
+    expect(order(names), ["Tom", "Max", "Nora", "Lea", "Omi", "Alex"], "six seats")
+    drag("Tom", to: "Omi")
+    expect(order(names), ["Max", "Nora", "Lea", "Omi", "Tom", "Alex"], "into the second row")
+
+    let before = seat("Nora").frame.midY
+    let start = seat("Nora").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+    start.press(forDuration: 0.03, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -160)), withVelocity: .fast, thenHoldForDuration: 0)
+    sleep(1)
+    let after = seat("Nora").exists ? seat("Nora").frame.midY : -999
+    expect(after < before - 40, "swiping on a seat scrolls: \(before) -> \(after)")
+    app.swipeDown()
+    sleep(1)
+    expect(order(names), ["Max", "Nora", "Lea", "Omi", "Tom", "Alex"], "same order after scrolling")
+    app.buttons["Deal the first round"].firstMatch.tap()
+    sleep(3)
+    say("done")
   }
 }
+
