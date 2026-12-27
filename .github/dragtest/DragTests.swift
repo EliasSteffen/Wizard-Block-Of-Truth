@@ -9,9 +9,13 @@ final class DragTests: XCTestCase {
   }
 
   func order(_ names: [String]) -> [String] {
-    names.map { ($0, seat($0).frame) }
-      .sorted { abs($0.1.midY - $1.1.midY) > 20 ? $0.1.midY < $1.1.midY : $0.1.midX < $1.1.midX }
-      .map(\.0)
+    var places: [(name: String, frame: CGRect)] = []
+    for name in names { places.append((name: name, frame: seat(name).frame)) }
+    places.sort { (a: (name: String, frame: CGRect), b: (name: String, frame: CGRect)) -> Bool in
+      if abs(a.frame.midY - b.frame.midY) > 20 { return a.frame.midY < b.frame.midY }
+      return a.frame.midX < b.frame.midX
+    }
+    return places.map { $0.name }
   }
 
   func say(_ text: String) { print("DRAG \(Date().formatted(date: .omitted, time: .standard)) \(text)") }
@@ -35,6 +39,16 @@ final class DragTests: XCTestCase {
     continueAfterFailure = true
     app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
+    sleep(2)
+    app.tabBars.buttons["Players"].firstMatch.tap()
+    sleep(2)
+    say("title \(app.staticTexts["Players"].firstMatch.frame) button \(app.buttons["New player"].firstMatch.frame)")
+    app.tabBars.buttons["Rulebook"].firstMatch.tap()
+    sleep(2)
+    app.swipeUp()
+    sleep(2)
+    app.tabBars.buttons["Games"].firstMatch.tap()
+    sleep(2)
     app.buttons["New game"].firstMatch.tap()
     let field = app.textFields.firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 20))
