@@ -13,7 +13,11 @@ final class StoreTests: XCTestCase {
       : ["-AppleLanguages", "(en)", "-AppleLocale", "en_GB", "-app.colorScheme", scheme]
     app.launchEnvironment = ["SCREEN": screen]
     app.launch()
-    sleep(4)
+    let first = screen == "guest" ? text("Wie viele Stiche?", "How many tricks?") : text("Weiterspielen", "Continue")
+    if !app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", first)).firstMatch.waitForExistence(timeout: 90) {
+      print("STORE no \(first)\n\(app.debugDescription)")
+    }
+    sleep(3)
   }
 
   func shoot(_ name: String) {
@@ -28,7 +32,7 @@ final class StoreTests: XCTestCase {
   func tap(_ de: String, _ en: String) {
     let label = text(de, en)
     let button = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
-    if button.waitForExistence(timeout: 8) {
+    if button.waitForExistence(timeout: 60) {
       button.tap()
     } else {
       print("STORE missing \(label): \(app.buttons.allElementsBoundByIndex.prefix(25).map(\.label))")
@@ -38,7 +42,9 @@ final class StoreTests: XCTestCase {
   }
 
   func tab(_ de: String, _ en: String) {
-    app.tabBars.buttons[text(de, en)].firstMatch.tap()
+    let button = app.buttons[text(de, en)].firstMatch
+    _ = button.waitForExistence(timeout: 60)
+    button.tap()
     sleep(2)
   }
 

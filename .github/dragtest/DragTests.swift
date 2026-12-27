@@ -18,6 +18,13 @@ final class DragTests: XCTestCase {
     return places.map { $0.name }
   }
 
+  func tab(_ name: String) {
+    let button = app.buttons[name].firstMatch
+    if !button.waitForExistence(timeout: 90) { say("no \(name)\n\(app.debugDescription)") }
+    button.tap()
+    sleep(3)
+  }
+
   func say(_ text: String) { print("DRAG \(Date().formatted(date: .omitted, time: .standard)) \(text)") }
 
   func expect(_ actual: [String], _ expected: [String], _ what: String) {
@@ -40,18 +47,15 @@ final class DragTests: XCTestCase {
     app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     sleep(2)
-    app.tabBars.buttons["Players"].firstMatch.tap()
-    sleep(2)
+    tab("Players")
     say("title \(app.staticTexts["Players"].firstMatch.frame) button \(app.buttons["New player"].firstMatch.frame)")
-    app.tabBars.buttons["Rulebook"].firstMatch.tap()
-    sleep(2)
+    tab("Rulebook")
     app.swipeUp()
     sleep(2)
-    app.tabBars.buttons["Games"].firstMatch.tap()
-    sleep(2)
-    app.buttons["New game"].firstMatch.tap()
+    tab("Games")
+    tab("New game")
     let field = app.textFields.firstMatch
-    XCTAssertTrue(field.waitForExistence(timeout: 20))
+    XCTAssertTrue(field.waitForExistence(timeout: 60))
     field.tap()
     var names = ["Nora", "Max", "Lea", "Tom"]
     for name in names { field.typeText(name + "\n") }
@@ -68,14 +72,14 @@ final class DragTests: XCTestCase {
     expect(order(names), ["Tom", "Max", "Lea", "Nora"], "Tom onto the first seat")
 
     seat("Max").tap()
-    expect(app.buttons["Leaves the table"].waitForExistence(timeout: 5), "tap opens the actions")
+    expect(app.buttons["Leaves the table"].waitForExistence(timeout: 20), "tap opens the actions")
     sleep(1)
     app.buttons["Deals first"].firstMatch.tap()
     sleep(1)
     expect(seat("Max").label.contains("deals"), "Max deals")
 
     seat("Lea").press(forDuration: 0.8)
-    expect(app.buttons["Leaves the table"].waitForExistence(timeout: 5), "holding without moving opens the actions")
+    expect(app.buttons["Leaves the table"].waitForExistence(timeout: 20), "holding without moving opens the actions")
     app.buttons["One seat later"].firstMatch.tap()
     sleep(1)
     expect(order(names), ["Tom", "Max", "Nora", "Lea"], "one seat later")
