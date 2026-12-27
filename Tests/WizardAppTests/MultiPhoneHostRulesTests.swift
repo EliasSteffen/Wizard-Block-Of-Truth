@@ -124,36 +124,36 @@ final class MultiPhoneHostRulesTests: XCTestCase {
   func testFinalizeConstraintsFollowTheDeclaredBomb() {
     let bets: [Int?] = [1, 0, 1, 0]
     XCTAssertEqual(
-      MultiPhoneHostRules.finalizeConstraints(for: round(bets: bets, bomb: true), playWithSpecialCards: true),
+      MultiPhoneHostRules.finalizeConstraints(for: round(bets: bets, bomb: true), bombAvailable: true),
       [.gotSumEqualsHandSizeMinusOne]
     )
     XCTAssertEqual(
-      MultiPhoneHostRules.finalizeConstraints(for: round(bets: bets), playWithSpecialCards: true),
+      MultiPhoneHostRules.finalizeConstraints(for: round(bets: bets), bombAvailable: true),
       [.gotSumEqualsHandSize]
     )
     XCTAssertEqual(
-      MultiPhoneHostRules.finalizeConstraints(for: round(bets: bets, bomb: true), playWithSpecialCards: false),
+      MultiPhoneHostRules.finalizeConstraints(for: round(bets: bets, bomb: true), bombAvailable: false),
       [.gotSumEqualsHandSize]
     )
   }
 
   func testTrickSumMismatchReportsExpectedAndActual() {
     let bets: [Int?] = [1, 0, 1, 0]
-    XCTAssertNil(MultiPhoneHostRules.trickSumMismatch(in: round(bets: bets, gots: [1, 0, 2, 0]), playWithSpecialCards: true))
+    XCTAssertNil(MultiPhoneHostRules.trickSumMismatch(in: round(bets: bets, gots: [1, 0, 2, 0]), bombAvailable: true))
     XCTAssertNil(
-      MultiPhoneHostRules.trickSumMismatch(in: round(bets: bets, gots: [1, nil, 2, 0]), playWithSpecialCards: true),
+      MultiPhoneHostRules.trickSumMismatch(in: round(bets: bets, gots: [1, nil, 2, 0]), bombAvailable: true),
       "Missing values are not a sum mismatch"
     )
     XCTAssertEqual(
-      MultiPhoneHostRules.trickSumMismatch(in: round(bets: bets, gots: [1, 1, 2, 0]), playWithSpecialCards: true),
+      MultiPhoneHostRules.trickSumMismatch(in: round(bets: bets, gots: [1, 1, 2, 0]), bombAvailable: true),
       MultiPhoneHostRules.TrickSumMismatch(handSize: 3, bombPlayed: false, bombAvailable: true, expected: 3, actual: 4)
     )
     XCTAssertEqual(
-      MultiPhoneHostRules.trickSumMismatch(in: round(bets: bets, gots: [1, 0, 2, 0], bomb: true), playWithSpecialCards: true),
+      MultiPhoneHostRules.trickSumMismatch(in: round(bets: bets, gots: [1, 0, 2, 0], bomb: true), bombAvailable: true),
       MultiPhoneHostRules.TrickSumMismatch(handSize: 3, bombPlayed: true, bombAvailable: true, expected: 2, actual: 3)
     )
     XCTAssertNil(
-      MultiPhoneHostRules.trickSumMismatch(in: round(bets: bets, gots: [1, 0, 1, 0], bomb: true), playWithSpecialCards: true)
+      MultiPhoneHostRules.trickSumMismatch(in: round(bets: bets, gots: [1, 0, 1, 0], bomb: true), bombAvailable: true)
     )
   }
 

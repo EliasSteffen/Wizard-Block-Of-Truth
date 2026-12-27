@@ -121,27 +121,27 @@ struct GameSessionContainerView: View {
   }
 
   private var lobbyPlaceholder: some View {
-    ContentUnavailableView {
-      Label("UI.GameSession.Lobby.Unavailable.Title", systemImage: "person.2.wave.2")
-    } description: {
-      Text(
-        lobbyError ?? AppLocalization.string(
-          "UI.GameSession.Lobby.Unavailable.Message",
-          languageCode: AppLanguage.catalogLookupLanguageCode,
-          fallback: "This multi-phone game hasn’t started yet. Open its lobby so guests can join."
-        )
-      )
-    } actions: {
-      Button("UI.MultiplayerLobby.Open") {
-        openLobby()
+    ScrollView {
+      WizardEmptyState(
+        illustration: "scene.join",
+        title: "UI.GameSession.Lobby.Unavailable.Title",
+        message: "UI.GameSession.Lobby.Unavailable.Message"
+      ) {
+        VStack(spacing: 12) {
+          if let lobbyError {
+            Text(verbatim: lobbyError)
+              .font(.footnote)
+              .foregroundStyle(WizardColor.ember)
+          }
+          Button("UI.MultiplayerLobby.Open") { openLobby() }
+            .buttonStyle(.wizardCompact)
+        }
       }
-      .buttonStyle(.borderedProminent)
+      .padding(16)
     }
-    .navigationTitle(storedGame?.name ?? "")
-#if os(iOS)
-    .navigationBarTitleDisplayMode(.inline)
-#endif
     .wizardBackground()
+    .navigationTitle(storedGame?.name ?? "")
+    .inlineNavigationTitle()
   }
 
   // MARK: - Hosting

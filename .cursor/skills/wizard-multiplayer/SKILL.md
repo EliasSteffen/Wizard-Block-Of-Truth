@@ -2,7 +2,7 @@
 name: wizard-multiplayer
 description: >-
   Documents local-network multiplayer for Wizard Block of Truth: host authority,
-  guest permissions, CommandAuthorizer, wire protocol v2, seats/lobby, heartbeat,
+  guest permissions, CommandAuthorizer, wire protocol v3, seats/lobby, heartbeat,
   reconnects, session lifetime and snapshots. Use when changing multiplayer,
   lobby, Bonjour, guest bet/got, rejoin, or HostSessionService / GuestSessionService.
 disable-model-invocation: true
@@ -11,7 +11,7 @@ disable-model-invocation: true
 # Wizard Multiplayer
 
 Multi-phone mode (`.multiPhone`) uses **local network only** (Bonjour `_wizardbot._tcp` + TCP). The **host device is
-the source of truth** for `Game` state. Wire protocol **v2** (`WireProtocolVersion.current == 2`).
+the source of truth** for `Game` state. Wire protocol **v3** (`WireProtocolVersion.current == 3`): snapshots carry `GameRules`, so all phones need app 1.3 or newer; other versions are told to update.
 
 ## Product rules (must not violate)
 
@@ -20,7 +20,7 @@ the source of truth** for `Game` state. Wire protocol **v2** (`WireProtocolVersi
 - One hosted session per device at a time (`MultiplayerCoordinatorError.anotherSessionActive` → UI asks
   "End session for X?").
 - Lobby: host names phone-less seats, reorders seats (before start; order = dealer rotation and betting order),
-  unassigns (kicks) a guest's seat; sets dealer and rules; starts without requiring every seat to have a device.
+  gives seats a player profile (`assignProfile`), unassigns (kicks) a guest's seat; sets dealer and rules; starts without requiring every seat to have a device.
 - Applies any valid `GameCommand` (incl. bets/gots of any player — host overrides guests). Bulk entry sheets only
   cover phone-less players (`MultiplayerGameStore.isPlayerBoundToGuestDevice`), single values can always be corrected.
 - Bomb / Cloud card are host-only, declared on the host's game screen: `GameCommand.setBombPlayed` persists the Bomb on
@@ -39,6 +39,7 @@ the source of truth** for `Game` state. Wire protocol **v2** (`WireProtocolVersi
   - `submitBet` only while at least one bet of the round is missing (before this command) and no Cloud card was
     played; a bet that makes the bet sum equal the hand size (bet-sum rule) is rejected
     (`betSumEqualsHandSize(handSize)`).
+  - Canadian rule: a dealer who leads alone bets last (`mustBetLast` → `betsIncomplete`).
   - `submitGot` only once all bets are in; may be corrected until the host finalizes.
 - Connection lost ≠ session ended: auto-reconnect with the saved token (`SavedGuestSession`); the seat stays bound on
   the host until the host unassigns it. Session end (host ended / game finished / kicked / seat released / left)
@@ -55,7 +56,8 @@ the source of truth** for `Game` state. Wire protocol **v2** (`WireProtocolVersi
 - `betSumViolation(in:roundIndex:)` — checked by the host **after** applying a guest bet on a copy; on violation the
   copy is discarded (rollback) and the guest gets the reason.
 - `applicableGameConstraints(for:roundIndex:)` — the single place deriving bidding constraints
-  (`TODO(merge): use Game.gameConstraints(forRoundAt:)`).
+  (`Game.gameConstraints(forRoundAt:)`).
+- `mustBetLast(_:in:roundIndex:)` — Canadian rule, see above.
 
 Any new guest capability **must** update `CommandAuthorizer` and add tests in `Tests/WizardNetTests/`.
 

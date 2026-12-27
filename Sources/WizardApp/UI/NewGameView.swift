@@ -4,426 +4,428 @@ import SwiftData
 import WizardDomain
 #endif
 
-private struct LobbySheetItem: Identifiable {
-  let id: UUID
+/// What the screen for a new game opens with.
+struct NewGameSetup: Identifiable {
+  let id = UUID()
+  var table: TableDraft
+  var rules: GameRules
+  var mode: GameMode
+
+  init() {
+    table = TableDraft()
+    rules = NewGamePreferences.lastRules()
+    mode = .singlePhone
+  }
+
+  /// The same people and rules once more.
+  init(repeating game: Game) {
+    table = TableDraft(repeating: game)
+    rules = game.rules
+    mode = game.mode
+  }
 }
 
+/// Seats the players, picks the rules and creates the game. With several phones the game stays unstarted and its
+/// screen (`GameSessionContainerView`) opens the lobby.
 struct NewGameView: View {
+  let onCreated: (UUID) -> Void
+
   @Environment(\.dismiss) private var dismiss
   @Environment(\.modelContext) private var modelContext
-  @Environment(\.colorScheme) private var colorScheme
   @Environment(\.locale) private var locale
-  @EnvironmentObject private var multiplayerCoordinator: MultiplayerCoordinator
-  @AppStorage("app.language") private var appLanguageRaw: String = AppLanguage.system.rawValue
+  @Environment(\.profileDirectory) private var profiles
+  @Environment(GameArchive.self) private var archive
+  @AppStorage(NewGamePreferences.seatCountKey) private var defaultSeatCount = 4
 
-  let onCreated: (UUID) -> Void
-  var onMultiplayerGameStarted: ((UUID) -> Void)?
+  @State private var table: TableDraft
+  @State private var rules: GameRules
+  @State private var mode: GameMode
+  @State private var name = ""
+  @State private var guestName = ""
+  @State private var isGuestNameTaken = false
+  @State private var creatingProfile = false
+  @State private var errorMessage: String?
+  @FocusState private var isGuestFieldFocused: Bool
 
-  @State private var name: String = String(localized: "UI.NewGame.DefaultName", defaultValue: "New Game")
-  @AppStorage("newGame.defaultPlayerCount") private var defaultPlayerCount: Int = 4
-  @State private var playerCount: Int = 4
-  @State private var playerNames: [String] = []
-  @State private var startingDealerIndex: Int = 0
-
-  @State private var enabledGameConstraints: Set<Constraint.GameConstraint> = [.betSumNotEqualHandSize]
-  @State private var firstRoundBetSumMayEqualHandSize: Bool = false
-  @State private var playWithSpecialCards: Bool = true
-  @State private var gameMode: GameMode = .singlePhone
-  /// The multi-phone game this sheet created (at most one: "Create Lobby" again reopens it instead of a new game).
-  @State private var createdLobbyGameID: UUID?
-  @State private var createdLobbyHostPlayerId: UUID?
-  @State private var presentedLobby: LobbySheetItem?
-  @State private var hostDisplayName: String = GuestJoinPreferences.hostDisplayName
-  @State private var hostingConflict: HostSessionConflict?
-  @State private var hostingError: String?
-
-  @FocusState private var focusedField: Field?
-
-  private enum Field: Hashable {
-    case gameName
-    case playerName(Int)
+  init(setup: NewGameSetup, onCreated: @escaping (UUID) -> Void) {
+    self.onCreated = onCreated
+    _table = State(initialValue: setup.table)
+    _rules = State(initialValue: setup.rules)
+    _mode = State(initialValue: setup.mode)
   }
 
-  private static let defaultNameFormatter: DateFormatter = {
-    let f = DateFormatter()
-    f.calendar = Calendar(identifier: .gregorian)
-    f.locale = .autoupdatingCurrent
-    f.timeZone = .current
-    f.setLocalizedDateFormatFromTemplate("ddMMyyHHmm")
-    return f
-  }()
+  private var isMultiPhone: Bool { mode == .multiPhone }
 
-  private static func defaultGameName(now: Date = .now) -> String {
-    defaultNameFormatter.string(from: now)
+  /// Presets describe rounds for the people at the table, and for four before anyone sits there.
+  private var playerCount: Int {
+    table.isPlayable ? table.seats.count : 4
   }
-
-  private var isMultiPhone: Bool { gameMode == .multiPhone }
 
   var body: some View {
     NavigationStack {
-      Form {
-        Section {
-          HStack {
-            Spacer()
-            TextField("UI.NewGame.Name.Placeholder", text: $name)
-              .font(.title2.weight(.semibold))
-              .textFieldStyle(.plain)
-              .multilineTextAlignment(.center)
-              .focused($focusedField, equals: .gameName)
-            Spacer()
-          }
-          .frame(maxWidth: .infinity)
-          .contentShape(Rectangle())
-          .onTapGesture { focusedField = .gameName }
+      ScrollView {
+        VStack(alignment: .leading, spacing: 24) {
+          WizardSegments(
+            "UI.NewGame.Mode.Title",
+            selection: $mode,
+            options: [
+              (.singlePhone, "UI.NewGame.Mode.SinglePhone"),
+              (.multiPhone, "UI.NewGame.Mode.MultiPhone"),
+            ]
+          )
+          tableSection
+          rulesSection
+          nameSection
         }
-
-        Section {
-          Picker("UI.NewGame.Mode.Title", selection: $gameMode) {
-            Text("UI.NewGame.Mode.SinglePhone").tag(GameMode.singlePhone)
-            Text("UI.NewGame.Mode.MultiPhone").tag(GameMode.multiPhone)
-          }
-          .pickerStyle(.segmented)
-        }
-
-        if isMultiPhone {
-          Section {
-            Text("UI.NewGame.MultiPhone.PlayersHint")
-              .foregroundStyle(.secondary)
-          } header: {
-            playerCountBar
-          }
-        } else {
-          Section {
-            ForEach(0..<playerCount, id: \.self) { idx in
-              HStack {
-                TextField(String(localized: "UI.NewGame.Player.Placeholder", defaultValue: "Player \(idx + 1)", locale: locale), text: Binding(
-                  get: { playerNames[safe: idx] ?? "" },
-                  set: { newValue in
-                    if idx < playerNames.count { playerNames[idx] = newValue }
-                  }
-                ))
-                .focused($focusedField, equals: .playerName(idx))
-              }
-              .contentShape(Rectangle())
-              .onTapGesture { focusedField = .playerName(idx) }
-            }
-          } header: {
-            playerCountBar
-          }
-
-          Section {
-            Picker("UI.NewGame.StartingDealer.Title", selection: $startingDealerIndex) {
-              ForEach(0..<playerCount, id: \.self) { idx in
-                Text(playerNames[safe: idx] ?? String(localized: "UI.NewGame.Player.Placeholder", defaultValue: "Player \(idx + 1)", locale: locale))
-                  .tag(idx)
-              }
-            }
-            .pickerStyle(.menu)
-
-            Toggle(isOn: $playWithSpecialCards) {
-              Text("UI.NewGame.PlayWithSpecialCards.Toggle")
-            }
-          }
-
-          Section {
-            ForEach(Constraint.GameConstraint.allCases, id: \.self) { constraint in
-              Toggle(isOn: Binding(
-                get: { enabledGameConstraints.contains(constraint) },
-                set: { isEnabled in
-                  if isEnabled {
-                    enabledGameConstraints.insert(constraint)
-                  } else {
-                    enabledGameConstraints.remove(constraint)
-                  }
-                }
-              )) {
-                Text(LocalizedStringKey(constraint.titleKey))
-              }
-              if constraint == .betSumNotEqualHandSize, enabledGameConstraints.contains(.betSumNotEqualHandSize) {
-                Toggle(isOn: $firstRoundBetSumMayEqualHandSize) {
-                  Text("UI.NewGame.HouseRules.FirstRoundMayEqualHandSize")
-                }
-              }
-            }
-          } header: {
-            Text("UI.NewGame.HouseRules.Header")
-          }
-        }
-
+        .padding(16)
       }
-#if os(iOS)
-      .scrollContentBackground(.hidden)
-#endif
+      .scrollDismissesKeyboard(.interactively)
+      .wizardBackground()
+      .navigationTitle("UI.NewGame.DefaultName")
+      .inlineNavigationTitle()
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button("UI.Common.Cancel") { dismiss() }
         }
-        ToolbarItem(placement: .confirmationAction) {
-          Button {
-            if isMultiPhone {
-              openOrCreateLobby()
-            } else if let id = create() {
-              onCreated(id)
-              dismiss()
-            }
-          } label: {
-            Text(confirmButtonTitleKey)
-          }
-          .disabled(!canCreate)
-        }
+      }
+      .safeAreaInset(edge: .bottom) {
+        createButton
       }
     }
-    .wizardBackground()
-    .onAppear {
-      playerCount = min(6, max(2, defaultPlayerCount))
-      resizeNames(to: playerCount)
-
-      if name == String(localized: "UI.NewGame.DefaultName", defaultValue: "New Game") {
-        name = Self.defaultGameName()
-      }
-      if hostDisplayName.isEmpty {
-        hostDisplayName = GuestJoinPreferences.hostDisplayName
-      }
-      focusedField = nil
+    .onChange(of: mode, initial: true) { _, newMode in
+      modeDidChange(to: newMode)
     }
-    .sheet(item: $presentedLobby) { item in
-      NavigationStack {
-        MultiplayerLobbyView(
-          gameID: item.id,
-          onGameStarted: {
-            // Dismissing this sheet also closes the lobby sheet on top of it; the list then opens the game.
-            onMultiplayerGameStarted?(item.id)
-            onCreated(item.id)
-            dismiss()
-          },
-          onSessionEnded: {
-            presentedLobby = nil
-          }
-        )
-        .toolbar {
-          ToolbarItem(placement: .cancellationAction) {
-            Button("UI.MultiplayerLobby.Close") { presentedLobby = nil }
-          }
-        }
-      }
-      .environmentObject(multiplayerCoordinator)
-      .presentationDetents([.large])
-    }
-    .hostSessionConflictDialog($hostingConflict) { pending in
-      multiplayerCoordinator.endSession(gameID: pending.otherGameID)
-      if let retryGameID = pending.retryGameID {
-        hostLobby(gameID: retryGameID)
-      } else {
-        openOrCreateLobby()
-      }
+    .sheet(isPresented: $creatingProfile) {
+      ProfileEditorView { table.add($0.identity) }
     }
     .alert(
       "UI.Common.Error",
       isPresented: Binding(
-        get: { hostingError != nil },
-        set: { isPresented in if !isPresented { hostingError = nil } }
+        get: { errorMessage != nil },
+        set: { isPresented in if !isPresented { errorMessage = nil } }
       )
     ) {
-      Button("UI.Common.OK", role: .cancel) { hostingError = nil }
+      Button("UI.Common.OK", role: .cancel) { errorMessage = nil }
     } message: {
-      Text(hostingError ?? "")
+      Text(verbatim: errorMessage ?? "")
     }
   }
 
-  /// "Create Lobby", or "Open Lobby" once this sheet created one (never a second game).
-  private var confirmButtonTitleKey: LocalizedStringKey {
-    guard isMultiPhone else { return "UI.Common.Create" }
-    return createdLobbyGameID == nil ? "UI.NewGame.CreateLobby" : "UI.MultiplayerLobby.Open"
-  }
+  // MARK: - Table
 
-  /// The player count is fixed once the lobby exists (its seats were created with it).
-  private var isPlayerCountLocked: Bool {
-    isMultiPhone && createdLobbyGameID != nil
-  }
+  private var tableSection: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      SectionTitle(
+        "UI.NewGame.Table.Title",
+        detail: AppText.format(
+          "UI.NewGame.Table.Count",
+          fallback: "%1$lld of %2$lld",
+          table.seats.count,
+          TableDraft.allowedPlayerCount.upperBound
+        )
+      )
 
-  private var playerCountBar: some View {
-    HStack(spacing: 12) {
-      Spacer(minLength: 0)
-
-      Button {
-        playerCount = max(2, playerCount - 1)
-      } label: {
-        pillText(Text("UI.Common.Symbol.Minus"))
+      Group {
+        if table.seats.isEmpty {
+          Text("UI.NewGame.Table.Empty")
+            .font(.subheadline)
+            .foregroundStyle(WizardColor.muted)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 16)
+        } else {
+          LazyVGrid(
+            columns: Array(
+              repeating: GridItem(.flexible(), spacing: 4),
+              count: table.seats.count > 4 ? 3 : max(2, table.seats.count)
+            ),
+            spacing: 14
+          ) {
+            ForEach(Array(table.seats.enumerated()), id: \.element.id) { index, seat in
+              seatMenu(seat, number: index + 1)
+            }
+          }
+        }
       }
-      .buttonStyle(.plain)
-      .accessibilityLabel("UI.NewGame.PlayerCount.Decrease")
-      .disabled(playerCount <= 2 || isPlayerCountLocked)
+      .wizardCard(padding: 14)
+      .animation(.snappy, value: table)
 
-      pillText(
+      if !table.isFull {
+        playerChips
+        guestField
+      }
+      if isMultiPhone {
+        Text("UI.NewGame.MultiPhone.PlayersHint")
+          .font(.footnote)
+          .foregroundStyle(WizardColor.muted)
+      }
+    }
+  }
+
+  private func seatMenu(_ seat: Player, number: Int) -> some View {
+    let isOpenSeat = table.openSeatIDs.contains(seat.id)
+    let isDealer = !isMultiPhone && seat.id == table.dealerID
+    let title = isOpenSeat
+      ? AppText.string("UI.NewGame.Seat.Open", fallback: "Open seat")
+      : seat.name
+    return Menu {
+      if !isMultiPhone, !isDealer {
+        Button {
+          table.setDealer(seat.id)
+        } label: {
+          Label("UI.NewGame.Seat.DealsFirst.Action", systemImage: "rectangle.portrait.on.rectangle.portrait")
+        }
+      }
+      if table.canMove(seat.id, by: -1) {
+        Button {
+          table.move(seat.id, by: -1)
+        } label: {
+          Label("UI.NewGame.Seat.Earlier", systemImage: "arrow.backward")
+        }
+      }
+      if table.canMove(seat.id, by: 1) {
+        Button {
+          table.move(seat.id, by: 1)
+        } label: {
+          Label("UI.NewGame.Seat.Later", systemImage: "arrow.forward")
+        }
+      }
+      Button(role: .destructive) {
+        table.remove(seat.id)
+      } label: {
+        Label("UI.NewGame.Seat.Remove", systemImage: "minus.circle")
+      }
+    } label: {
+      VStack(spacing: 4) {
+        if isOpenSeat {
+          HexagonShape()
+            .strokeBorder(WizardColor.muted, style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
+            .frame(width: 56, height: 56 * 1.12)
+        } else {
+          PlayerBadge(player: seat, players: table.seats, size: 56, isDealer: isDealer)
+        }
+        Text(verbatim: title)
+          .font(.subheadline.weight(.semibold))
+          .foregroundStyle(WizardColor.text)
+          .lineLimit(1)
         Text(
-          String(
-            format: AppLocalization.string("UI.NewGame.PlayerCount.Display", languageCode: currentLanguageCode),
-            locale: locale,
-            Int64(playerCount)
-          )
+          verbatim: isDealer
+            ? AppText.string("UI.NewGame.Seat.DealsFirst", fallback: "deals first")
+            : AppText.format("UI.NewGame.Seat.Number", fallback: "seat %lld", number)
         )
-      )
-      .accessibilityLabel(
-        String(
-          format: AppLocalization.string("UI.NewGame.PlayerCount.Accessibility", languageCode: currentLanguageCode),
-          locale: locale,
-          Int64(playerCount)
-        )
-      )
+        .font(.caption)
+        .foregroundStyle(WizardColor.muted)
+      }
+      .frame(maxWidth: .infinity)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityHint("UI.NewGame.Seat.AccessibilityHint")
+  }
 
-      Button {
-        playerCount = min(6, playerCount + 1)
-      } label: {
-        pillText(Text("UI.Common.Symbol.Plus"))
+  /// People to seat, the ones who play most first.
+  private var availableProfiles: [PlayerProfile] {
+    let gameCounts = archive.gamesByAge
+      .flatMap { $0.players.compactMap(\.profileId) }
+      .reduce(into: [UUID: Int]()) { $0[$1, default: 0] += 1 }
+    return profiles.profiles
+      .filter { !table.isSeated(profileId: $0.id) }
+      .sorted { gameCounts[$0.id, default: 0] > gameCounts[$1.id, default: 0] }
+  }
+
+  private var playerChips: some View {
+    ScrollView(.horizontal) {
+      HStack(spacing: 8) {
+        Button {
+          creatingProfile = true
+        } label: {
+          chipLabel("UI.NewGame.NewPlayer")
+        }
+        if isMultiPhone {
+          Button {
+            table.addOpenSeat()
+          } label: {
+            chipLabel("UI.NewGame.AddOpenSeat")
+          }
+        }
+        ForEach(availableProfiles) { profile in
+          Button {
+            table.add(profile.identity)
+          } label: {
+            HStack(spacing: 8) {
+              PlayerAvatarView(appearance: profile.appearance, name: profile.name, size: 30)
+              Text(verbatim: profile.name)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(WizardColor.text)
+            }
+            .padding(.leading, 6)
+            .padding(.trailing, 14)
+            .frame(minHeight: 44)
+            .background(WizardColor.raised, in: Capsule())
+          }
+        }
       }
       .buttonStyle(.plain)
-      .accessibilityLabel("UI.NewGame.PlayerCount.Increase")
-      .disabled(playerCount >= 6 || isPlayerCountLocked)
-
-      Spacer(minLength: 0)
     }
-    .padding(.vertical, 6)
-    .onChange(of: playerCount) { _, newValue in
-      resizeNames(to: newValue)
+    .scrollIndicators(.hidden)
+    .scrollClipDisabled()
+    .sensoryFeedback(.selection, trigger: table.seats.count)
+  }
+
+  private func chipLabel(_ key: LocalizedStringKey) -> some View {
+    Label(key, systemImage: "plus")
+      .font(.subheadline.weight(.semibold))
+      .foregroundStyle(WizardColor.accent)
+      .padding(.horizontal, 14)
+      .frame(minHeight: 44)
+      .background {
+        Capsule().strokeBorder(WizardColor.line, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+      }
+      .contentShape(Capsule())
+  }
+
+  private var guestField: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) {
+        TextField("UI.NewGame.Guest.Placeholder", text: $guestName)
+          .focused($isGuestFieldFocused)
+          .autocorrectionDisabled()
+          .submitLabel(.done)
+          .onSubmit(addGuest)
+          .foregroundStyle(WizardColor.text)
+#if os(iOS)
+          .textInputAutocapitalization(.words)
+#endif
+        Button("UI.NewGame.Guest.Add", action: addGuest)
+          .font(.subheadline.weight(.semibold))
+          .foregroundStyle(WizardColor.accent)
+          .buttonStyle(.plain)
+          .disabled(ProfileLinking.normalizedName(guestName) == nil)
+      }
+      .padding(.horizontal, 14)
+      .frame(minHeight: 48)
+      .background(WizardColor.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+      if isGuestNameTaken {
+        Text("UI.NewGame.Guest.Taken")
+          .font(.footnote)
+          .foregroundStyle(WizardColor.ember)
+      }
+    }
+    .onChange(of: guestName) { _, _ in isGuestNameTaken = false }
+  }
+
+  /// Seats whoever was typed in: a saved player with that name, else a guest without a profile.
+  private func addGuest() {
+    if let profile = profiles.profiles.first(where: { ProfileLinking.isSameName($0.name, guestName) }),
+       !table.isSeated(profileId: profile.id) {
+      table.add(profile.identity)
+    } else if let problem = table.addGuest(named: guestName) {
+      isGuestNameTaken = problem == .taken
+      return
+    }
+    guestName = ""
+    isGuestFieldFocused = !table.isFull
+  }
+
+  private func modeDidChange(to newMode: GameMode) {
+    guard newMode == .multiPhone else {
+      table.removeOpenSeats()
+      return
+    }
+    guard table.seats.isEmpty else { return }
+    for _ in 0..<min(max(defaultSeatCount, 2), TableDraft.allowedPlayerCount.upperBound) {
+      table.addOpenSeat()
     }
   }
 
-  private func pillText(_ text: Text) -> some View {
-    let fg = colorScheme == .dark ? Color.white : Color.black
-    let bg = colorScheme == .dark ? Color.black.opacity(0.35) : Color.white.opacity(0.65)
-    return text
-      .font(.headline)
-      .foregroundStyle(fg)
-      .padding(.horizontal, 16)
-      .padding(.vertical, 10)
-      .background(bg, in: Capsule())
+  // MARK: - Rules and name
+
+  private var rulesSection: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      SectionTitle("UI.Rules.Title")
+      RulesPresetGrid(rules: $rules, playerCount: playerCount)
+      NavigationLink {
+        RulesEditorView(rules: $rules, playerCount: playerCount)
+      } label: {
+        HStack(spacing: 12) {
+          RulesSummaryLabel(rules: rules, playerCount: playerCount)
+          Image(systemName: "chevron.forward")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(WizardColor.muted)
+            .accessibilityHidden(true)
+        }
+        .wizardCard(padding: 14)
+      }
+      .buttonStyle(.plain)
+    }
   }
 
-  private var canCreate: Bool {
+  private var nameSection: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      SectionTitle("UI.NewGame.Name.Placeholder")
+      TextField(
+        "UI.NewGame.Name.Placeholder",
+        text: $name,
+        prompt: Text(verbatim: NewGamePreferences.defaultGameName(locale: locale))
+      )
+      .foregroundStyle(WizardColor.text)
+      .submitLabel(.done)
+      .padding(.horizontal, 14)
+      .frame(minHeight: 48)
+      .background(WizardColor.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+  }
+
+  // MARK: - Create
+
+  private var createButton: some View {
+    VStack(spacing: 8) {
+      if !table.isPlayable {
+        Text("UI.NewGame.TooFewPlayers")
+          .font(.footnote)
+          .foregroundStyle(WizardColor.muted)
+      }
+      Button {
+        create()
+      } label: {
+        Label {
+          Text(isMultiPhone ? "UI.NewGame.CreateLobby" : "UI.NewGame.Deal")
+        } icon: {
+          Glyph(isMultiPhone ? "join" : "games")
+        }
+      }
+      .buttonStyle(.wizardPrimary)
+      .disabled(!table.isPlayable)
+    }
+    .padding(.horizontal, 16)
+    .padding(.vertical, 12)
+    .frame(maxWidth: .infinity)
+    .background(WizardColor.background)
+  }
+
+  private func create() {
+    let players = table.players { number in
+      PlayerNaming.placeholderName(playerNumber: number, languageCode: AppLanguage.catalogLookupLanguageCode)
+    }
     let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmedName.isEmpty else { return false }
-    if isMultiPhone { return true }
-    let trimmed = playerNames.prefix(playerCount).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-    return trimmed.allSatisfy { !$0.isEmpty }
-  }
-
-  private var currentLanguageCode: String? {
-    let selected = AppLanguage(rawValue: appLanguageRaw) ?? .system
-    return selected == .system ? nil : selected.rawValue
-  }
-
-  private func resizeNames(to count: Int) {
-    if playerNames.isEmpty {
-      playerNames = (0..<count).map { String(localized: "UI.NewGame.Player.Placeholder", defaultValue: "Player \($0 + 1)", locale: locale) }
-      startingDealerIndex = min(startingDealerIndex, max(0, count - 1))
-      return
-    }
-    if playerNames.count < count {
-      let start = playerNames.count
-      playerNames.append(contentsOf: (start..<count).map { String(localized: "UI.NewGame.Player.Placeholder", defaultValue: "Player \($0 + 1)", locale: locale) })
-    } else if playerNames.count > count {
-      playerNames = Array(playerNames.prefix(count))
-    }
-    startingDealerIndex = min(startingDealerIndex, max(0, count - 1))
-  }
-
-  /// Single-phone: creates and starts the game. Multi-phone: creates the unstarted game with "Player N" seats (the
-  /// first seat is the host's); hosting is started by `hostLobby(gameID:)`.
-  private func create() -> UUID? {
-    let players: [Player]
-    if isMultiPhone {
-      players = (0..<playerCount).map { idx in
-        Player(
-          id: UUID(),
-          name: String(localized: "UI.NewGame.Player.Placeholder", defaultValue: "Player \(idx + 1)", locale: locale)
-        )
-      }
-    } else {
-      players = (0..<playerCount).map { idx in
-        Player(id: UUID(), name: playerNames[idx].trimmingCharacters(in: .whitespacesAndNewlines))
-      }
-    }
-
     let store = GameStore(modelContext: modelContext)
-    let constraints = Constraint.GameConstraint.allCases.filter { enabledGameConstraints.contains($0) }
     store.createGame(
-      name: name.trimmingCharacters(in: .whitespacesAndNewlines),
-      mode: gameMode,
+      name: trimmedName.isEmpty ? NewGamePreferences.defaultGameName(locale: locale) : trimmedName,
+      mode: mode,
       players: players,
-      playWithSpecialCards: playWithSpecialCards,
-      gameConstraints: isMultiPhone ? [.betSumNotEqualHandSize] : constraints,
-      // Multi-phone games pick their house rules in the lobby (`MultiplayerLobbyView`).
-      firstRoundBetSumMayEqualHandSize: !isMultiPhone
-        && firstRoundBetSumMayEqualHandSize
-        && constraints.contains(.betSumNotEqualHandSize)
+      rules: rules
     )
-
-    if !isMultiPhone, let dealerId = players[safe: startingDealerIndex]?.id {
-      store.apply(.startNewGame(startingDealer: dealerId))
+    if !isMultiPhone, let dealer = table.dealerID {
+      store.apply(.startNewGame(startingDealer: dealer))
     }
-
-    guard let gameID = store.currentGame?.id else {
-      if let error = store.lastError {
-        hostingError = AppErrorMessage.presentableMessage(for: error, languageCode: AppLanguage.catalogLookupLanguageCode)
-      }
-      return nil
-    }
-    if isMultiPhone {
-      createdLobbyHostPlayerId = players[0].id
-    }
-    return gameID
-  }
-
-  /// Multi-phone "Create Lobby": asks to end another running session first (one session at a time), creates the
-  /// game once and opens its lobby. Tapping again reopens the same lobby instead of creating another game.
-  private func openOrCreateLobby() {
-    if let createdLobbyGameID {
-      hostLobby(gameID: createdLobbyGameID)
-      return
-    }
-    if let activeGameID = multiplayerCoordinator.activeHostedGameID {
-      hostingConflict = HostSessionConflict(
-        otherGameID: activeGameID,
-        otherGameName: multiplayerCoordinator.hostLobbyState?.gameName ?? "",
-        retryGameID: nil
+    guard store.lastError == nil, let gameID = store.currentGame?.id else {
+      errorMessage = AppErrorMessage.presentableMessage(
+        for: store.lastError,
+        languageCode: AppLanguage.catalogLookupLanguageCode
       )
       return
     }
-    guard let gameID = create() else { return }
-    createdLobbyGameID = gameID
-    hostLobby(gameID: gameID)
-  }
-
-  /// Starts (or rejoins) hosting `gameID` and shows its lobby. Errors are shown, never swallowed.
-  private func hostLobby(gameID: UUID) {
-    let hostName = hostDisplayName.trimmingCharacters(in: .whitespacesAndNewlines)
-    let resolvedHostName = hostName.isEmpty
-      ? String(localized: "UI.MultiplayerLobby.HostDefaultName", defaultValue: "Host", locale: locale)
-      : hostName
-    guard let hostPlayerId = createdLobbyHostPlayerId else { return }
-    do {
-      try multiplayerCoordinator.startHosting(
-        gameID: gameID,
-        modelContext: modelContext,
-        hostPlayerId: hostPlayerId,
-        hostDisplayName: resolvedHostName
-      )
-      presentedLobby = LobbySheetItem(id: gameID)
-    } catch MultiplayerCoordinatorError.anotherSessionActive(let otherGameID, let otherGameName) {
-      hostingConflict = HostSessionConflict(
-        otherGameID: otherGameID,
-        otherGameName: otherGameName,
-        retryGameID: gameID
-      )
-    } catch {
-      hostingError = AppErrorMessage.presentableMessage(for: error, languageCode: AppLanguage.catalogLookupLanguageCode)
-    }
-  }
-}
-
-private extension Array {
-  subscript(safe index: Int) -> Element? {
-    guard indices.contains(index) else { return nil }
-    return self[index]
+    NewGamePreferences.saveRules(rules)
+    onCreated(gameID)
+    dismiss()
   }
 }

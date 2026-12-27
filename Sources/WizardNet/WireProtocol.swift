@@ -5,12 +5,14 @@ import WizardDomain
 
 public enum WireProtocolVersion {
   /// v2: typed reason codes, claiming a seat by id + name, heartbeat, leave/kick, snapshots only to joined guests.
-  public static let current = 2
+  /// v3 (app 1.3): the `Game` in snapshots carries rule variants (length, bidding style, Canadian rule, single special
+  /// cards). A v2 guest would show wrong rounds or fail to decode, so both sides need the same version.
+  public static let current = 3
   /// App 1.1. Only used to answer a v1 `hello` with a v1-decodable `joinRejected` ("please update").
   public static let legacyV1 = 1
 }
 
-/// Wire-level details of protocol v1 (app 1.1) that a v2 host still has to speak once.
+/// Wire-level details of protocol v1 (app 1.1) that a newer host still has to speak once.
 public enum LegacyWireV1 {
   /// Sent to v1 guests. v1 cannot localize it, hence English and German in one text.
   public static let updateRequiredReason =

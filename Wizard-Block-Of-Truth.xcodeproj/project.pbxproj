@@ -14,9 +14,7 @@
 		000000000000000000000105 /* GameListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000205 /* GameListView.swift */; };
 		000000000000000000000106 /* NewGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000206 /* NewGameView.swift */; };
 		000000000000000000000107 /* GameSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000207 /* GameSessionView.swift */; };
-		000000000000000000000108 /* EntrySheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000208 /* EntrySheetView.swift */; };
 		000000000000000000000109 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000209 /* SettingsView.swift */; };
-		00000000000000000000010A /* WizardBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020A /* WizardBackground.swift */; };
 		00000000000000000000010B /* AppColorScheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020B /* AppColorScheme.swift */; };
 		00000000000000000000010C /* CloudCardAdjustmentRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020C /* CloudCardAdjustmentRules.swift */; };
 		00000000000000000000010D /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000020D /* AppLanguage.swift */; };
@@ -63,7 +61,6 @@
 		000000000000000000000161 /* SessionSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000261 /* SessionSupport.swift */; };
 		00000000000000000000012C /* GuestJoinPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000022C /* GuestJoinPreferences.swift */; };
 		00000000000000000000012D /* GuestWaitingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000022D /* GuestWaitingView.swift */; };
-		00000000000000000000012E /* ValueStepperControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000022E /* ValueStepperControl.swift */; };
 		00000000000000000000012F /* GuestEntryPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000022F /* GuestEntryPhase.swift */; };
 		000000000000000000000180 /* GuestSessionPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000280 /* GuestSessionPresentation.swift */; };
 		000000000000000000000181 /* GuestSessionChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000281 /* GuestSessionChrome.swift */; };
@@ -71,11 +68,47 @@
 		000000000000000000000130 /* SavedGuestSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000230 /* SavedGuestSession.swift */; };
 		000000000000000000000162 /* MultiplayerReasonText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000262 /* MultiplayerReasonText.swift */; };
 		000000000000000000000163 /* MultiplayerPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000263 /* MultiplayerPersistence.swift */; };
-		000000000000000000000131 /* WizardPrimaryActionButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000231 /* WizardPrimaryActionButton.swift */; };
 		000000000000000000000132 /* HostMultiplayerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000232 /* HostMultiplayerSheet.swift */; };
 		000000000000000000000170 /* MultiPhoneHostRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000270 /* MultiPhoneHostRules.swift */; };
 		000000000000000000000171 /* HostSessionStatusViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000271 /* HostSessionStatusViews.swift */; };
 		000000000000000000000133 /* GameSessionMultiplayerToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000233 /* GameSessionMultiplayerToolbar.swift */; };
+		000000000000000000001301 /* PlayerAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002301 /* PlayerAppearance.swift */; };
+		000000000000000000001302 /* ProfileLinking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002302 /* ProfileLinking.swift */; };
+		000000000000000000001303 /* TableDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002303 /* TableDraft.swift */; };
+		000000000000000000001304 /* ValueEntryFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002304 /* ValueEntryFlow.swift */; };
+		000000000000000000001305 /* GameLength.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002305 /* GameLength.swift */; };
+		000000000000000000001306 /* GameRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002306 /* GameRules.swift */; };
+		000000000000000000001307 /* SpecialCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002307 /* SpecialCard.swift */; };
+		000000000000000000001308 /* GameStandings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002308 /* GameStandings.swift */; };
+		000000000000000000001309 /* PlayerStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002309 /* PlayerStatistics.swift */; };
+		00000000000000000000130A /* GrenzeGotisch-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000230A /* GrenzeGotisch-OFL.txt */; };
+		00000000000000000000130B /* GrenzeGotischLining-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000230B /* GrenzeGotischLining-SemiBold.ttf */; };
+		00000000000000000000130C /* AppText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000230C /* AppText.swift */; };
+		00000000000000000000130D /* GameArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000230D /* GameArchive.swift */; };
+		00000000000000000000130E /* NewGamePreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000230E /* NewGamePreferences.swift */; };
+		00000000000000000000130F /* PlayerProfileEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000230F /* PlayerProfileEntity.swift */; };
+		000000000000000000001310 /* ProfileDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002310 /* ProfileDirectory.swift */; };
+		000000000000000000001311 /* ProfileLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002311 /* ProfileLibrary.swift */; };
+		000000000000000000001312 /* CloudCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002312 /* CloudCardView.swift */; };
+		000000000000000000001313 /* GameNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002313 /* GameNavigation.swift */; };
+		000000000000000000001314 /* GameOverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002314 /* GameOverView.swift */; };
+		000000000000000000001315 /* OrbForecastViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002315 /* OrbForecastViews.swift */; };
+		000000000000000000001316 /* PlayerProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002316 /* PlayerProfileView.swift */; };
+		000000000000000000001317 /* PlayersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002317 /* PlayersView.swift */; };
+		000000000000000000001318 /* ProfileEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002318 /* ProfileEditorView.swift */; };
+		000000000000000000001319 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002319 /* RootView.swift */; };
+		00000000000000000000131A /* RuleTexts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000231A /* RuleTexts.swift */; };
+		00000000000000000000131B /* RulebookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000231B /* RulebookView.swift */; };
+		00000000000000000000131C /* RulesEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000231C /* RulesEditorView.swift */; };
+		00000000000000000000131D /* ScoreSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000231D /* ScoreSheetView.swift */; };
+		00000000000000000000131E /* SealedBetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000231E /* SealedBetsView.swift */; };
+		00000000000000000000131F /* PlayerAvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000231F /* PlayerAvatarView.swift */; };
+		000000000000000000001320 /* WizardControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002320 /* WizardControls.swift */; };
+		000000000000000000001321 /* WizardShapes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002321 /* WizardShapes.swift */; };
+		000000000000000000001322 /* WizardTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002322 /* WizardTheme.swift */; };
+		000000000000000000001323 /* ValueEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002323 /* ValueEntryView.swift */; };
+		000000000000000000001324 /* BettingHabits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002324 /* BettingHabits.swift */; };
+		000000000000000000001325 /* GameForecast.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002325 /* GameForecast.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -88,9 +121,7 @@
 		000000000000000000000205 /* GameListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameListView.swift; path = Sources/WizardApp/UI/GameListView.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000000206 /* NewGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NewGameView.swift; path = Sources/WizardApp/UI/NewGameView.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000000207 /* GameSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameSessionView.swift; path = Sources/WizardApp/UI/GameSessionView.swift; sourceTree = SOURCE_ROOT; };
-		000000000000000000000208 /* EntrySheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EntrySheetView.swift; path = Sources/WizardApp/UI/EntrySheetView.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000000209 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsView.swift; path = Sources/WizardApp/UI/SettingsView.swift; sourceTree = SOURCE_ROOT; };
-		00000000000000000000020A /* WizardBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WizardBackground.swift; path = Sources/WizardApp/UI/WizardBackground.swift; sourceTree = SOURCE_ROOT; };
 		00000000000000000000020B /* AppColorScheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppColorScheme.swift; path = Sources/WizardApp/App/AppColorScheme.swift; sourceTree = SOURCE_ROOT; };
 		00000000000000000000020C /* CloudCardAdjustmentRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CloudCardAdjustmentRules.swift; path = Sources/WizardApp/UI/CloudCardAdjustmentRules.swift; sourceTree = SOURCE_ROOT; };
 		00000000000000000000020D /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppLanguage.swift; path = Sources/WizardApp/App/AppLanguage.swift; sourceTree = SOURCE_ROOT; };
@@ -136,7 +167,6 @@
 		000000000000000000000261 /* SessionSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SessionSupport.swift; path = Sources/WizardNet/SessionSupport.swift; sourceTree = SOURCE_ROOT; };
 		00000000000000000000022C /* GuestJoinPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GuestJoinPreferences.swift; path = Sources/WizardApp/Multiplayer/GuestJoinPreferences.swift; sourceTree = SOURCE_ROOT; };
 		00000000000000000000022D /* GuestWaitingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GuestWaitingView.swift; path = Sources/WizardApp/UI/GuestWaitingView.swift; sourceTree = SOURCE_ROOT; };
-		00000000000000000000022E /* ValueStepperControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ValueStepperControl.swift; path = Sources/WizardApp/UI/ValueStepperControl.swift; sourceTree = SOURCE_ROOT; };
 		00000000000000000000022F /* GuestEntryPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GuestEntryPhase.swift; path = Sources/WizardApp/UI/GuestEntryPhase.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000000280 /* GuestSessionPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GuestSessionPresentation.swift; path = Sources/WizardApp/UI/GuestSessionPresentation.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000000281 /* GuestSessionChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GuestSessionChrome.swift; path = Sources/WizardApp/UI/GuestSessionChrome.swift; sourceTree = SOURCE_ROOT; };
@@ -144,12 +174,48 @@
 		000000000000000000000230 /* SavedGuestSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SavedGuestSession.swift; path = Sources/WizardApp/Multiplayer/SavedGuestSession.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000000262 /* MultiplayerReasonText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MultiplayerReasonText.swift; path = Sources/WizardApp/Multiplayer/MultiplayerReasonText.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000000263 /* MultiplayerPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MultiplayerPersistence.swift; path = Sources/WizardApp/Multiplayer/MultiplayerPersistence.swift; sourceTree = SOURCE_ROOT; };
-		000000000000000000000231 /* WizardPrimaryActionButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WizardPrimaryActionButton.swift; path = Sources/WizardApp/UI/WizardPrimaryActionButton.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000000232 /* HostMultiplayerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HostMultiplayerSheet.swift; path = Sources/WizardApp/UI/HostMultiplayerSheet.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000000270 /* MultiPhoneHostRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MultiPhoneHostRules.swift; path = Sources/WizardApp/UI/MultiPhoneHostRules.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000000271 /* HostSessionStatusViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HostSessionStatusViews.swift; path = Sources/WizardApp/UI/HostSessionStatusViews.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000000233 /* GameSessionMultiplayerToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameSessionMultiplayerToolbar.swift; path = Sources/WizardApp/UI/GameSessionMultiplayerToolbar.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000000235 /* GameSessionScoreboardViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameSessionScoreboardViews.swift; path = Sources/WizardApp/UI/GameSessionScoreboardViews.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002301 /* PlayerAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerAppearance.swift; path = Sources/WizardApp/Profiles/PlayerAppearance.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002302 /* ProfileLinking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProfileLinking.swift; path = Sources/WizardApp/Profiles/ProfileLinking.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002303 /* TableDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TableDraft.swift; path = Sources/WizardApp/Profiles/TableDraft.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002304 /* ValueEntryFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ValueEntryFlow.swift; path = Sources/WizardApp/UI/ValueEntryFlow.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002305 /* GameLength.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameLength.swift; path = Sources/WizardDomain/Rules/GameLength.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002306 /* GameRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameRules.swift; path = Sources/WizardDomain/Rules/GameRules.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002307 /* SpecialCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SpecialCard.swift; path = Sources/WizardDomain/Rules/SpecialCard.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002308 /* GameStandings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameStandings.swift; path = Sources/WizardDomain/Statistics/GameStandings.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002309 /* PlayerStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerStatistics.swift; path = Sources/WizardDomain/Statistics/PlayerStatistics.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000230A /* GrenzeGotisch-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = GrenzeGotisch-OFL.txt; path = Wizard-Block-Of-Truth/Fonts/GrenzeGotisch-OFL.txt; sourceTree = SOURCE_ROOT; };
+		00000000000000000000230B /* GrenzeGotischLining-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = GrenzeGotischLining-SemiBold.ttf; path = Wizard-Block-Of-Truth/Fonts/GrenzeGotischLining-SemiBold.ttf; sourceTree = SOURCE_ROOT; };
+		00000000000000000000230C /* AppText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppText.swift; path = Sources/WizardApp/App/AppText.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000230D /* GameArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameArchive.swift; path = Sources/WizardApp/App/GameArchive.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000230E /* NewGamePreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NewGamePreferences.swift; path = Sources/WizardApp/App/NewGamePreferences.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000230F /* PlayerProfileEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerProfileEntity.swift; path = Sources/WizardApp/Persistence/PlayerProfileEntity.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002310 /* ProfileDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProfileDirectory.swift; path = Sources/WizardApp/Profiles/ProfileDirectory.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002311 /* ProfileLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProfileLibrary.swift; path = Sources/WizardApp/Profiles/ProfileLibrary.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002312 /* CloudCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CloudCardView.swift; path = Sources/WizardApp/UI/CloudCardView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002313 /* GameNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameNavigation.swift; path = Sources/WizardApp/UI/GameNavigation.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002314 /* GameOverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameOverView.swift; path = Sources/WizardApp/UI/GameOverView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002315 /* OrbForecastViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OrbForecastViews.swift; path = Sources/WizardApp/UI/OrbForecastViews.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002316 /* PlayerProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerProfileView.swift; path = Sources/WizardApp/UI/PlayerProfileView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002317 /* PlayersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayersView.swift; path = Sources/WizardApp/UI/PlayersView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002318 /* ProfileEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProfileEditorView.swift; path = Sources/WizardApp/UI/ProfileEditorView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002319 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RootView.swift; path = Sources/WizardApp/UI/RootView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000231A /* RuleTexts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RuleTexts.swift; path = Sources/WizardApp/UI/RuleTexts.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000231B /* RulebookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RulebookView.swift; path = Sources/WizardApp/UI/RulebookView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000231C /* RulesEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RulesEditorView.swift; path = Sources/WizardApp/UI/RulesEditorView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000231D /* ScoreSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ScoreSheetView.swift; path = Sources/WizardApp/UI/ScoreSheetView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000231E /* SealedBetsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SealedBetsView.swift; path = Sources/WizardApp/UI/SealedBetsView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000231F /* PlayerAvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerAvatarView.swift; path = Sources/WizardApp/UI/Theme/PlayerAvatarView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002320 /* WizardControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WizardControls.swift; path = Sources/WizardApp/UI/Theme/WizardControls.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002321 /* WizardShapes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WizardShapes.swift; path = Sources/WizardApp/UI/Theme/WizardShapes.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002322 /* WizardTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WizardTheme.swift; path = Sources/WizardApp/UI/Theme/WizardTheme.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002323 /* ValueEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ValueEntryView.swift; path = Sources/WizardApp/UI/ValueEntryView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002324 /* BettingHabits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BettingHabits.swift; path = Sources/WizardDomain/Statistics/BettingHabits.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002325 /* GameForecast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameForecast.swift; path = Sources/WizardDomain/Statistics/GameForecast.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -185,6 +251,8 @@
 				000000000000000000000405 /* Persistence */,
 				000000000000000000000412 /* Multiplayer */,
 				000000000000000000000406 /* UI */,
+				000000000000000000000416 /* Profiles */,
+				000000000000000000000415 /* Fonts */,
 			);
 			path = "Wizard-Block-Of-Truth";
 			sourceTree = "<group>";
@@ -197,6 +265,7 @@
 				000000000000000000000409 /* Rules */,
 				000000000000000000000410 /* Support */,
 				000000000000000000000234 /* PlayerNaming.swift */,
+				000000000000000000000413 /* Statistics */,
 			);
 			name = WizardDomain;
 			sourceTree = "<group>";
@@ -223,6 +292,9 @@
 				000000000000000000000243 /* ReviewPromptPolicy.swift */,
 				000000000000000000000203 /* GameStore.swift */,
 				00000000000000000000021D /* GameStoring.swift */,
+				00000000000000000000230C /* AppText.swift */,
+				00000000000000000000230D /* GameArchive.swift */,
+				00000000000000000000230E /* NewGamePreferences.swift */,
 			);
 			name = App;
 			sourceTree = "<group>";
@@ -231,6 +303,7 @@
 			isa = PBXGroup;
 			children = (
 				000000000000000000000204 /* GameSnapshotEntity.swift */,
+				00000000000000000000230F /* PlayerProfileEntity.swift */,
 			);
 			name = Persistence;
 			sourceTree = "<group>";
@@ -241,9 +314,7 @@
 				000000000000000000000205 /* GameListView.swift */,
 				000000000000000000000206 /* NewGameView.swift */,
 				000000000000000000000207 /* GameSessionView.swift */,
-				000000000000000000000208 /* EntrySheetView.swift */,
 				000000000000000000000209 /* SettingsView.swift */,
-				00000000000000000000020A /* WizardBackground.swift */,
 				00000000000000000000020C /* CloudCardAdjustmentRules.swift */,
 				00000000000000000000021B /* AboutInfoView.swift */,
 				000000000000000000000244 /* AppUpdateCheckModifier.swift */,
@@ -255,17 +326,31 @@
 				000000000000000000000222 /* JoinGameView.swift */,
 				000000000000000000000223 /* GuestGameSessionView.swift */,
 				00000000000000000000022D /* GuestWaitingView.swift */,
-				00000000000000000000022E /* ValueStepperControl.swift */,
 				00000000000000000000022F /* GuestEntryPhase.swift */,
 				000000000000000000000280 /* GuestSessionPresentation.swift */,
 				000000000000000000000281 /* GuestSessionChrome.swift */,
 				000000000000000000000264 /* KeepsScreenAwake.swift */,
-				000000000000000000000231 /* WizardPrimaryActionButton.swift */,
 				000000000000000000000232 /* HostMultiplayerSheet.swift */,
 				000000000000000000000270 /* MultiPhoneHostRules.swift */,
 				000000000000000000000271 /* HostSessionStatusViews.swift */,
 				000000000000000000000233 /* GameSessionMultiplayerToolbar.swift */,
 				000000000000000000000235 /* GameSessionScoreboardViews.swift */,
+				000000000000000000002304 /* ValueEntryFlow.swift */,
+				000000000000000000002312 /* CloudCardView.swift */,
+				000000000000000000002313 /* GameNavigation.swift */,
+				000000000000000000002314 /* GameOverView.swift */,
+				000000000000000000002315 /* OrbForecastViews.swift */,
+				000000000000000000002316 /* PlayerProfileView.swift */,
+				000000000000000000002317 /* PlayersView.swift */,
+				000000000000000000002318 /* ProfileEditorView.swift */,
+				000000000000000000002319 /* RootView.swift */,
+				00000000000000000000231A /* RuleTexts.swift */,
+				00000000000000000000231B /* RulebookView.swift */,
+				00000000000000000000231C /* RulesEditorView.swift */,
+				00000000000000000000231D /* ScoreSheetView.swift */,
+				00000000000000000000231E /* SealedBetsView.swift */,
+				000000000000000000000414 /* Theme */,
+				000000000000000000002323 /* ValueEntryView.swift */,
 			);
 			name = UI;
 			sourceTree = "<group>";
@@ -294,6 +379,9 @@
 			children = (
 				000000000000000000000214 /* Constraints.swift */,
 				000000000000000000000215 /* Rules.swift */,
+				000000000000000000002305 /* GameLength.swift */,
+				000000000000000000002306 /* GameRules.swift */,
+				000000000000000000002307 /* SpecialCard.swift */,
 			);
 			name = Rules;
 			sourceTree = "<group>";
@@ -334,6 +422,49 @@
 				000000000000000000000230 /* SavedGuestSession.swift */,
 			);
 			name = Multiplayer;
+			sourceTree = "<group>";
+		};
+		000000000000000000000416 /* Profiles */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000002301 /* PlayerAppearance.swift */,
+				000000000000000000002302 /* ProfileLinking.swift */,
+				000000000000000000002303 /* TableDraft.swift */,
+				000000000000000000002310 /* ProfileDirectory.swift */,
+				000000000000000000002311 /* ProfileLibrary.swift */,
+			);
+			name = Profiles;
+			sourceTree = "<group>";
+		};
+		000000000000000000000413 /* Statistics */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000002308 /* GameStandings.swift */,
+				000000000000000000002309 /* PlayerStatistics.swift */,
+				000000000000000000002324 /* BettingHabits.swift */,
+				000000000000000000002325 /* GameForecast.swift */,
+			);
+			name = Statistics;
+			sourceTree = "<group>";
+		};
+		000000000000000000000415 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				00000000000000000000230A /* GrenzeGotisch-OFL.txt */,
+				00000000000000000000230B /* GrenzeGotischLining-SemiBold.ttf */,
+			);
+			name = Fonts;
+			sourceTree = "<group>";
+		};
+		000000000000000000000414 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				00000000000000000000231F /* PlayerAvatarView.swift */,
+				000000000000000000002320 /* WizardControls.swift */,
+				000000000000000000002321 /* WizardShapes.swift */,
+				000000000000000000002322 /* WizardTheme.swift */,
+			);
+			name = Theme;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -397,6 +528,8 @@
 				000000000000000000000117 /* Assets.xcassets in Resources */,
 				000000000000000000000118 /* Localizable.xcstrings in Resources */,
 				00000000000000000000018F /* InfoPlist.xcstrings in Resources */,
+				00000000000000000000130A /* GrenzeGotisch-OFL.txt in Resources */,
+				00000000000000000000130B /* GrenzeGotischLining-SemiBold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -424,9 +557,7 @@
 				000000000000000000000105 /* GameListView.swift in Sources */,
 				000000000000000000000106 /* NewGameView.swift in Sources */,
 				000000000000000000000107 /* GameSessionView.swift in Sources */,
-				000000000000000000000108 /* EntrySheetView.swift in Sources */,
 				000000000000000000000109 /* SettingsView.swift in Sources */,
-				00000000000000000000010A /* WizardBackground.swift in Sources */,
 				00000000000000000000010C /* CloudCardAdjustmentRules.swift in Sources */,
 				00000000000000000000011B /* AboutInfoView.swift in Sources */,
 				00000000000000000000011C /* PlayerRoundHistorySheet.swift in Sources */,
@@ -440,7 +571,6 @@
 				000000000000000000000122 /* JoinGameView.swift in Sources */,
 				000000000000000000000123 /* GuestGameSessionView.swift in Sources */,
 				00000000000000000000012D /* GuestWaitingView.swift in Sources */,
-				00000000000000000000012E /* ValueStepperControl.swift in Sources */,
 				00000000000000000000012F /* GuestEntryPhase.swift in Sources */,
 				000000000000000000000180 /* GuestSessionPresentation.swift in Sources */,
 				000000000000000000000181 /* GuestSessionChrome.swift in Sources */,
@@ -448,7 +578,6 @@
 				000000000000000000000130 /* SavedGuestSession.swift in Sources */,
 				000000000000000000000162 /* MultiplayerReasonText.swift in Sources */,
 				000000000000000000000163 /* MultiplayerPersistence.swift in Sources */,
-				000000000000000000000131 /* WizardPrimaryActionButton.swift in Sources */,
 				000000000000000000000132 /* HostMultiplayerSheet.swift in Sources */,
 				000000000000000000000170 /* MultiPhoneHostRules.swift in Sources */,
 				000000000000000000000171 /* HostSessionStatusViews.swift in Sources */,
@@ -473,6 +602,41 @@
 				000000000000000000000115 /* Rules.swift in Sources */,
 				000000000000000000000116 /* Errors.swift in Sources */,
 				000000000000000000000134 /* PlayerNaming.swift in Sources */,
+				000000000000000000001301 /* PlayerAppearance.swift in Sources */,
+				000000000000000000001302 /* ProfileLinking.swift in Sources */,
+				000000000000000000001303 /* TableDraft.swift in Sources */,
+				000000000000000000001304 /* ValueEntryFlow.swift in Sources */,
+				000000000000000000001305 /* GameLength.swift in Sources */,
+				000000000000000000001306 /* GameRules.swift in Sources */,
+				000000000000000000001307 /* SpecialCard.swift in Sources */,
+				000000000000000000001308 /* GameStandings.swift in Sources */,
+				000000000000000000001309 /* PlayerStatistics.swift in Sources */,
+				00000000000000000000130C /* AppText.swift in Sources */,
+				00000000000000000000130D /* GameArchive.swift in Sources */,
+				00000000000000000000130E /* NewGamePreferences.swift in Sources */,
+				00000000000000000000130F /* PlayerProfileEntity.swift in Sources */,
+				000000000000000000001310 /* ProfileDirectory.swift in Sources */,
+				000000000000000000001311 /* ProfileLibrary.swift in Sources */,
+				000000000000000000001312 /* CloudCardView.swift in Sources */,
+				000000000000000000001313 /* GameNavigation.swift in Sources */,
+				000000000000000000001314 /* GameOverView.swift in Sources */,
+				000000000000000000001315 /* OrbForecastViews.swift in Sources */,
+				000000000000000000001316 /* PlayerProfileView.swift in Sources */,
+				000000000000000000001317 /* PlayersView.swift in Sources */,
+				000000000000000000001318 /* ProfileEditorView.swift in Sources */,
+				000000000000000000001319 /* RootView.swift in Sources */,
+				00000000000000000000131A /* RuleTexts.swift in Sources */,
+				00000000000000000000131B /* RulebookView.swift in Sources */,
+				00000000000000000000131C /* RulesEditorView.swift in Sources */,
+				00000000000000000000131D /* ScoreSheetView.swift in Sources */,
+				00000000000000000000131E /* SealedBetsView.swift in Sources */,
+				00000000000000000000131F /* PlayerAvatarView.swift in Sources */,
+				000000000000000000001320 /* WizardControls.swift in Sources */,
+				000000000000000000001321 /* WizardShapes.swift in Sources */,
+				000000000000000000001322 /* WizardTheme.swift in Sources */,
+				000000000000000000001323 /* ValueEntryView.swift in Sources */,
+				000000000000000000001324 /* BettingHabits.swift in Sources */,
+				000000000000000000001325 /* GameForecast.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -483,6 +647,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGNING_ALLOWED = YES;
 				CODE_SIGN_STYLE = Automatic;
@@ -512,6 +677,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGNING_ALLOWED = YES;
 				CODE_SIGN_STYLE = Automatic;

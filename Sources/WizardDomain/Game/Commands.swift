@@ -8,7 +8,7 @@ public enum GameCommand: Hashable, Codable, Sendable {
   case markCloudCardResolved(roundIndex: Int)
   /// Declares (or clears) the Bomb for a round that is still open (host / single-phone only). Persisted on the round
   /// (`Round.bombPlayed`) so guests see it; `finalizeCurrentRound` without explicit constraints then expects the won
-  /// tricks to add up to `handSize - 1`. Declaring requires `playWithSpecialCards`; clearing is always allowed.
+  /// tricks to add up to `handSize - 1`. Declaring requires the Bomb in `Game.specialCards`; clearing is always allowed.
   case setBombPlayed(roundIndex: Int, played: Bool)
   /// Corrects an already finalized round (host / single-phone only): replaces every player's bet and won tricks and
   /// records whether the Bomb / Cloud card were played. Validated atomically; see `applyEditFinalizedRound`.
@@ -23,7 +23,9 @@ extension GameCommand {
       guard game.players.contains(where: { $0.id == startingDealer }) else {
         throw DomainError.unknownPlayerId(startingDealer)
       }
-      let firstHandSize = 1
+      guard let firstHandSize = game.plannedHandSizes.first else {
+        throw DomainError.invalidPlayerCount(game.players.count)
+      }
       let entries = Dictionary(uniqueKeysWithValues: game.players.map { ($0.id, RoundEntry()) })
       let round = Round(
         handSize: firstHandSize,
@@ -63,7 +65,7 @@ extension GameCommand {
       if game.rounds[roundIndex].isFinalized {
         throw DomainError.roundAlreadyFinalized
       }
-      if played && !game.playWithSpecialCards {
+      if played && !game.specialCards.contains(.bomb) {
         throw DomainError.specialCardsNotEnabled
       }
       game.rounds[roundIndex].bombPlayed = played
@@ -107,15 +109,15 @@ extension GameCommand {
       game.rounds[roundIndex].bombPlayed = roundConstraintsToUse.contains(.gotSumEqualsHandSizeMinusOne)
       game.rounds[roundIndex].isFinalized = true
 
-      // Only-up progression: append next round until planned total is reached.
-      let handSize = game.rounds[roundIndex].handSize
-      if handSize >= game.totalRoundsPlanned {
+      // Append the next planned round, if there is one.
+      let plannedHandSizes = game.plannedHandSizes
+      guard plannedHandSizes.indices.contains(roundIndex + 1) else {
         // Game ends; keep currentRoundIndex at last round.
         game.currentRoundIndex = roundIndex
         return
       }
 
-      let nextHandSize = handSize + 1
+      let nextHandSize = plannedHandSizes[roundIndex + 1]
       let nextDealer = try Rules.nextDealer(
         players: game.players,
         currentDealer: game.rounds[roundIndex].dealer
@@ -148,7 +150,7 @@ extension GameCommand {
     guard game.rounds[roundIndex].isFinalized else {
       throw DomainError.roundNotFinalized
     }
-    if (bombPlayed || cloudCardPlayed) && !game.playWithSpecialCards {
+    if (bombPlayed && !game.specialCards.contains(.bomb)) || (cloudCardPlayed && !game.specialCards.contains(.cloud)) {
       throw DomainError.specialCardsNotEnabled
     }
     guard Set(entries.keys) == Set(game.players.map(\.id)) else {
@@ -165,9 +167,11 @@ extension GameCommand {
     edited.cloudCardResolved = cloudCardPlayed
 
     // Ranges (0...handSize), bet sum (rule for this round, waived after Cloud) and won-tricks sum (minus one with Bomb).
+    // The Canadian rule is not checked here: who led back then depends on earlier rounds, which may themselves be
+    // waiting for a correction, and what was bet at the table has to stay recordable.
     try edited.validateConstraints(
       players: game.players,
-      gameConstraints: game.gameConstraints(forRoundAt: roundIndex),
+      gameConstraints: game.gameConstraints(forRoundAt: roundIndex).filter { $0 != .leadingDealerMayNotEvenBets },
       roundConstraints: [bombPlayed ? .gotSumEqualsHandSizeMinusOne : .gotSumEqualsHandSize]
     )
 

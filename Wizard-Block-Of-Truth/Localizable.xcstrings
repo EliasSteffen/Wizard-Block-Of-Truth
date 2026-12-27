@@ -126,6 +126,38 @@
         }
       }
     },
+    "Domain.Constraint.Game.LeadingDealerMayNotEvenBets.Failure" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Geber führt alleine: Die Ansagen dürfen durch die letzte Ansage nicht aufgehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The dealer leads alone and may not make the bets add up to the hand size."
+          }
+        }
+      }
+    },
+    "Domain.Constraint.Game.LeadingDealerMayNotEvenBets.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein alleine führender Geber darf die Ansagen nicht aufgehen lassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A dealer who leads alone may not make the bets come out even"
+          }
+        }
+      }
+    },
     "Domain.Constraint.Round.GotSumEqualsHandSize.Failure" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -190,91 +222,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bomb was played"
-          }
-        }
-      }
-    },
-    "Error.BetEditor.MissingValue" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein Wettenwert."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Missing bet value."
-          }
-        }
-      }
-    },
-    "Error.CloudCard.AlreadyResolved" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Wolkenkarte wurde in dieser Runde bereits eingetragen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Cloud Card has already been recorded for this round."
-          }
-        }
-      }
-    },
-    "Error.CloudCard.BetsRequired" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Wolkenkarte kann erst eingetragen werden, nachdem alle Ansagen gesetzt wurden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cloud Card can only be entered after all bets have been placed."
-          }
-        }
-      }
-    },
-    "Error.CloudCard.ChangeByOne" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Wolkenkarte erfordert eine Änderung dieser Ansage um genau 1."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cloud Card requires changing that bet by exactly 1."
-          }
-        }
-      }
-    },
-    "Error.CloudCard.ExactlyOneChanged" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für die Wolkenkarte muss genau eine Ansage geändert werden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exactly one player's bet must be changed for Cloud Card."
           }
         }
       }
@@ -555,7 +502,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spezialkarten sind in diesem Spiel nicht aktiviert."
+            "value" : "Sonderkarten sind in diesem Spiel nicht aktiviert."
           }
         },
         "en" : {
@@ -846,7 +793,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle Wetten sind abgegeben – Wetten können nicht mehr geändert werden."
+            "value" : "Alle Ansagen sind gemacht und können nicht mehr geändert werden."
           }
         },
         "en" : {
@@ -862,7 +809,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du kannst deine Stiche eintragen, sobald alle Wetten abgegeben sind."
+            "value" : "Du kannst deine Stiche eintragen, sobald alle angesagt haben."
           }
         },
         "en" : {
@@ -878,7 +825,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Wetten dürfen zusammen nicht %lld ergeben – wähle einen anderen Wert."
+            "value" : "Die Ansagen dürfen zusammen nicht %lld ergeben – wähle einen anderen Wert."
           }
         },
         "en" : {
@@ -1210,22 +1157,6 @@
         }
       }
     },
-    "Error.WonEditor.MissingValue" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wert für die Stiche fehlt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Missing won tricks value."
-          }
-        }
-      }
-    },
     "Multi Phone" : {
 
     },
@@ -1238,6 +1169,198 @@
     "Single Phone" : {
 
     },
+    "UI.Avatar.Cat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katze"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cat"
+          }
+        }
+      }
+    },
+    "UI.Avatar.Dragon" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drache"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dragon"
+          }
+        }
+      }
+    },
+    "UI.Avatar.Fox" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuchs"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fox"
+          }
+        }
+      }
+    },
+    "UI.Avatar.Hat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zauberhut"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wizard hat"
+          }
+        }
+      }
+    },
+    "UI.Avatar.Moon" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mond"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moon"
+          }
+        }
+      }
+    },
+    "UI.Avatar.Mushroom" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mushroom"
+          }
+        }
+      }
+    },
+    "UI.Avatar.Orb" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kristallkugel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crystal ball"
+          }
+        }
+      }
+    },
+    "UI.Avatar.Owl" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eule"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owl"
+          }
+        }
+      }
+    },
+    "UI.Avatar.Potion" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaubertrank"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potion"
+          }
+        }
+      }
+    },
+    "UI.Avatar.Raven" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rabe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raven"
+          }
+        }
+      }
+    },
+    "UI.Avatar.Star" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Star"
+          }
+        }
+      }
+    },
+    "UI.Avatar.Toad" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kröte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toad"
+          }
+        }
+      }
+    },
     "UI.Button.EnterBets" : {
       "localizations" : {
         "de" : {
@@ -1249,7 +1372,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter Bets"
+            "value" : "Enter bets"
           }
         }
       }
@@ -1265,7 +1388,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter Cloud Card"
+            "value" : "Enter the Cloud"
           }
         }
       }
@@ -1281,7 +1404,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter Won Tricks"
+            "value" : "Enter won tricks"
           }
         }
       }
@@ -1298,7 +1421,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finalize Round"
+            "value" : "Finish the round"
           }
         }
       }
@@ -1315,7 +1438,535 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finish game"
+            "value" : "Finish the game"
+          }
+        }
+      }
+    },
+    "UI.Card.Bomb" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bombe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bomb"
+          }
+        }
+      }
+    },
+    "UI.Card.Bomb.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niemand gewinnt den Stich. Die Runde hat einen Stich weniger."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody wins the trick. The round has one trick less."
+          }
+        }
+      }
+    },
+    "UI.Card.Cloud" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wolke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloud"
+          }
+        }
+      }
+    },
+    "UI.Card.Cloud.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zählt als 9¾ in einer Farbe, die du nennst. Wer den Stich gewinnt, ändert die eigene Ansage um eins."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counts as a 9¾ in a suit you name. Whoever wins the trick changes their own bet by one."
+          }
+        }
+      }
+    },
+    "UI.Card.Dragon" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drache"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dragon"
+          }
+        }
+      }
+    },
+    "UI.Card.Dragon.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlägt alles, auch Zauberer. Nur die Fee ist stärker, wenn beide im selben Stich liegen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beats everything, Wizards too. Only the Fairy is stronger when both are in one trick."
+          }
+        }
+      }
+    },
+    "UI.Card.Fairy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fee"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fairy"
+          }
+        }
+      }
+    },
+    "UI.Card.Fairy.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die niedrigste Karte von allen. In einem Stich mit dem Drachen gewinnt die Fee."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The lowest card of all. In a trick with the Dragon, the Fairy wins."
+          }
+        }
+      }
+    },
+    "UI.Card.Juggler" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jongleur"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juggler"
+          }
+        }
+      }
+    },
+    "UI.Card.Juggler.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zählt als 7½ in einer Farbe, die du nennst. Nach dem Stich geben alle eine Karte nach links weiter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counts as a 7½ in a suit you name. After the trick everyone passes one card to the left."
+          }
+        }
+      }
+    },
+    "UI.Card.Shapeshifter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestaltwandler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changeling"
+          }
+        }
+      }
+    },
+    "UI.Card.Shapeshifter.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du entscheidest beim Ausspielen: Zauberer oder Narr."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You decide when playing it: Wizard or Jester."
+          }
+        }
+      }
+    },
+    "UI.Card.Vampire" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vampir"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vampire"
+          }
+        }
+      }
+    },
+    "UI.Card.Vampire.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird zur Kopie der Karte, die für den Trumpf aufgedeckt wurde."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Becomes a copy of the card that was turned up for trump."
+          }
+        }
+      }
+    },
+    "UI.Card.Werewolf" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werwolf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werewolf"
+          }
+        }
+      }
+    },
+    "UI.Card.Werewolf.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tausche ihn vor den Ansagen gegen die Trumpfkarte und nenne eine neue Trumpffarbe oder keine."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before the bets, swap it for the trump card and name a new trump suit or none."
+          }
+        }
+      }
+    },
+    "UI.Card.Witch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hexe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Witch"
+          }
+        }
+      }
+    },
+    "UI.Card.Witch.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege nach dem Stich eine Handkarte ab und nimm dafür eine beliebige Karte aus dem Stich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After the trick, lay down a card from your hand and take any card of the trick for it."
+          }
+        }
+      }
+    },
+    "UI.CloudCard.Bet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansage %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bet %lld"
+          }
+        }
+      }
+    },
+    "UI.CloudCard.Bet.Changed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansage %1$lld, jetzt %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bet %1$lld, now %2$lld"
+          }
+        }
+      }
+    },
+    "UI.CloudCard.BombNote" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "War die Bombe im selben Stich? Dann ändert sich keine Ansage."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was the Bomb in the same trick? Then no bet changes."
+          }
+        }
+      }
+    },
+    "UI.CloudCard.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Person ändert sofort die eigene Ansage um eins."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That player moves their own bet by one, right away."
+          }
+        }
+      }
+    },
+    "UI.CloudCard.Question" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer hat den Stich mit der Wolke gewonnen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who took the trick with the Cloud?"
+          }
+        }
+      }
+    },
+    "UI.CloudCard.Save" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansage ändern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the bet"
+          }
+        }
+      }
+    },
+    "UI.CloudCard.Save.Player" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ braucht jetzt %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ now needs %2$lld"
+          }
+        }
+      }
+    },
+    "UI.CloudCard.Save.Secret" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "UI.CloudCard.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wolke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloud"
+          }
+        }
+      }
+    },
+    "UI.Color.Amber" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bernstein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amber"
+          }
+        }
+      }
+    },
+    "UI.Color.Cyan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cyan"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cyan"
+          }
+        }
+      }
+    },
+    "UI.Color.Ember" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orange"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orange"
+          }
+        }
+      }
+    },
+    "UI.Color.Green" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grün"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Green"
+          }
+        }
+      }
+    },
+    "UI.Color.Magenta" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magenta"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magenta"
+          }
+        }
+      }
+    },
+    "UI.Color.Violet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violett"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violet"
           }
         }
       }
@@ -1350,23 +2001,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
-          }
-        }
-      }
-    },
-    "UI.Common.Create" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erstellen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create"
           }
         }
       }
@@ -1468,88 +2102,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retry"
-          }
-        }
-      }
-    },
-    "UI.Common.Symbol.EnDash" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "–"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "–"
-          }
-        }
-      }
-    },
-    "UI.Common.Symbol.Minus" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "-"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "-"
-          }
-        }
-      }
-    },
-    "UI.Common.Symbol.Plus" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+"
-          }
-        }
-      }
-    },
-    "UI.EntrySheet.InvalidInput.Title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ungültige Eingabe"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invalid input"
-          }
-        }
-      }
-    },
-    "UI.EntrySheet.Sum.Label" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Summe"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sum"
           }
         }
       }
@@ -1714,22 +2266,6 @@
         }
       }
     },
-    "UI.GameList.ActiveSession.Subtitle" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
     "UI.GameList.ActiveSession.Title" : {
       "localizations" : {
         "de" : {
@@ -1746,18 +2282,98 @@
         }
       }
     },
-    "UI.GameList.Empty.Description" : {
+    "UI.GameList.Continue" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erstelle ein Spiel, um Punkte zu erfassen."
+            "value" : "Weiterspielen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create a game to start tracking scores."
+            "value" : "Continue"
+          }
+        }
+      }
+    },
+    "UI.GameList.Delete" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "UI.GameList.Delete.Confirm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiel löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete game"
+          }
+        }
+      }
+    },
+    "UI.GameList.Delete.Message" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ verschwindet auch aus der Statistik der Mitspielenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” also disappears from the statistics of its players."
+          }
+        }
+      }
+    },
+    "UI.GameList.Delete.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Spiel löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this game?"
+          }
+        }
+      }
+    },
+    "UI.GameList.Empty.Description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib die erste Runde und der Block zählt mit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deal the first round and the block keeps score."
           }
         }
       }
@@ -1775,6 +2391,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No games yet"
+          }
+        }
+      }
+    },
+    "UI.GameList.Finished.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beendet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finished"
           }
         }
       }
@@ -1811,6 +2443,22 @@
         }
       }
     },
+    "UI.GameList.Join" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beitreten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Join"
+          }
+        }
+      }
+    },
     "UI.GameList.JoinGame.Accessibility" : {
       "localizations" : {
         "de" : {
@@ -1827,52 +2475,18 @@
         }
       }
     },
-    "UI.GameList.Menu.Info" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Info"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Info"
-          }
-        }
-      }
-    },
-    "UI.GameList.Menu.Settings" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einstellungen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings"
-          }
-        }
-      }
-    },
     "UI.GameList.NavigationTitle" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wizard Block of Truth"
+            "value" : "Block of Truth"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wizard Block of Truth"
+            "value" : "Block of Truth"
           }
         }
       }
@@ -1894,19 +2508,34 @@
         }
       }
     },
-    "UI.GameList.OverflowMenu.Accessibility" : {
-      "extractionState" : "stale",
+    "UI.GameList.NotStarted" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weitere Optionen"
+            "value" : "Noch nicht gestartet"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "More options"
+            "value" : "Not started yet"
+          }
+        }
+      }
+    },
+    "UI.GameList.Running.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch offen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still running"
           }
         }
       }
@@ -1928,52 +2557,226 @@
         }
       }
     },
-    "UI.GameList.UpdatedAt" : {
-      "extractionState" : "stale",
+    "UI.GameList.Unreadable" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktualisiert %@"
+            "value" : "Dieses Spiel lässt sich nicht lesen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Updated %@"
+            "value" : "This game can’t be read."
           }
         }
       }
     },
-    "UI.GameSession.EditSingleBet.Title" : {
-      "extractionState" : "stale",
+    "UI.GameList.Winner.Many" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wette anpassen"
+            "value" : "%1$@ gleichauf mit %2$lld"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adjust bet"
+            "value" : "%1$@ tied at %2$lld"
           }
         }
       }
     },
-    "UI.GameSession.EditSingleWon.Title" : {
+    "UI.GameList.Winner.One" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stiche anpassen"
+            "value" : "%1$@ gewann mit %2$lld"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adjust won tricks"
+            "value" : "%1$@ won with %2$lld"
+          }
+        }
+      }
+    },
+    "UI.GameOver.BiggestRound" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stärkste Runde"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biggest round"
+          }
+        }
+      }
+    },
+    "UI.GameOver.BiggestRound.Detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%1$lld in Runde %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%1$lld in round %2$lld"
+          }
+        }
+      }
+    },
+    "UI.GameOver.Rematch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revanche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same table again"
+          }
+        }
+      }
+    },
+    "UI.GameOver.Rounds" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rounds"
+          }
+        }
+      }
+    },
+    "UI.GameOver.SharpestBets" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beste Ansagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sharpest bets"
+          }
+        }
+      }
+    },
+    "UI.GameOver.SharpestBets.Detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Runden genau richtig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld rounds exactly right"
+          }
+        }
+      }
+    },
+    "UI.GameOver.Winner.Many" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gewinnen gemeinsam"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ win together"
+          }
+        }
+      }
+    },
+    "UI.GameOver.Winner.One" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gewinnt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wins"
+          }
+        }
+      }
+    },
+    "UI.GameSession.Bomb.Detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihr Stich gehört niemandem, es gibt also einen weniger zu verteilen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its trick belongs to nobody, so there is one less to share."
+          }
+        }
+      }
+    },
+    "UI.GameSession.Bomb.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bombe wurde gespielt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Bomb was played"
+          }
+        }
+      }
+    },
+    "UI.GameSession.CorrectRounds" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frühere Runde korrigieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct an earlier round"
           }
         }
       }
@@ -2141,6 +2944,22 @@
         }
       }
     },
+    "UI.GameSession.Entry.Sealed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versiegelt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sealed"
+          }
+        }
+      }
+    },
     "UI.GameSession.Entry.Won" : {
       "localizations" : {
         "de" : {
@@ -2237,22 +3056,6 @@
         }
       }
     },
-    "UI.GameSession.FinalScoreboard.Title" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Endstand"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Final Scoreboard"
-          }
-        }
-      }
-    },
     "UI.GameSession.GuestCopy.Note" : {
       "localizations" : {
         "de" : {
@@ -2274,13 +3077,29 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wetten"
+            "value" : "Stiche angesagt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bets"
+            "value" : "tricks bet"
+          }
+        }
+      }
+    },
+    "UI.GameSession.Header.Cards" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten pro Hand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cards each"
           }
         }
       }
@@ -2301,34 +3120,18 @@
         }
       }
     },
-    "UI.GameSession.Header.Round" : {
+    "UI.GameSession.Header.SealedBets" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runde"
+            "value" : "Ansagen gemacht"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Round"
-          }
-        }
-      }
-    },
-    "UI.GameSession.Header.Separator" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "·"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "·"
+            "value" : "bets placed"
           }
         }
       }
@@ -2494,6 +3297,38 @@
         }
       }
     },
+    "UI.GameSession.Note.ForbiddenBet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ darf nicht %2$lld ansagen. Die Ansagen ergäben zusammen %3$lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ may not bet %2$lld. The bets would add up to %3$lld."
+          }
+        }
+      }
+    },
+    "UI.GameSession.Note.Foresight" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hellsehen: Halte deine Karte an die Stirn, ohne sie anzuschauen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foresight: hold your card to your forehead without looking at it."
+          }
+        }
+      }
+    },
     "UI.GameSession.OpenError.Title" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2534,13 +3369,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt Wetten, gewonnene Stiche und Punkte je Runde."
+            "value" : "Zeigt Ansagen, Stiche und Punkte je Runde."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows bets, won tricks, and points per round."
+            "value" : "Shows bets, won tricks and points per round."
           }
         }
       }
@@ -2609,22 +3444,6 @@
         }
       }
     },
-    "UI.GameSession.PlayerHistory.Column.Rank" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "#"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "#"
-          }
-        }
-      }
-    },
     "UI.GameSession.PlayerHistory.Column.Round" : {
       "localizations" : {
         "de" : {
@@ -2637,6 +3456,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Round"
+          }
+        }
+      }
+    },
+    "UI.GameSession.PlayerHistory.Curve.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punkteverlauf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score so far"
           }
         }
       }
@@ -2662,13 +3497,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe auf eine abgeschlossene Runde, um sie für alle Spieler zu korrigieren."
+            "value" : "Tippe auf den Stift einer beendeten Runde, um sie für alle zu korrigieren."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap a finished round to correct it for all players."
+            "value" : "Tap the pencil of a finished round to correct it for all players."
           }
         }
       }
@@ -2706,19 +3541,67 @@
         }
       }
     },
+    "UI.GameSession.Progress" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "UI.GameSession.RoundTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runde %1$lld von %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Round %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "UI.GameSession.Score.Accessibility" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Punkte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld points"
+          }
+        }
+      }
+    },
     "UI.GameSession.Score.Chip.EditBets.AccessibilityHint" : {
       "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffnet die Eingabe für die Wette dieses Spielers."
+            "value" : "Öffnet die Eingabe der Ansagen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens bidding for this player."
+            "value" : "Opens the entry of bets."
           }
         }
       }
@@ -2745,30 +3628,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffnet die Eingabe für die gewonnenen Stiche aller Spieler dieser Runde."
+            "value" : "Öffnet die Eingabe der Stiche dieser Runde."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens entry for won tricks for every player in this round."
-          }
-        }
-      }
-    },
-    "UI.GameSession.Score.RankPrefix" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "#%lld"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "#%lld"
+            "value" : "Opens the entry of won tricks for this round."
           }
         }
       }
@@ -2946,7 +3812,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Change Your Bet"
+            "value" : "Change your bet"
           }
         }
       }
@@ -2962,7 +3828,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Correct Your Won Tricks"
+            "value" : "Correct your won tricks"
           }
         }
       }
@@ -3021,13 +3887,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wette eingeben"
+            "value" : "Wie viele Stiche?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter Your Bet"
+            "value" : "How many tricks?"
           }
         }
       }
@@ -3038,13 +3904,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stiche eingeben"
+            "value" : "Wie viele Stiche hast du gemacht?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter Your Won Tricks"
+            "value" : "How many tricks did you win?"
           }
         }
       }
@@ -3327,13 +4193,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speichern"
+            "value" : "Senden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Submit"
+            "value" : "Send"
           }
         }
       }
@@ -3407,13 +4273,29 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du bist fertig. Warte auf die anderen Spieler."
+            "value" : "Du bist fertig. Warte auf die anderen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You're done. Waiting for other players."
+            "value" : "You’re done. Waiting for the other players."
+          }
+        }
+      }
+    },
+    "UI.GuestSession.Waiting.BetLast" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du sagst in dieser Runde zuletzt an. Warte auf die anderen Ansagen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You bet last in this round. Wait for the other bets."
           }
         }
       }
@@ -3584,7 +4466,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese App digitalisiert den Papier-Wertungsblock („Block of Truth“), mit dem beim Kartenspiel Wizard Wetten und Stiche festgehalten werden. Wizard ist ein veröffentlichtes Kartenspiel; diese App ist ein unabhängiges Hilfsmittel und steht in keiner Verbindung zum Verlag oder den Rechteinhabern."
+            "value" : "Diese App digitalisiert den Papier-Wertungsblock („Block of Truth“), mit dem beim Kartenspiel Wizard Ansagen und Stiche festgehalten werden. Wizard ist ein veröffentlichtes Kartenspiel; diese App ist ein unabhängiges Hilfsmittel und steht in keiner Verbindung zum Verlag oder den Rechteinhabern."
           }
         },
         "en" : {
@@ -4272,22 +5154,6 @@
         }
       }
     },
-    "UI.MultiplayerLobby.Close" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schliessen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close"
-          }
-        }
-      }
-    },
     "UI.MultiplayerLobby.DevicesConnected.Footer" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4404,38 +5270,6 @@
         }
       }
     },
-    "UI.MultiplayerLobby.JoinCode.Footer" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gäste im selben WLAN tippen diese Sitzung unter „Beitreten“ an – ohne Code-Eingabe. Der Code kennzeichnet nur die Sitzung."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guests on the same Wi-Fi tap this session under Join – no code to type. The code just identifies the session."
-          }
-        }
-      }
-    },
-    "UI.MultiplayerLobby.JoinCode.Header" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sitzungscode"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Session Code"
-          }
-        }
-      }
-    },
     "UI.MultiplayerLobby.Open" : {
       "localizations" : {
         "de" : {
@@ -4464,6 +5298,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Players"
+          }
+        }
+      }
+    },
+    "UI.MultiplayerLobby.Seat.Actions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platz von %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seat of %@"
+          }
+        }
+      }
+    },
+    "UI.MultiplayerLobby.Seat.AssignProfile" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer sitzt hier?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who sits here?"
           }
         }
       }
@@ -4708,23 +5574,6 @@
         }
       }
     },
-    "UI.MultiplayerLobby.SlotTaken" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "belegt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "taken"
-          }
-        }
-      }
-    },
     "UI.MultiplayerLobby.StartGame" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4737,40 +5586,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start Game"
-          }
-        }
-      }
-    },
-    "UI.MultiplayerLobby.Status.Connected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verbunden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connected"
-          }
-        }
-      }
-    },
-    "UI.MultiplayerLobby.Status.ConnectedAs" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verbunden als %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connected as %@"
+            "value" : "Start the game"
           }
         }
       }
@@ -4787,39 +5603,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Host"
-          }
-        }
-      }
-    },
-    "UI.MultiplayerLobby.Status.HostEnters" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Host trägt ein"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Host enters"
-          }
-        }
-      }
-    },
-    "UI.MultiplayerLobby.Status.Waiting" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wartet"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Waiting"
           }
         }
       }
@@ -4846,7 +5629,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht jeder braucht ein Handy. Gäste tippen diese Sitzung unter „Beitreten“ an und wählen einen Platz; fehlende Wetten und Stiche trägst du als Host ein."
+            "value" : "Nicht jeder braucht ein Handy. Gäste tippen diese Sitzung unter „Beitreten“ an und wählen einen Platz; fehlende Ansagen und Stiche trägst du als Host ein."
           }
         },
         "en" : {
@@ -4857,19 +5640,51 @@
         }
       }
     },
+    "UI.NewGame.AddOpenSeat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freier Platz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open seat"
+          }
+        }
+      }
+    },
     "UI.NewGame.CreateLobby" : {
       "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lobby erstellen"
+            "value" : "Lobby öffnen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create Lobby"
+            "value" : "Open the lobby"
+          }
+        }
+      }
+    },
+    "UI.NewGame.Deal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erste Runde geben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deal the first round"
           }
         }
       }
@@ -4886,39 +5701,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New Game"
+            "value" : "New game"
           }
         }
       }
     },
-    "UI.NewGame.HouseRules.FirstRoundMayEqualHandSize" : {
+    "UI.NewGame.Guest.Add" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erste Runde darf aufgehen"
+            "value" : "Hinzufügen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "First round: bets may add up to the hand size"
+            "value" : "Add"
           }
         }
       }
     },
-    "UI.NewGame.HouseRules.Header" : {
+    "UI.NewGame.Guest.Placeholder" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hausregeln"
+            "value" : "Jemand ohne Profil"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House Rules"
+            "value" : "Someone without a profile"
+          }
+        }
+      }
+    },
+    "UI.NewGame.Guest.Taken" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am Tisch heisst schon jemand so."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone at the table already has this name."
           }
         }
       }
@@ -4934,7 +5765,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Multi Phone"
+            "value" : "Several phones"
           }
         }
       }
@@ -4950,7 +5781,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Single Phone"
+            "value" : "One phone"
           }
         }
       }
@@ -4976,13 +5807,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gäste wählen beim Beitreten ihren Namen und Platz. Du legst Startdealer und Regeln in der Lobby fest."
+            "value" : "Gäste wählen auf ihrem Handy einen freien Platz oder den mit ihrem Namen. Den Startgeber legst du in der Lobby fest."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guests pick their name and seat when joining. You set the starting dealer and rules in the lobby."
+            "value" : "Guests take an open seat or the one with their name on their own phone. You pick the first dealer in the lobby."
           }
         }
       }
@@ -4993,30 +5824,29 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spielname"
+            "value" : "Name des Spiels"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Game name"
+            "value" : "Name of the game"
           }
         }
       }
     },
-    "UI.NewGame.Player.Placeholder" : {
-      "extractionState" : "stale",
+    "UI.NewGame.NewPlayer" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spieler %lld"
+            "value" : "Neues Profil"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Player %lld"
+            "value" : "New player"
           }
         }
       }
@@ -5038,69 +5868,130 @@
         }
       }
     },
-    "UI.NewGame.PlayerCount.Decrease" : {
-      "extractionState" : "stale",
+    "UI.NewGame.Seat.AccessibilityHint" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spieleranzahl verringern"
+            "value" : "Zeigt, was du an diesem Platz ändern kannst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Decrease player count"
+            "value" : "Shows what you can change about this seat."
           }
         }
       }
     },
-    "UI.NewGame.PlayerCount.Display" : {
-      "extractionState" : "stale",
+    "UI.NewGame.Seat.DealsFirst" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld Spieler"
+            "value" : "gibt zuerst"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld Players"
+            "value" : "deals first"
           }
         }
       }
     },
-    "UI.NewGame.PlayerCount.Increase" : {
-      "extractionState" : "stale",
+    "UI.NewGame.Seat.DealsFirst.Action" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spieleranzahl erhöhen"
+            "value" : "Gibt zuerst"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Increase player count"
+            "value" : "Deals first"
           }
         }
       }
     },
-    "UI.NewGame.PlayWithSpecialCards.Toggle" : {
+    "UI.NewGame.Seat.Earlier" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit Spezialkarten spielen"
+            "value" : "Einen Platz nach vorn"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Play with special cards"
+            "value" : "One seat earlier"
+          }
+        }
+      }
+    },
+    "UI.NewGame.Seat.Later" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Platz nach hinten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One seat later"
+          }
+        }
+      }
+    },
+    "UI.NewGame.Seat.Number" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platz %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "seat %lld"
+          }
+        }
+      }
+    },
+    "UI.NewGame.Seat.Open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freier Platz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open seat"
+          }
+        }
+      }
+    },
+    "UI.NewGame.Seat.Remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vom Tisch nehmen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leaves the table"
           }
         }
       }
@@ -5122,6 +6013,1062 @@
         }
       }
     },
+    "UI.NewGame.Table.Count" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "UI.NewGame.Table.Empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch sitzt niemand. Tippe die Spieler in der Reihenfolge an, in der sie am Tisch sitzen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody is seated yet. Tap players in the order they sit at the table."
+          }
+        }
+      }
+    },
+    "UI.NewGame.Table.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am Tisch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At the table"
+          }
+        }
+      }
+    },
+    "UI.NewGame.TooFewPlayers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für ein Spiel braucht es mindestens zwei Spieler."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A game needs at least two players."
+          }
+        }
+      }
+    },
+    "UI.NumberGrid.Forbidden.AccessibilityHint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht erlaubt, die Ansagen würden aufgehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not allowed, the bets would come out even."
+          }
+        }
+      }
+    },
+    "UI.Orb.BetGuess" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kugel tippt auf %lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The orb guesses %lld."
+          }
+        }
+      }
+    },
+    "UI.Orb.Likely.Exact" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sagt wohl %lld an und trifft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probably bets %lld and gets it right"
+          }
+        }
+      }
+    },
+    "UI.Orb.Likely.TooFew" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sagt wohl %1$lld an und macht %2$lld zu wenig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probably bets %1$lld and ends up %2$lld short"
+          }
+        }
+      }
+    },
+    "UI.Orb.Likely.TooMany" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sagt wohl %1$lld an und macht %2$lld zu viel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probably bets %1$lld and takes %2$lld too many"
+          }
+        }
+      }
+    },
+    "UI.Orb.Line.1" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kugel sieht %1$@ mit etwa %2$lld Punkten vorn."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The orb sees %1$@ winning with about %2$lld."
+          }
+        }
+      }
+    },
+    "UI.Orb.Line.2" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kugel murmelt „%1$@“ und etwas wie %2$lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The orb mumbles “%1$@” and something like %2$lld."
+          }
+        }
+      }
+    },
+    "UI.Orb.Line.3" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn die Kugel recht hat, gewinnt %1$@ mit %2$lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the orb is right, %1$@ ends up on top with %2$lld."
+          }
+        }
+      }
+    },
+    "UI.Orb.Line.AccessibilityHint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt, was die Kugel für alle erwartet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows what the orb expects for everyone."
+          }
+        }
+      }
+    },
+    "UI.Orb.Line.Fog" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kugel sieht nur Nebel. Noch sticht niemand heraus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The orb sees only fog. Nobody stands out yet."
+          }
+        }
+      }
+    },
+    "UI.Orb.Placed.Exact" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansage %lld, trifft wohl"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bet %lld, probably right"
+          }
+        }
+      }
+    },
+    "UI.Orb.Placed.TooFew" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansage %1$lld, macht wohl %2$lld zu wenig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bet %1$lld, probably ends up %2$lld short"
+          }
+        }
+      }
+    },
+    "UI.Orb.Placed.TooMany" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansage %1$lld, macht wohl %2$lld zu viel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bet %1$lld, probably takes %2$lld too many"
+          }
+        }
+      }
+    },
+    "UI.Orb.Review.Right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kugel hatte %@ schon zur Halbzeit vorn gesehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The orb had seen %@ winning at half-time."
+          }
+        }
+      }
+    },
+    "UI.Orb.Review.Wrong" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zur Halbzeit war sich die Kugel sicher: %@ gewinnt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At half-time the orb was sure it would be %@."
+          }
+        }
+      }
+    },
+    "UI.Orb.Sheet.FinalScore" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erwarteter Endstand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expected final score"
+          }
+        }
+      }
+    },
+    "UI.Orb.Sheet.Footer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geraten aus früheren Ansagen, mehr nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A guess from past bets, nothing more."
+          }
+        }
+      }
+    },
+    "UI.Orb.Sheet.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was die Kugel sieht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the orb sees"
+          }
+        }
+      }
+    },
+    "UI.Place.1" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1st"
+          }
+        }
+      }
+    },
+    "UI.Place.2" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2nd"
+          }
+        }
+      }
+    },
+    "UI.Place.3" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3rd"
+          }
+        }
+      }
+    },
+    "UI.Place.Other" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lldth"
+          }
+        }
+      }
+    },
+    "UI.Players.Empty.Description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib deiner Runde Profile. Der Block merkt sich über alle Spiele, wer am besten ansagt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give your round profiles. The block remembers who bets best, across all games."
+          }
+        }
+      }
+    },
+    "UI.Players.Empty.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer spielt mit?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who’s playing?"
+          }
+        }
+      }
+    },
+    "UI.Players.Guests.Description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie haben ohne Profil gespielt. Tippe einen Namen an, um eines anzulegen; die alten Spiele zählen mit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They played without a profile. Tap a name to create one, their past games count."
+          }
+        }
+      }
+    },
+    "UI.Players.Guests.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schon am Tisch gewesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already at your table"
+          }
+        }
+      }
+    },
+    "UI.Players.New" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Profil"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New player"
+          }
+        }
+      }
+    },
+    "UI.Players.Ranking.AverageScore" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ø Punkte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avg. score"
+          }
+        }
+      }
+    },
+    "UI.Players.Ranking.BetsHit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treffer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bets hit"
+          }
+        }
+      }
+    },
+    "UI.Players.Ranking.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rangliste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ranking"
+          }
+        }
+      }
+    },
+    "UI.Players.Ranking.Wins" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siege"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wins"
+          }
+        }
+      }
+    },
+    "UI.Players.Value.AverageScore" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punkte pro Spiel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "points per game"
+          }
+        }
+      }
+    },
+    "UI.Players.Value.BetsHit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "getroffen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bets hit"
+          }
+        }
+      }
+    },
+    "UI.Players.Value.Wins" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siege"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wins"
+          }
+        }
+      }
+    },
+    "UI.Profile.Against" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Vergleich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Against"
+          }
+        }
+      }
+    },
+    "UI.Profile.Against.Record" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld-mal davor, %2$lld-mal dahinter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld ahead, %2$lld behind"
+          }
+        }
+      }
+    },
+    "UI.Profile.AverageMiss" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daneben heisst im Schnitt %@ Stiche daneben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A miss is off by %@ tricks on average."
+          }
+        }
+      }
+    },
+    "UI.Profile.BestScore" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestwert %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "best score %lld"
+          }
+        }
+      }
+    },
+    "UI.Profile.Delete" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete profile"
+          }
+        }
+      }
+    },
+    "UI.Profile.Delete.Message" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Spiele bleiben in der Liste. Die Statistik dieser Person ist weg."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The games stay in the list. The statistics of this player are gone."
+          }
+        }
+      }
+    },
+    "UI.Profile.Delete.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Profil löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this profile?"
+          }
+        }
+      }
+    },
+    "UI.Profile.Editor.Edit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit profile"
+          }
+        }
+      }
+    },
+    "UI.Profile.Editor.New" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Profil"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New player"
+          }
+        }
+      }
+    },
+    "UI.Profile.Empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Statistik erscheint nach der ersten Runde, die jemand mit diesem Profil spielt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistics appear here after the first round someone plays with this profile."
+          }
+        }
+      }
+    },
+    "UI.Profile.HandSizes.Accessibility" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handgrösse %1$lld: %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hand size %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "UI.Profile.HandSizes.Best.Many" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "am besten mit %lld Karten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "best with %lld cards"
+          }
+        }
+      }
+    },
+    "UI.Profile.HandSizes.Best.One" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "am besten mit 1 Karte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "best with 1 card"
+          }
+        }
+      }
+    },
+    "UI.Profile.HandSizes.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treffer nach Handgrösse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bets hit by hand size"
+          }
+        }
+      }
+    },
+    "UI.Profile.Name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "UI.Profile.NameTaken" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt schon ein Profil mit diesem Namen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is already a profile with this name."
+          }
+        }
+      }
+    },
+    "UI.Profile.PastGames.Many" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ hat schon %2$lld Spiele ohne Profil gespielt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ already played %2$lld games without a profile."
+          }
+        }
+      }
+    },
+    "UI.Profile.PastGames.One" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hat schon ein Spiel ohne Profil gespielt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ already played one game without a profile."
+          }
+        }
+      }
+    },
+    "UI.Profile.PastGames.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frühere Spiele mitzählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count past games"
+          }
+        }
+      }
+    },
+    "UI.Profile.PlaceOf" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld. von %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "UI.Profile.RecentGames" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Spiele"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last games"
+          }
+        }
+      }
+    },
+    "UI.Profile.Since" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spielt seit %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playing since %@"
+          }
+        }
+      }
+    },
+    "UI.Profile.Tendency.Balanced" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ liegt in beide Richtungen daneben, mal zu hoch, mal zu tief."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ misses in both directions, too high as often as too low."
+          }
+        }
+      }
+    },
+    "UI.Profile.Tendency.Over" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sagt eher zu hoch an: %2$lld von 10 verfehlten Ansagen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ tends to bet too high: %2$lld out of 10 missed bets."
+          }
+        }
+      }
+    },
+    "UI.Profile.Tendency.Under" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sagt eher zu tief an: %2$lld von 10 verfehlten Ansagen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ tends to bet too low: %2$lld out of 10 missed bets."
+          }
+        }
+      }
+    },
+    "UI.Profile.Tile.HitRate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansagen genau richtig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bets exactly right"
+          }
+        }
+      }
+    },
+    "UI.Profile.Tile.Streak" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treffer in Folge im besten Lauf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hits in a row at best"
+          }
+        }
+      }
+    },
+    "UI.Profile.Tile.Wins" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siege in %lld beendeten Spielen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wins in %lld finished games"
+          }
+        }
+      }
+    },
     "UI.RoundEditor.BetSum.Label" : {
       "localizations" : {
         "de" : {
@@ -5134,6 +7081,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sum of bets"
+          }
+        }
+      }
+    },
+    "UI.RoundEditor.BombPlayed.Toggle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bombe wurde gespielt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bomb was played"
           }
         }
       }
@@ -5170,18 +7133,18 @@
         }
       }
     },
-    "UI.RoundEditor.HandSize" : {
+    "UI.RoundEditor.Open" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Handgrösse: %lld"
+            "value" : "Runde %lld bearbeiten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hand size: %lld"
+            "value" : "Edit round %lld"
           }
         }
       }
@@ -5202,28 +7165,12 @@
         }
       }
     },
-    "UI.RoundEditor.SpecialCards.Footer" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bombe: Die Stiche ergeben in Summe Handgrösse − 1. Wolke: Die Ansagen dürfen aufgehen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bomb: won tricks add up to the hand size − 1. Cloud: bets may add up to the hand size."
-          }
-        }
-      }
-    },
     "UI.RoundEditor.SpecialCards.Header" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spezialkarten"
+            "value" : "Sonderkarten"
           }
         },
         "en" : {
@@ -5239,13 +7186,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runde %lld bearbeiten"
+            "value" : "Runde %lld"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edit round %lld"
+            "value" : "Round %lld"
           }
         }
       }
@@ -5262,6 +7209,870 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sum of won tricks"
+          }
+        }
+      }
+    },
+    "UI.Rulebook.Length.Note" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runden und Handgrössen für vier Personen. Mit mehr Personen ist der Stapel schneller verteilt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rounds and hand sizes for four players. With more players the deck runs out sooner."
+          }
+        }
+      }
+    },
+    "UI.Rulebook.Scoring.Hit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getroffen: 20 Punkte plus 10 pro Stich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bet hit: 20 points plus 10 per trick."
+          }
+        }
+      }
+    },
+    "UI.Rulebook.Scoring.Miss" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verfehlt: minus 10 pro Stich daneben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bet missed: minus 10 per trick off."
+          }
+        }
+      }
+    },
+    "UI.Rulebook.Scoring.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wertung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scoring"
+          }
+        }
+      }
+    },
+    "UI.Rules.Adjust" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einzelne Regeln anpassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust single rules"
+          }
+        }
+      }
+    },
+    "UI.Rules.BetSum.Any" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles erlaubt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any total"
+          }
+        }
+      }
+    },
+    "UI.Rules.BetSum.Any.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ansagen dürfen zusammen alles ergeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bets may add up to anything."
+          }
+        }
+      }
+    },
+    "UI.Rules.BetSum.LeadingDealer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanadisch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canadian"
+          }
+        }
+      }
+    },
+    "UI.Rules.BetSum.LeadingDealer.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur ein Geber, der allein in Führung liegt, darf die Ansagen nicht aufgehen lassen. 0 ist immer erlaubt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only a dealer who leads alone may not make the bets come out even. A bet of 0 is always fine."
+          }
+        }
+      }
+    },
+    "UI.Rules.BetSum.NeverEven" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "±1-Regel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "±1 rule"
+          }
+        }
+      }
+    },
+    "UI.Rules.BetSum.NeverEven.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Ansagen zusammen dürfen nie die Zahl der Stiche ergeben. Jemand liegt immer daneben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All bets together may never equal the number of tricks. Someone always misses."
+          }
+        }
+      }
+    },
+    "UI.Rules.BetSum.NotWithSecretBets" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne offene Ansagen ist jede Summe erlaubt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without open bets every total is allowed."
+          }
+        }
+      }
+    },
+    "UI.Rules.BetSum.OneCardExempt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die erste Runde darf aufgehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first round may come out even"
+          }
+        }
+      }
+    },
+    "UI.Rules.BetSum.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summe der Ansagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bet total"
+          }
+        }
+      }
+    },
+    "UI.Rules.Bidding.Hidden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemeinsam aufgedeckt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revealed together"
+          }
+        }
+      }
+    },
+    "UI.Rules.Bidding.Hidden.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle sagen verdeckt an. Aufgedeckt wird vor dem ersten Stich, darum ist jede Summe erlaubt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone bets in secret. The bets are revealed before the first trick, so the bet total is free."
+          }
+        }
+      }
+    },
+    "UI.Rules.Bidding.Open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laut"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Out loud"
+          }
+        }
+      }
+    },
+    "UI.Rules.Bidding.Open.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihum, links vom Geber beginnend."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In turn, starting left of the dealer."
+          }
+        }
+      }
+    },
+    "UI.Rules.Bidding.Secret" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geheim bis zum Schluss"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secret to the end"
+          }
+        }
+      }
+    },
+    "UI.Rules.Bidding.Secret.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niemand sieht eine Ansage, bis alle Stiche gespielt sind. Darum ist jede Summe erlaubt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody sees a bet until all tricks are played, so the bet total is free."
+          }
+        }
+      }
+    },
+    "UI.Rules.Bidding.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betting"
+          }
+        }
+      }
+    },
+    "UI.Rules.Foresight.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Runden mit einer Karte halten alle sie an die Stirn und sagen danach an, was die anderen zeigen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In rounds with one card, everyone holds it to their forehead and bets by what the others show."
+          }
+        }
+      }
+    },
+    "UI.Rules.Foresight.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hellsehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foresight"
+          }
+        }
+      }
+    },
+    "UI.Rules.HandSizes.Constant" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Karten in jeder Runde"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cards every round"
+          }
+        }
+      }
+    },
+    "UI.Rules.HandSizes.List" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Karten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cards"
+          }
+        }
+      }
+    },
+    "UI.Rules.HandSizes.Range" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld, %2$lld, %3$lld … %4$lld Karten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld, %2$lld, %3$lld … %4$lld cards"
+          }
+        }
+      }
+    },
+    "UI.Rules.Length.Short" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short"
+          }
+        }
+      }
+    },
+    "UI.Rules.Length.Short.Rounds" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzahl Runden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number of rounds"
+          }
+        }
+      }
+    },
+    "UI.Rules.Length.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Length"
+          }
+        }
+      }
+    },
+    "UI.Rules.Preset.Anniversary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jubiläum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anniversary"
+          }
+        }
+      }
+    },
+    "UI.Rules.Preset.Anniversary.Detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Runden, ±1-Regel, %2$lld Sonderkarten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld rounds, ±1 rule, %2$lld special cards"
+          }
+        }
+      }
+    },
+    "UI.Rules.Preset.Classic" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klassisch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classic"
+          }
+        }
+      }
+    },
+    "UI.Rules.Preset.Classic.Detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Runden, jede Summe erlaubt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rounds, any total"
+          }
+        }
+      }
+    },
+    "UI.Rules.Preset.Maximus" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximus"
+          }
+        }
+      }
+    },
+    "UI.Rules.Preset.Maximus.Detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Runden, alle Karten verteilt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rounds, every card dealt"
+          }
+        }
+      }
+    },
+    "UI.Rules.Preset.Tournament" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turnier"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tournament"
+          }
+        }
+      }
+    },
+    "UI.Rules.Preset.Tournament.Detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Runden, ±1-Regel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rounds, ±1 rule"
+          }
+        }
+      }
+    },
+    "UI.Rules.RoundCount" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Runden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rounds"
+          }
+        }
+      }
+    },
+    "UI.Rules.SpecialCards.All" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        }
+      }
+    },
+    "UI.Rules.SpecialCards.Count.Many" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Sonderkarten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld special cards"
+          }
+        }
+      }
+    },
+    "UI.Rules.SpecialCards.Count.None" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Sonderkarten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No special cards"
+          }
+        }
+      }
+    },
+    "UI.Rules.SpecialCards.Count.One" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Sonderkarte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 special card"
+          }
+        }
+      }
+    },
+    "UI.Rules.SpecialCards.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe die Karten an, die in eurem Stapel sind. Bombe und Wolke ändern auch, wonach der Block fragt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the cards that are in your deck. The Bomb and the Cloud also change what the block asks for."
+          }
+        }
+      }
+    },
+    "UI.Rules.SpecialCards.None" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        }
+      }
+    },
+    "UI.Rules.SpecialCards.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonderkarten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Special cards"
+          }
+        }
+      }
+    },
+    "UI.Rules.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regeln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rules"
+          }
+        }
+      }
+    },
+    "UI.ScoreSheet.Legend" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gross: Punktestand nach der Runde. Darunter: Ansage / Stiche."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large: score after the round. Below: bet / won tricks."
+          }
+        }
+      }
+    },
+    "UI.ScoreSheet.Legend.Editable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gross: Punktestand nach der Runde. Darunter: Ansage / Stiche. Tippe auf eine beendete Runde, um sie zu korrigieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large: score after the round. Below: bet / won tricks. Tap a finished round to correct it."
+          }
+        }
+      }
+    },
+    "UI.ScoreSheet.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Runden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All rounds"
+          }
+        }
+      }
+    },
+    "UI.SealedBets.Explanation.Hidden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niemand sonst sieht deine Ansage, bis alle angesagt haben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody else sees your bet until everyone has bet."
+          }
+        }
+      }
+    },
+    "UI.SealedBets.Explanation.Secret" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niemand sonst sieht deine Ansage, bis alle Stiche gespielt sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody else sees your bet until all tricks are played."
+          }
+        }
+      }
+    },
+    "UI.SealedBets.HandOver" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib das Handy an %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pass the phone to %@"
+          }
+        }
+      }
+    },
+    "UI.SealedBets.Ready" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich bin %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I’m %@"
+          }
+        }
+      }
+    },
+    "UI.SealedBets.Seal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansage versiegeln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seal the bet"
           }
         }
       }
@@ -5349,69 +8160,18 @@
         }
       }
     },
-    "UI.Settings.DefaultPlayers.Current" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Standardspieler: %lld"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Default players: %lld"
-          }
-        }
-      }
-    },
-    "UI.Settings.DefaultPlayers.Decrease" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Standardspieleranzahl verringern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decrease default player count"
-          }
-        }
-      }
-    },
     "UI.Settings.DefaultPlayers.Description" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setzt die Spieleranzahl im Bildschirm Spiel erstellen voraus."
+            "value" : "Mit so vielen Plätzen beginnt ein neues Spiel mit mehreren Handys."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pre-fills the player count in the Create Game screen."
-          }
-        }
-      }
-    },
-    "UI.Settings.DefaultPlayers.Increase" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Standardspieleranzahl erhöhen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Increase default player count"
+            "value" : "How many seats a new game with several phones starts with."
           }
         }
       }
@@ -5421,45 +8181,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standardspieler"
+            "value" : "Plätze am Tisch"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Default players"
-          }
-        }
-      }
-    },
-    "UI.Settings.DefaultValues.Header" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Standardwerte für neue Spiele"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Default values for new Games"
-          }
-        }
-      }
-    },
-    "UI.Settings.Feedback.Header" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Feedback"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Feedback"
+            "value" : "Seats at the table"
           }
         }
       }
@@ -5564,6 +8292,22 @@
         }
       }
     },
+    "UI.Settings.RateApp.Action" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewertung schreiben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a review"
+          }
+        }
+      }
+    },
     "UI.Settings.RateApp.Description" : {
       "localizations" : {
         "de" : {
@@ -5592,6 +8336,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rate the app"
+          }
+        }
+      }
+    },
+    "UI.Statistics.Games.Many" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Spiele"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld games"
+          }
+        }
+      }
+    },
+    "UI.Statistics.Games.One" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Spiel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 game"
+          }
+        }
+      }
+    },
+    "UI.Statistics.NoGames" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Spiele"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No games yet"
+          }
+        }
+      }
+    },
+    "UI.Statistics.Wins.Many" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Siege"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld wins"
+          }
+        }
+      }
+    },
+    "UI.Statistics.Wins.One" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Sieg"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 win"
+          }
+        }
+      }
+    },
+    "UI.Tab.Games" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiele"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Games"
+          }
+        }
+      }
+    },
+    "UI.Tab.Players" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spieler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Players"
+          }
+        }
+      }
+    },
+    "UI.Tab.Rulebook" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regelbuch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rulebook"
           }
         }
       }
@@ -5672,6 +8544,182 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Update"
+          }
+        }
+      }
+    },
+    "UI.ValueEntry.Forbidden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld geht nicht: Die Ansagen ergäben zusammen %2$lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld is off the table: the bets would add up to %2$lld."
+          }
+        }
+      }
+    },
+    "UI.ValueEntry.OwnBet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansage: %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bet: %lld"
+          }
+        }
+      }
+    },
+    "UI.ValueEntry.Progress.Bets" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisher sind %1$lld von %2$lld Stichen angesagt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld tricks are bet so far."
+          }
+        }
+      }
+    },
+    "UI.ValueEntry.Progress.WonTricks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Stichen sind eingetragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld tricks are entered."
+          }
+        }
+      }
+    },
+    "UI.ValueEntry.Question.Bets" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, wie viele Stiche?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, how many tricks?"
+          }
+        }
+      }
+    },
+    "UI.ValueEntry.Question.WonTricks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, wie viele Stiche hast du gemacht?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, how many tricks did you win?"
+          }
+        }
+      }
+    },
+    "UI.ValueEntry.Save.Bets" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansagen festhalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock in the bets"
+          }
+        }
+      }
+    },
+    "UI.ValueEntry.Save.WonTricks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stiche eintragen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the tricks"
+          }
+        }
+      }
+    },
+    "UI.ValueEntry.Title.Bets" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runde %lld: Ansagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Round %lld: bets"
+          }
+        }
+      }
+    },
+    "UI.ValueEntry.Title.WonTricks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runde %lld: Stiche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Round %lld: won tricks"
+          }
+        }
+      }
+    },
+    "UI.ValueEntry.Undo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
           }
         }
       }

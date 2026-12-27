@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import SwiftData
 #if canImport(WizardDomain)
@@ -11,9 +12,27 @@ final class GameStore: ObservableObject, GameStoring {
   @Published private(set) var didAttemptLoad: Bool = false
 
   private let modelContext: ModelContext
+  private var storedGamesObserver: AnyCancellable?
 
   init(modelContext: ModelContext) {
     self.modelContext = modelContext
+    // Player profiles rename and link players in stored games, also in the one that is open here.
+    storedGamesObserver = NotificationCenter.default.publisher(for: .storedGamesDidChange)
+      .sink { [weak self] notification in
+        guard let changed = notification.object as? Set<UUID> else { return }
+        MainActor.assumeIsolated {
+          self?.reloadCurrentGame(ifIn: changed)
+        }
+      }
+  }
+
+  private func reloadCurrentGame(ifIn changed: Set<UUID>) {
+    guard let id = currentGame?.id, changed.contains(id) else { return }
+    let descriptor = FetchDescriptor<GameSnapshotEntity>(predicate: #Predicate { $0.id == id })
+    guard let entity = try? modelContext.fetch(descriptor).first,
+          let game = try? GameCodec.decode(entity.gameJSON)
+    else { return }
+    currentGame = game
   }
 
   func loadGame(id: UUID) {
@@ -47,6 +66,7 @@ final class GameStore: ObservableObject, GameStoring {
     }
   }
 
+  /// Convenience for the classic rules (`playWithSpecialCards`: the seven cards of the 25-year edition).
   func createGame(
     name: String,
     mode: GameMode,
@@ -55,16 +75,21 @@ final class GameStore: ObservableObject, GameStoring {
     gameConstraints: [Constraint.GameConstraint] = [.betSumNotEqualHandSize],
     firstRoundBetSumMayEqualHandSize: Bool = false
   ) {
-    do {
-      let game = try Game(
-        id: UUID(),
-        name: name,
-        mode: mode,
-        playWithSpecialCards: playWithSpecialCards,
-        players: players,
+    createGame(
+      name: name,
+      mode: mode,
+      players: players,
+      rules: GameRules(
         gameConstraints: gameConstraints,
-        firstRoundBetSumMayEqualHandSize: firstRoundBetSumMayEqualHandSize
+        firstRoundBetSumMayEqualHandSize: firstRoundBetSumMayEqualHandSize,
+        specialCards: playWithSpecialCards ? SpecialCard.edition25 : []
       )
+    )
+  }
+
+  func createGame(name: String, mode: GameMode, players: [Player], rules: GameRules) {
+    do {
+      let game = try Game(id: UUID(), name: name, mode: mode, players: players, rules: rules)
       currentGame = game
       try upsert(game: game)
     } catch {

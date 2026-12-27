@@ -11,14 +11,19 @@ struct WizardApp: App {
   @StateObject private var multiplayerCoordinator = MultiplayerCoordinator()
   @Environment(\.scenePhase) private var scenePhase
 
+  init() {
+    WizardFont.applyToNavigationBars()
+  }
+
   private var appLocale: Locale {
     (AppLanguage(rawValue: appLanguageRaw) ?? .system).locale
   }
 
   var body: some Scene {
     WindowGroup {
-      GameListView()
+      RootView()
         .appUpdateCheck()
+        .tint(WizardColor.accent)
         .preferredColorScheme(AppColorScheme(rawValue: colorSchemeRaw)?.colorScheme)
         .environment(\.locale, appLocale)
         .environmentObject(multiplayerCoordinator)
@@ -27,7 +32,7 @@ struct WizardApp: App {
           multiplayerCoordinator.handleScenePhase(phase)
         }
     }
-    .modelContainer(for: [GameSnapshotEntity.self])
+    .modelContainer(for: [GameSnapshotEntity.self, PlayerProfileEntity.self])
   }
 }
 

@@ -23,4 +23,9 @@ final class PlayerNamingTests: XCTestCase {
     XCTAssertFalse(PlayerNaming.isPlaceholderName("Player 2", playerNumber: 1))
     XCTAssertFalse(PlayerNaming.isPlaceholderName("", playerNumber: 1))
   }
+
+  func testUnknownLanguageFallsBackToEnglish() {
+    XCTAssertEqual(PlayerNaming.placeholderName(playerNumber: 4), "Player 4")
+    XCTAssertEqual(PlayerNaming.placeholderName(playerNumber: 4, languageCode: "fr"), "Player 4")
+  }
 }

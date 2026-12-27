@@ -13,6 +13,7 @@ struct GuestWaitingView: View {
 
   @Environment(\.dismiss) private var dismiss
   @Environment(\.locale) private var locale
+  @Environment(\.profileDirectory) private var profiles
 
   private var guestPlayerID: UUID? {
     if case .guest(let playerId) = store.role { return playerId }
@@ -42,123 +43,91 @@ struct GuestWaitingView: View {
         GuestConnectionBannerView(store: store, onClose: { dismiss() })
 
         if isLive {
-          statusCard
+          status
         }
 
-        seatsSection
+        seatList
       }
-      .padding(.horizontal)
-      .padding(.vertical, 8)
+      .padding(16)
     }
-    .navigationTitle(
-      store.currentGame?.name ?? String(localized: "UI.GameSession.NavigationFallback", defaultValue: "Game")
-    )
-#if os(iOS)
-    .navigationBarTitleDisplayMode(.inline)
-#endif
     .wizardBackground()
+    .navigationTitle(
+      store.currentGame?.name ?? AppText.string("UI.GameSession.NavigationFallback", fallback: "Game")
+    )
+    .inlineNavigationTitle()
     .guestSessionLeaveControls(store: store)
     .keepsScreenAwake(isLive)
   }
 
-  private var statusCard: some View {
-    HStack(alignment: .center, spacing: 12) {
-      if store.connectionState == .connected {
-        ProgressView()
-      }
-      VStack(alignment: .leading, spacing: 4) {
-        Text("UI.GuestWaiting.Message")
-          .font(.headline)
-        if let ownName {
-          Text(
-            verbatim: GuestText.format(
-              "UI.GuestWaiting.PlayingAs",
-              fallback: "You play as %@.",
-              ownName
-            )
-          )
+  private var status: some View {
+    VStack(spacing: 8) {
+      Illustration(name: "scene.join", width: 240, height: 155)
+      Text("UI.GuestWaiting.Message")
+        .font(WizardFont.title)
+        .foregroundStyle(WizardColor.text)
+      if let ownName {
+        Text(verbatim: AppText.format("UI.GuestWaiting.PlayingAs", fallback: "You play as %@.", ownName))
           .font(.subheadline)
-          .foregroundStyle(.secondary)
-        }
+          .foregroundStyle(WizardColor.muted)
       }
-      Spacer(minLength: 0)
     }
-    .padding(14)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-    .overlay {
-      RoundedRectangle(cornerRadius: 18, style: .continuous)
-        .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
-    }
+    .multilineTextAlignment(.center)
+    .frame(maxWidth: .infinity)
   }
 
-  private var seatsSection: some View {
+  private var seatList: some View {
     VStack(alignment: .leading, spacing: 10) {
-      Text("UI.GuestWaiting.Players.Header")
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 2)
-
+      SectionTitle("UI.GuestWaiting.Players.Header")
       ForEach(seats) { seat in
         seatRow(seat)
       }
-
       Text("UI.GuestWaiting.SeatOrder.Footer")
         .font(.footnote)
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 2)
+        .foregroundStyle(WizardColor.muted)
     }
   }
 
   private func seatRow(_ seat: GuestWaitingSeat) -> some View {
-    HStack(spacing: 10) {
-      Text(verbatim: "\(seat.number).")
-        .font(.subheadline.weight(.semibold).monospacedDigit())
-        .foregroundStyle(.secondary)
-        .frame(minWidth: 24, alignment: .leading)
-
+    HStack(spacing: 12) {
+      PlayerAvatarView(appearance: appearance(of: seat), name: seat.name, size: 40)
       Text(verbatim: seat.name)
-        .font(.headline.weight(seat.isYou ? .bold : .semibold))
+        .font(.headline)
+        .foregroundStyle(WizardColor.text)
         .lineLimit(1)
-        .truncationMode(.tail)
-
       Spacer(minLength: 8)
-
       seatBadge(seat)
+        .font(.footnote)
     }
-    .padding(.horizontal, 14)
-    .padding(.vertical, 12)
-    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-    .overlay {
-      RoundedRectangle(cornerRadius: 18, style: .continuous)
-        .strokeBorder(seat.isYou ? Color.green.opacity(0.6) : Color.white.opacity(0.18), lineWidth: 1)
-    }
+    .wizardCard(padding: 12, fill: seat.isYou ? WizardColor.raised : WizardColor.card)
+    .accessibilityElement(children: .combine)
+  }
+
+  /// The guest's own profiles where a name matches, else the color of the seat.
+  private func appearance(of seat: GuestWaitingSeat) -> PlayerAppearance {
+    profiles.profiles.first { ProfileLinking.isSameName($0.name, seat.name) }?.appearance
+      ?? .guest(seatIndex: seat.number - 1)
   }
 
   @ViewBuilder
   private func seatBadge(_ seat: GuestWaitingSeat) -> some View {
     if seat.isYou {
       Text("UI.GuestWaiting.You")
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(.green)
+        .fontWeight(.semibold)
+        .foregroundStyle(WizardColor.accent)
     } else if seat.isHost {
       Text("UI.GuestWaiting.Seat.Host")
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(WizardColor.amber)
     } else {
       switch seat.device {
       case .connected:
         Label("UI.GuestWaiting.Seat.Phone", systemImage: "iphone")
-          .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(WizardColor.muted)
       case .offline:
         Label("UI.GuestWaiting.Seat.Offline", systemImage: "iphone.slash")
-          .font(.subheadline)
-          .foregroundStyle(.orange)
+          .foregroundStyle(WizardColor.ember)
       case .noPhone:
         Text("UI.GuestWaiting.Seat.HostEnters")
-          .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(WizardColor.muted)
       }
     }
   }
