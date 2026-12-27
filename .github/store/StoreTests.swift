@@ -79,6 +79,7 @@ final class StoreTests: XCTestCase {
       app.terminate()
       start(scheme, screen: "guest")
       sleep(2)
+      app.buttons.matching(NSPredicate(format: "label == '1'")).firstMatch.tap()
       shoot("guest-\(scheme)")
       app.terminate()
     }

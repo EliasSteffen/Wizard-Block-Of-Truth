@@ -30,9 +30,10 @@ jobs:
           echo "ID=$ID" >> $GITHUB_ENV; xcrun simctl bootstatus $ID -b | tail -2
       - name: Test
         run: |
+          set +e
           mkdir s; (while true; do xcrun simctl io $ID screenshot --type=jpeg s/$(date +%H%M%S).jpg >/dev/null 2>&1; sleep 0.3; done) & L=$!
           xcodebuild test-without-building -project Wizard-Block-Of-Truth.xcodeproj -scheme DragTests -destination "id=$ID" -derivedDataPath build -parallel-testing-enabled NO > t.log 2>&1; R=$?
-          kill $L; grep -E "DRAG|error:|Test Case|\*\* TEST" t.log | cut -c1-600; tail -5 t.log
+          kill $L; grep -E "DRAG|error:|Test Case|\*\* TEST" t.log | cut -c1-600; grep -v '^$' t.log | tail -25 | cut -c1-500
           sips -Z 700 s/*.jpg >/dev/null 2>&1
           for f in s/*.jpg; do base64 -i $f | fold -w 4000 | sed "s#^#IMG $(basename $f) #"; done
           exit $R
