@@ -1,0 +1,31 @@
+# Temporary: screenshots of the redesign for review on this branch.
+name: Shots
+on:
+  push:
+    branches: [claude/nifty-thompson-zqw5zy]
+    paths: ['.github/shots/**']
+permissions:
+  contents: read
+concurrency:
+  group: shots
+  cancel-in-progress: true
+jobs:
+  shots:
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .github/shots/ShotApp.swift Sources/WizardApp/WizardApp.swift
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project Wizard-Block-Of-Truth.xcodeproj -scheme "Wizard Block of Truth" -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet build
+      - name: Shoot
+        run: bash .github/shots/shoot.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots
