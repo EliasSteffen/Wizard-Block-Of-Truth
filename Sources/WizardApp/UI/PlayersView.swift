@@ -215,9 +215,9 @@ struct PlayersView: View {
   private var knownGuests: [KnownGuest] {
     var guests: [String: KnownGuest] = [:]
     for game in archive.gamesByAge where game.rounds.contains(where: \.isFinalized) {
-      for (index, player) in game.players.enumerated()
+      for player in game.players
       where profiles[player.profileId] == nil
-        && !PlayerNaming.isPlaceholderName(player.name, playerNumber: index + 1)
+        && !PlayerNaming.isPlaceholderName(player.name)
         && !ProfileLinking.isNameTaken(player.name, in: profiles.identities) {
         guests[player.name.lowercased(), default: KnownGuest(name: player.name, games: 0)].games += 1
       }

@@ -687,11 +687,8 @@ struct GameSessionView: View {
   }
 
   private func updateForecast(for game: Game) {
-    let profileIds = Set(game.players.compactMap(\.profileId))
-    if !profileIds.isEmpty {
-      history = archive.gamesByAge.filter { other in
-        other.id != game.id && other.players.contains { $0.profileId.map(profileIds.contains) ?? false }
-      }
+    history = archive.gamesByAge.filter { other in
+      other.id != game.id && game.players.contains { other.seat(of: $0) != nil }
     }
     forecast = GameForecast(game: game, history: history)
   }

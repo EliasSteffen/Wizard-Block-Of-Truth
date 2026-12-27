@@ -72,7 +72,7 @@ New cases also need a branch in `AppErrorMessage.domainMessage` (exhaustive swit
 
 - `GameStandings.swift` — `game.standings`, `winners`, `highlights` (shared places, sharpest bets, biggest round).
 - `PlayerStatistics(profileId:games:)` — hits, streaks, tendency, average miss, accuracy by hand size, opponents. Pass games oldest first.
-- `BettingHabits` / `GameForecast` — the crystal ball: likely bet, likely miss and final score from this game and past ones. A guess for fun: `nil` before `minimumRounds`, never used for rules or validation, and never reads a bet that is still secret.
+- `BettingHabits` / `GameForecast` — the crystal ball: likely bet, likely miss and final score from this game and past ones. `game.seat(of:)` decides whose past rounds count: the linked profile, or the same name for someone without one. A guess for fun: `nil` before `minimumRounds`, never used for rules or validation, and never reads a bet that is still secret.
 
 ## App-only: cloud card UI
 

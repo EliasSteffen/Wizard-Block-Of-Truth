@@ -27,7 +27,7 @@ public struct GameForecast: Equatable, Sendable {
   }
 
   /// - Parameters:
-  ///   - history: other games, used for players with a profile (`Player.profileId`).
+  ///   - history: other games, see `Game.seat(of:)` for whose rounds count.
   ///   - minimumRounds: rounds that have to be known per player on average before there is a forecast.
   /// - Returns: `nil` when the game is over, not started, or too little is known.
   public init?(game: Game, history: [Game] = [], minimumRounds: Int = 3) {
@@ -37,11 +37,9 @@ public struct GameForecast: Equatable, Sendable {
     for player in game.players {
       var playerHabits = BettingHabits()
       playerHabits.learn(from: game, playerId: player.id)
-      if let profileId = player.profileId {
-        for other in history where other.id != game.id {
-          guard let seat = other.players.first(where: { $0.profileId == profileId }) else { continue }
-          playerHabits.learn(from: other, playerId: seat.id)
-        }
+      for other in history where other.id != game.id {
+        guard let seat = other.seat(of: player) else { continue }
+        playerHabits.learn(from: other, playerId: seat.id)
       }
       habits[player.id] = playerHabits
     }
@@ -98,5 +96,19 @@ public struct GameForecast: Equatable, Sendable {
     earlier.rounds[half].entries = earlier.rounds[half].entries.mapValues { _ in RoundEntry() }
     earlier.currentRoundIndex = half
     return GameForecast(game: earlier, history: history)?.favorite?.player
+  }
+}
+
+extension Game {
+  /// Where `player` of another game sat in this one. A profile decides alone: its games are the ones linked to it.
+  /// Someone without a profile is found by name.
+  public func seat(of player: Player) -> Player? {
+    if let profileId = player.profileId {
+      return players.first { $0.profileId == profileId }
+    }
+    func normalized(_ name: String) -> String { name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+    let name = normalized(player.name)
+    guard !name.isEmpty, !PlayerNaming.isPlaceholderName(player.name) else { return nil }
+    return players.first { normalized($0.name) == name }
   }
 }

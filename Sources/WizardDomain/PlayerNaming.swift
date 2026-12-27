@@ -10,9 +10,10 @@ public enum PlayerNaming {
     return "\(word) \(playerNumber)"
   }
 
-  public static func isPlaceholderName(_ name: String, playerNumber: Int) -> Bool {
-    let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty else { return false }
-    return placeholderWords.values.contains { trimmed == "\($0) \(playerNumber)" }
+  /// "Player 4" stays a placeholder on every chair: seats can be reordered.
+  public static func isPlaceholderName(_ name: String) -> Bool {
+    let parts = name.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: " ", omittingEmptySubsequences: false)
+    guard parts.count == 2, let number = Int(parts[1]), (1...6).contains(number) else { return false }
+    return placeholderWords.values.contains(String(parts[0])) && String(number) == parts[1]
   }
 }

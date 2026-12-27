@@ -160,7 +160,7 @@ final class MultiplayerCoordinator: ObservableObject {
     var game = storedGame
     game.mode = .multiPhone
     if let index = game.players.firstIndex(where: { $0.id == hostPlayerId }),
-       PlayerNaming.isPlaceholderName(game.players[index].name, playerNumber: index + 1) {
+       PlayerNaming.isPlaceholderName(game.players[index].name) {
       game.players[index].name = String(resolvedHostName.prefix(SeatNameRules.maxLength))
     }
     if game != storedGame {
