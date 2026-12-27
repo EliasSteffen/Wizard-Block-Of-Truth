@@ -1,0 +1,89 @@
+import XCTest
+
+@MainActor
+final class StoreTests: XCTestCase {
+  let app = XCUIApplication()
+  var german = false
+
+  func text(_ de: String, _ en: String) -> String { german ? de : en }
+
+  func start(_ scheme: String, screen: String = "") {
+    app.launchArguments = german
+      ? ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-app.colorScheme", scheme]
+      : ["-AppleLanguages", "(en)", "-AppleLocale", "en_GB", "-app.colorScheme", scheme]
+    app.launchEnvironment = ["SCREEN": screen]
+    app.launch()
+    sleep(4)
+  }
+
+  func shoot(_ name: String) {
+    sleep(1)
+    let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot(), quality: .original)
+    picture.name = "\(german ? "de" : "en")-\(name)"
+    picture.lifetime = .keepAlways
+    add(picture)
+    print("STORE \(picture.name!)")
+  }
+
+  func tap(_ de: String, _ en: String) {
+    let label = text(de, en)
+    let button = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
+    if button.waitForExistence(timeout: 8) {
+      button.tap()
+    } else {
+      print("STORE missing \(label): \(app.buttons.allElementsBoundByIndex.prefix(25).map(\.label))")
+      XCTFail("no button \(label)")
+    }
+    sleep(2)
+  }
+
+  func tab(_ de: String, _ en: String) {
+    app.tabBars.buttons[text(de, en)].firstMatch.tap()
+    sleep(2)
+  }
+
+  func back() {
+    app.navigationBars.buttons.element(boundBy: 0).tap()
+    sleep(2)
+  }
+
+  func tour() {
+    continueAfterFailure = true
+    for scheme in ["dark", "light"] {
+      start(scheme)
+      shoot("games-\(scheme)")
+      tap("Weiterspielen", "Continue")
+      shoot("round-\(scheme)")
+      back()
+      tap("Freitagsrunde", "Friday table")
+      tap("Ansagen eintragen", "Enter bets")
+      app.buttons.matching(NSPredicate(format: "label == '2'")).firstMatch.tap()
+      sleep(1)
+      app.buttons.matching(NSPredicate(format: "label == '1'")).firstMatch.tap()
+      shoot("bets-\(scheme)")
+      tap("Abbrechen", "Cancel")
+      back()
+      tap("Hüttenabend", "Cabin night")
+      shoot("over-\(scheme)")
+      tap("Revanche", "Same table again")
+      shoot("table-\(scheme)")
+      tap("Abbrechen", "Cancel")
+      back()
+      tab("Spieler", "Players")
+      shoot("players-\(scheme)")
+      tap("Nora", "Nora")
+      shoot("profile-\(scheme)")
+      back()
+      tab("Regelbuch", "Rulebook")
+      shoot("rulebook-\(scheme)")
+      app.terminate()
+      start(scheme, screen: "guest")
+      sleep(2)
+      shoot("guest-\(scheme)")
+      app.terminate()
+    }
+  }
+
+  func testGerman() { german = true; tour() }
+  func testEnglish() { german = false; tour() }
+}
