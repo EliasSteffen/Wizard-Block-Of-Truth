@@ -153,6 +153,37 @@ final class StoreTests: XCTestCase {
     shoot("play-over")
   }
 
+  func testTrump() {
+    continueAfterFailure = true
+    start("dark")
+    tap("", "Friday table")
+    check(has("choose, Trump"), "no trump yet")
+    shoot("trump-none")
+    tap("", "choose, Trump")
+    check(has("Round 6: trump"), "the suits are up")
+    shoot("trump-sheet")
+    tap("", "Green")
+    check(has("Green, Trump"), "one tap and it is noted")
+    shoot("trump-green")
+    tap("", "Green, Trump")
+    check(app.buttons["Green"].firstMatch.isSelected, "green is marked")
+    app.buttons["Green"].firstMatch.tap()
+    check(has("choose, Trump"), "tapping it again removes it")
+    tap("", "choose, Trump")
+    tap("", "None")
+    check(has("None, Trump"), "no trump can be noted, too")
+    tap("", "All rounds")
+    shoot("trump-rounds")
+    app.buttons.matching(NSPredicate(format: "label BEGINSWITH '3, '")).firstMatch.tap()
+    sleep(2)
+    for _ in 0..<4 where !app.buttons["Yellow"].firstMatch.isHittable { app.swipeUp() }
+    app.buttons["Yellow"].firstMatch.tap()
+    shoot("trump-editor")
+    tap("", "Save")
+    check(has("Trump: Yellow"), "an earlier round can be corrected")
+    shoot("trump-corrected")
+  }
+
   /// The orb knows people from earlier games: it has a favorite before the first round is over.
   func testOrb() {
     continueAfterFailure = true

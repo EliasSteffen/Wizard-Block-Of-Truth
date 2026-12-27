@@ -54,6 +54,7 @@ final class Demo {
       let last = game.players.last!.id
       wanted[last] = wanted[last]! < hand ? wanted[last]! + 1 : wanted[last]! - 1
     }
+    try game.apply(.setTrump(roundIndex: index, trump: Trump.allCases[(index * 2 + 1) % 5]))
     if bets { for p in game.players { try game.apply(.submitBet(playerId: p.id, roundIndex: index, bet: wanted[p.id]!)) } }
     if tricks { for p in game.players { try game.apply(.submitGot(playerId: p.id, roundIndex: index, got: got[p.id]!)) } }
     if finalize { try game.apply(.finalizeCurrentRound()) }
@@ -122,6 +123,7 @@ final class Demo {
     if started {
       DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
         try? host.startGame(startingDealer: players[1].id, gameConstraints: [.betSumNotEqualHandSize], playWithSpecialCards: true)
+        _ = host.applyHostCommands([.setTrump(roundIndex: 0, trump: .red)])
         for p in [0, 2, 3].prefix(bets) {
           _ = try? host.applyHostCommands([.submitBet(playerId: players[p].id, roundIndex: 0, bet: 0)])
         }
