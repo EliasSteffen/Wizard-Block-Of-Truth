@@ -16,16 +16,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cp .github/shots/ShotApp.swift Sources/WizardApp/WizardApp.swift
-      - name: Boot the simulator while building
-        run: |
-          xcrun simctl list devices available | grep -E 'iPhone 1[678]' | grep -v 'Pro Max\|Plus\|Air' | head -1 | grep -oE '[0-9A-F-]{36}' > device.txt
-          (xcrun simctl boot "$(cat device.txt)" > boot.log 2>&1 &)
       - name: Build
         run: |
           set -o pipefail
           xcodebuild -project Wizard-Block-Of-Truth.xcodeproj -scheme "Wizard Block of Truth" -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
             ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet build
+      - name: Boot
+        run: |
+          xcrun simctl list devices available | grep -E 'iPhone 1[678]' | grep -v 'Pro Max\|Plus\|Air' | head -1 | grep -oE '[0-9A-F-]{36}' > device.txt
+          xcrun simctl boot "$(cat device.txt)"
       - name: Shoot
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: bash .github/shots/shoot.sh

@@ -14,3 +14,4 @@ say "finished: $(ls "$DATA" | grep -c jpg) pictures"
 ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -3
 F=$(ls -t ~/Library/Logs/DiagnosticReports/Wizard* 2>/dev/null | head -1); [ -n "$F" ] && [ ! -f "$DATA/done" ] && head -c 6000 "$F"
 for f in "$DATA"/*.jpg; do base64 -i "$f" | fold -w 4000 | sed "s#^#IMG $(basename "$f") #"; done
+# sequential
