@@ -1,1 +1,1 @@
-Wizard,card game,trick,bid,points,scoring,block,score,history
+Wizard,Kartenspiel,Stiche,Punkte,Spielblock,Punktezähler,Ansage,Gebote,Runden,Stichspiel,Zauberer
