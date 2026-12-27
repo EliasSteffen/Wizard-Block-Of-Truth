@@ -11,8 +11,6 @@ shoot() { # name language scheme
   sleep 2.5
   xcrun simctl io "$DEV" screenshot --type=png "shots/$1.$2.$3.png" >/dev/null 2>&1
 }
-shoot games de dark; sleep 2
-while read -r name lang scheme; do shoot $name $lang $scheme; done < .github/shots/list.txt
+shoot games de dark; sleep 2; rm -f shots/*.png
+while read -r name lang scheme; do shoot $name $lang $scheme; done < <(awk -v s=$1 -v n=$2 'NR%n==s' .github/shots/list.txt)
 for f in shots/*.png; do sips -Z 1300 "$f" >/dev/null; done
-xcrun simctl spawn "$DEV" log show --last 15m --predicate 'subsystem == "com.apple.CoreText" OR eventMessage CONTAINS "No image named" OR eventMessage CONTAINS "No symbol named"' 2>/dev/null | tail -20 > shots/log.txt
-ls ~/Library/Logs/DiagnosticReports 2>/dev/null | tail -20 >> shots/log.txt

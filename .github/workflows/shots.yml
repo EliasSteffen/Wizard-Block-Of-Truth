@@ -7,12 +7,16 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: shots
+  group: shots-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   shots:
     runs-on: xcode-27
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
     steps:
       - uses: actions/checkout@v4
       - run: cp .github/shots/ShotApp.swift Sources/WizardApp/WizardApp.swift
@@ -23,9 +27,9 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
             ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet build
       - name: Shoot
-        run: bash .github/shots/shoot.sh
+        run: bash .github/shots/shoot.sh ${{ matrix.shard }} 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shots
+          name: shots-${{ matrix.shard }}
           path: shots
