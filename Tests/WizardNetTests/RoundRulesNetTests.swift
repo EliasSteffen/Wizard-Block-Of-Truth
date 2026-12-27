@@ -95,6 +95,34 @@ final class RoundRulesNetTests: XCTestCase {
     )
   }
 
+  func testOnlyTheHostChangesDealerSeatsAndTrump() throws {
+    let players = makePlayers()
+    let order = Array(players.map(\.id).reversed())
+    let command = GameCommand.arrangeTable(playerOrder: order, dealer: players[1].id)
+    var game = try Game(id: UUID(), name: "Multi Phone", mode: .multiPhone, players: players)
+    try game.apply(.startNewGame(startingDealer: players[0].id))
+    let trump = GameCommand.setTrump(roundIndex: 0, trump: .red)
+    for denied in [command, trump] {
+      XCTAssertEqual(
+        CommandAuthorizer.guestCommandRejection(denied, guestPlayerId: players[1].id, game: game),
+        .notAuthorized
+      )
+    }
+
+    let transport = MockHostTransport()
+    let host = HostSessionService(
+      initialGame: game,
+      sessionCode: "ABCD12",
+      transport: transport,
+      hostReservedPlayerId: players[0].id
+    )
+    try host.start()
+    XCTAssertNil(host.applyHostCommands([command, trump]))
+    XCTAssertEqual(host.game.currentRound?.trump, .red)
+    XCTAssertEqual(host.game.players.map(\.id), order)
+    XCTAssertEqual(host.game.currentRound?.dealer, players[1].id)
+  }
+
   func testHostRejectsGuestEditFinalizedRoundCommand() throws {
     let players = makePlayers()
     let hostTransport = MockHostTransport()

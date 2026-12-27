@@ -44,6 +44,8 @@ Never patch `game.rounds[...].entries[...]` from WizardApp or WizardNet except t
 | `setBombPlayed(roundIndex:played:)` | Host / single-phone only (guests denied by `CommandAuthorizer`). Round must exist (`invalidRoundIndex`) and not be finalized (`roundAlreadyFinalized`); `played: true` needs `playWithSpecialCards` (`specialCardsNotEnabled`). Sets `Round.bombPlayed` so guests see the Bomb in snapshots. |
 | `finalizeCurrentRound(roundConstraints:)` | All bets and gots set; runs round constraint validation; marks round finalized; may append next round (hand size up/down per game rules). |
 | `editFinalizedRound(roundIndex:entries:bombPlayed:cloudCardPlayed:)` | Host / single-phone only (guests denied by `CommandAuthorizer`). Round must exist (`invalidRoundIndex`) and be finalized (`roundNotFinalized`); Bomb/Cloud need `playWithSpecialCards` (`specialCardsNotEnabled`); `entries` must cover exactly the players (`entriesDoNotMatchPlayers`) with every bet/got set (`missingInputs`) and in `0...handSize`; won tricks sum to `handSize - 1` with Bomb else `handSize`; bet-sum rule from `gameConstraints(forRoundAt:)` unless `cloudCardPlayed`. Atomic: validated on a copy, then replaces `entries`, `bombPlayed`, `cloudCardResolved` (keeps `handSize`, `dealer`, `isFinalized`, other rounds, `currentRoundIndex`). Totals recompute from finalized rounds. |
+| `arrangeTable(playerOrder:dealer:)` | Host / single-phone only (guests denied by `CommandAuthorizer`). The current round must be open (`roundAlreadyFinalized`); `playerOrder` names every player exactly once (`entriesDoNotMatchPlayers`), `dealer` is one of them (`unknownPlayerId`). Reorders `players` and sets the dealer of the open round; values and finished rounds stay. With all bets in, a new dealer must still satisfy the Canadian rule. |
+| `setTrump(roundIndex:trump:)` | Host / single-phone only (guests denied by `CommandAuthorizer`). Any existing round, finished or not; `nil` removes it. A note only: `Round.trump` never influences rules or scores. |
 
 `finalizeCurrentRound` defaults `roundConstraints` (when nil) to the round's declared Bomb: `[.gotSumEqualsHandSizeMinusOne]` if `bombPlayed`, else `[.gotSumEqualsHandSize]`; explicit constraints win and decide the stored flag. Game constraints (e.g. bet sum ≠ hand size) apply during bidding, not necessarily at finalize—see comments in `Commands.swift`.
 
@@ -71,7 +73,7 @@ New cases also need a branch in `AppErrorMessage.domainMessage` (exhaustive swit
 
 - `GameStandings.swift` — `game.standings`, `winners`, `highlights` (shared places, sharpest bets, biggest round).
 - `PlayerStatistics(profileId:games:)` — hits, streaks, tendency, average miss, accuracy by hand size, opponents. Pass games oldest first.
-- `BettingHabits` / `GameForecast` — the crystal ball: likely bet, likely miss and final score from this game and past ones. A guess for fun: `nil` before `minimumRounds`, never used for rules or validation, and never reads a bet that is still secret.
+- `BettingHabits` / `GameForecast` — the crystal ball: likely bet, likely miss and final score from this game and past ones. `game.seat(of:)` decides whose past rounds count: the linked profile, or the same name for someone without one. A guess for fun: `nil` before `minimumRounds`, never used for rules or validation, and never reads a bet that is still secret.
 
 ## App-only: cloud card UI
 

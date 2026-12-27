@@ -91,7 +91,7 @@ a "Guest copy" badge on read-only finished guest games.
 
 ## Entering a round
 
-`GameSessionView` → `ValueEntryView` (logic in `ValueEntryFlow`) for open bets and won tricks, `SealedBetsView` for hidden and secret bets, `CloudCardView` for the Cloud, `RoundEditorView` to correct a finished round, `GameOverView` at the end. Never show a bet while `game.areBetsRevealed(inRoundAt:)` is false.
+`GameSessionView` → `ValueEntryView` (logic in `ValueEntryFlow`) for open bets and won tricks, `SealedBetsView` for hidden and secret bets, `CloudCardView` for the Cloud, `RoundEditorView` to correct a finished round, `TableOrderView` to change dealer and seats while playing (`SeatTableView` with `.runningGame`), `TrumpView` to note the trump (tap "Trump" in the header; optional, never ask for it), `GameOverView` at the end. Saving won tricks that complete the round also finalizes it (`ValueEntryFlow.commandsToSave`); "Finish the round" is only left for the multi-phone host when a guest's phone sent the last value. The scoreboard shows won tricks only once there are some (`Round.showsWonTricks`). Never show a bet while `game.areBetsRevealed(inRoundAt:)` is false.
 
 ## Persistence
 

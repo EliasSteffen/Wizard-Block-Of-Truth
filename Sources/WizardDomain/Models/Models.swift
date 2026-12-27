@@ -40,6 +40,16 @@ public struct RoundEntry: Hashable, Codable, Sendable {
   }
 }
 
+/// The trump of a round. Only noted down: no rule and no score depends on it.
+public enum Trump: String, Codable, CaseIterable, Sendable {
+  case red
+  case yellow
+  case green
+  case blue
+  /// A Jester was turned up, or no card was left to turn up.
+  case noTrump
+}
+
 public struct Round: Hashable, Sendable {
   public var handSize: Int
   public var dealer: UUID
@@ -51,6 +61,8 @@ public struct Round: Hashable, Sendable {
   /// set when the round was finalized with `.gotSumEqualsHandSizeMinusOne`.
   /// Rounds stored before this flag existed decode as `false`; use `inferredBombPlayed` to read it.
   public var bombPlayed: Bool
+  /// `nil`: nobody noted it down.
+  public var trump: Trump?
 
   public init(
     handSize: Int,
@@ -58,7 +70,8 @@ public struct Round: Hashable, Sendable {
     entries: [UUID: RoundEntry],
     isFinalized: Bool = false,
     cloudCardResolved: Bool = false,
-    bombPlayed: Bool = false
+    bombPlayed: Bool = false,
+    trump: Trump? = nil
   ) {
     self.handSize = handSize
     self.dealer = dealer
@@ -66,6 +79,7 @@ public struct Round: Hashable, Sendable {
     self.isFinalized = isFinalized
     self.cloudCardResolved = cloudCardResolved
     self.bombPlayed = bombPlayed
+    self.trump = trump
   }
 }
 
@@ -77,6 +91,7 @@ extension Round: Codable {
     case isFinalized
     case cloudCardResolved
     case bombPlayed
+    case trump
   }
 
   public init(from decoder: any Decoder) throws {
@@ -87,6 +102,7 @@ extension Round: Codable {
     isFinalized = try container.decode(Bool.self, forKey: .isFinalized)
     cloudCardResolved = try container.decodeIfPresent(Bool.self, forKey: .cloudCardResolved) ?? false
     bombPlayed = try container.decodeIfPresent(Bool.self, forKey: .bombPlayed) ?? false
+    trump = try container.decodeIfPresent(String.self, forKey: .trump).flatMap(Trump.init(rawValue:))
   }
 
   public func encode(to encoder: any Encoder) throws {
@@ -97,6 +113,7 @@ extension Round: Codable {
     try container.encode(isFinalized, forKey: .isFinalized)
     try container.encode(cloudCardResolved, forKey: .cloudCardResolved)
     try container.encode(bombPlayed, forKey: .bombPlayed)
+    try container.encodeIfPresent(trump, forKey: .trump)
   }
 }
 

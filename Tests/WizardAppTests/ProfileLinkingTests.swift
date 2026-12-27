@@ -137,6 +137,25 @@ final class TableDraftTests: XCTestCase {
     XCTAssertEqual(table.dealerID, noraSeat, "the dealer moves along")
   }
 
+  func testTableOfARunningGame() throws {
+    let players = ["Nora", "Max", "Lea"].map { Player(id: UUID(), name: $0) }
+    var game = try Game(id: UUID(), name: "Test", mode: .singlePhone, players: players, rules: GameRules())
+    try game.apply(.startNewGame(startingDealer: players[1].id))
+    var table = TableDraft(running: game)
+    XCTAssertEqual(table.seats, players)
+    XCTAssertEqual(table.dealerID, players[1].id)
+    XCTAssertNil(table.arrangeCommand(for: game), "nothing changed")
+
+    table.move(players[2].id, toSeatAt: 0)
+    let order = [players[2].id, players[0].id, players[1].id]
+    XCTAssertEqual(table.arrangeCommand(for: game), .arrangeTable(playerOrder: order, dealer: players[1].id))
+    table.setDealer(players[0].id)
+    try game.apply(try XCTUnwrap(table.arrangeCommand(for: game)))
+    XCTAssertEqual(game.players.map(\.name), ["Lea", "Nora", "Max"])
+    XCTAssertEqual(game.currentRound?.dealer, players[0].id)
+    XCTAssertNil(table.arrangeCommand(for: game))
+  }
+
   func testOpenSeatsAreNamedAfterTheirPlace() {
     var table = TableDraft()
     table.addOpenSeat()

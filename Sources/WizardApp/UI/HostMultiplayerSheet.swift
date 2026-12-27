@@ -104,7 +104,7 @@ struct HostMultiplayerSheet: View {
   private func selectedSeatHasPlaceholderName(in game: Game) -> Bool {
     guard let seat = selectedHostSeat(in: game),
           let index = game.players.firstIndex(where: { $0.id == seat }) else { return false }
-    return PlayerNaming.isPlaceholderName(game.players[index].name, playerNumber: index + 1)
+    return PlayerNaming.isPlaceholderName(game.players[index].name)
   }
 
   @ViewBuilder
@@ -167,7 +167,7 @@ struct HostMultiplayerSheet: View {
     guard let seat = selectedHostSeat(in: game),
           let index = game.players.firstIndex(where: { $0.id == seat }) else { return }
     enableError = nil
-    let seatHasPlaceholderName = PlayerNaming.isPlaceholderName(game.players[index].name, playerNumber: index + 1)
+    let seatHasPlaceholderName = PlayerNaming.isPlaceholderName(game.players[index].name)
     let resolvedName: String
     if seatHasPlaceholderName {
       resolvedName = trimmedHostName.isEmpty

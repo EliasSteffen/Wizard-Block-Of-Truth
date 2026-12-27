@@ -8,7 +8,7 @@ struct PlayerRoundHistorySheet: View {
   let game: Game
   let playerId: UUID
   /// Applies a correction of a finalized round (host / single-phone only). `nil`: read-only.
-  var applyRoundEdit: ((GameCommand) -> Error?)?
+  var applyRoundEdit: (([GameCommand]) -> Error?)?
 
   private struct EditedRound: Identifiable {
     let id: Int

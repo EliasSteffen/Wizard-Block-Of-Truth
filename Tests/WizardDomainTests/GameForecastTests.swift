@@ -97,7 +97,33 @@ final class GameForecastTests: XCTestCase {
     let fresh = try game(sameSeatsAgain, rounds: [])
     XCTAssertNil(GameForecast(game: fresh))
     XCTAssertEqual(GameForecast(game: fresh, history: [past])?.favorite?.player.name, "P1")
-    XCTAssertNil(GameForecast(game: try game(players, rounds: []), history: [past]), "guests have no history")
+    let namesakes = profiles.map { Player(id: UUID(), name: $0.name, profileId: UUID()) }
+    XCTAssertNil(GameForecast(game: try game(namesakes, rounds: []), history: [past]), "other profiles, other people")
+  }
+
+  func testOtherGamesCountForTheSameNameWithoutAProfile() throws {
+    let past = try game(players, rounds: lopsidedRounds(8))
+    let again = ["p3 ", "P1", "P2"].map { Player(id: UUID(), name: $0) }
+    XCTAssertEqual(GameForecast(game: try game(again, rounds: []), history: [past])?.favorite?.player.name, "P1")
+    let strangers = ["Ada", "Ben", "Cleo"].map { Player(id: UUID(), name: $0) }
+    XCTAssertNil(GameForecast(game: try game(strangers, rounds: []), history: [past]))
+
+    let open = (1...3).map { Player(id: UUID(), name: "Spieler \($0)") }
+    let pastOpen = try game(open, rounds: lopsidedRounds(8))
+    let openAgain = open.map { Player(id: UUID(), name: $0.name) }
+    XCTAssertNil(GameForecast(game: try game(openAgain, rounds: []), history: [pastOpen]), "an open seat is nobody")
+  }
+
+  /// The more games someone played, the closer the forecast is to how that person really plays.
+  func testEveryPastGameSharpensTheHabits() throws {
+    let past = try (0..<6).map { _ in try game(players, rounds: lopsidedRounds(8)) }
+    let next = try game(players.map { Player(id: UUID(), name: $0.name) }, rounds: [])
+    let scores = try [1, 3, 6].map { count in
+      try XCTUnwrap(GameForecast(game: next, history: Array(past.prefix(count)))?.players.first { $0.player.name == "P1" })
+        .finalScore
+    }
+    XCTAssertEqual(scores, scores.sorted())
+    XCTAssertLessThan(scores[0], scores[2])
   }
 
   func testPlacedBetsAreOnlyUsedWhenEveryoneMaySeeThem() throws {

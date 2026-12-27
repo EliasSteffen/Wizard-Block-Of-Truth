@@ -25,7 +25,7 @@ The modern score sheet for Wizard nights. Replace paper chaos with a fast, trans
 - **⚡ Set up in seconds** — Tap the profiles of 2–6 players in seating order, pick one phone or several, and choose a rule set before the first deal.
 - **📜 Your rules** — Classic, tournament, anniversary or Maximus, plus single rules: ±1 or Canadian rule, secret bets, foresight, length, and the nine special cards.
 - **🧙 Player profiles** — Avatars and statistics across all games: hit rate, wins, streaks, best hand size, head-to-head.
-- **🔮 The crystal ball** — A quiet guess at who bets what, who misses, and how the game ends.
+- **🔮 The crystal ball** — Learns from all your games and quietly guesses who bets what, who misses, and how the game ends.
 - **📊 Live scores, zero math** — Bids, tricks, round totals, and per-player trends on a scoreboard that updates as you play.
 - **🛡 Keep every round honest** — Validation catches impossible totals early, like when the sum of bids must not equal the hand size.
 - **📶 LAN multiplayer** — One device per player on the same Wi-Fi, with the host staying authoritative.
@@ -43,7 +43,7 @@ The modern score sheet for Wizard nights. Replace paper chaos with a fast, trans
 ## 🕹️ How it works
 
 1. **Create a game** — Seat the players, pick the first dealer and the rules. Choose several phones when everyone has their own iPhone.
-2. **Enter bids and tricks** — Step through each round with guided entry. The app validates sums and keeps the host authoritative in multiplayer.
+2. **Enter bids and tricks** — Step through each round with guided entry, and note the trump if you like. Dealer and seating order can change at any time. The app validates sums and keeps the host authoritative in multiplayer.
 3. **Review and continue** — Inspect round history, spot corrections, and pick up saved games whenever you return to the table.
 
 ---

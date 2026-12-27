@@ -7,7 +7,7 @@ import WizardDomain
 struct ScoreSheetView: View {
   let game: Game
   /// Applies a correction of a finalized round (host / single-phone only). `nil`: read-only.
-  var applyRoundEdit: ((GameCommand) -> Error?)?
+  var applyRoundEdit: (([GameCommand]) -> Error?)?
 
   private struct EditedRound: Identifiable {
     let id: Int
@@ -83,10 +83,15 @@ struct ScoreSheetView: View {
   @ViewBuilder
   private func row(index: Int, round: Round) -> some View {
     let content = HStack(spacing: 0) {
-      Text(verbatim: "\(index + 1)")
-        .font(WizardFont.section)
-        .foregroundStyle(WizardColor.muted)
-        .frame(width: roundColumnWidth, alignment: .leading)
+      HStack(spacing: 4) {
+        Text(verbatim: "\(index + 1)")
+          .font(WizardFont.section)
+          .foregroundStyle(WizardColor.muted)
+        if let trump = round.trump {
+          TrumpMark(trump: trump, size: 11)
+        }
+      }
+      .frame(width: roundColumnWidth, alignment: .leading)
       ForEach(game.players, id: \.id) { player in
         cell(player: player, index: index, round: round)
           .frame(width: columnWidth)

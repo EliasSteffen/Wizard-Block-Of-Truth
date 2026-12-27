@@ -24,6 +24,8 @@ struct GameSessionView: View {
     case cloudCard
     case playerHistory(UUID)
     case scoreSheet
+    case tableOrder
+    case trump
     case orb
 
     var id: String {
@@ -38,6 +40,10 @@ struct GameSessionView: View {
         return "history.\(playerId)"
       case .scoreSheet:
         return "scoreSheet"
+      case .tableOrder:
+        return "tableOrder"
+      case .trump:
+        return "trump"
       case .orb:
         return "orb"
       }
@@ -189,7 +195,11 @@ struct GameSessionView: View {
 
   private func roundContent(game: Game) -> some View {
     VStack(spacing: 16) {
-      GameSessionHeaderView(game: game)
+      GameSessionHeaderView(
+        game: game,
+        onDealerTap: canChangeOpenRound(of: game) ? { sheet = .tableOrder } : nil,
+        onTrumpTap: canChangeOpenRound(of: game) ? { sheet = .trump } : nil
+      )
 
       if let hostStore = liveHostStore {
         hostSessionStatus(game: game, store: hostStore)
@@ -212,19 +222,35 @@ struct GameSessionView: View {
         }
       }
 
-      if roundEditHandler != nil, game.rounds.contains(where: \.isFinalized) {
-        Button {
-          sheet = .scoreSheet
-        } label: {
-          Label("UI.GameSession.CorrectRounds", systemImage: "pencil")
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(WizardColor.accent)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+      VStack(spacing: 0) {
+        if canChangeOpenRound(of: game) {
+          correctionButton("UI.GameSession.ArrangeTable", systemImage: "arrow.left.arrow.right") { sheet = .tableOrder }
         }
-        .buttonStyle(.plain)
+        if roundEditHandler != nil, game.rounds.contains(where: \.isFinalized) {
+          correctionButton("UI.GameSession.CorrectRounds", systemImage: "pencil") { sheet = .scoreSheet }
+        }
       }
     }
+  }
+
+  private func correctionButton(
+    _ title: LocalizedStringKey,
+    systemImage: String,
+    action: @escaping () -> Void
+  ) -> some View {
+    Button(action: action) {
+      Label(title, systemImage: systemImage)
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(WizardColor.accent)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+  }
+
+  /// Dealer, seats and trump belong to the open round; whoever may correct rounds may change them too.
+  private func canChangeOpenRound(of game: Game) -> Bool {
+    roundEditHandler != nil && game.currentRound?.isFinalized == false
   }
 
   private func finishedContent(game: Game) -> some View {
@@ -291,16 +317,22 @@ struct GameSessionView: View {
     switch item {
     case .values(let flow, let note):
       ValueEntryView(flow: flow, game: game, forecast: forecast, note: note) { commands in
-        save(commands, kind: flow.kind, requiresTrickSum: flow.requiresTrickSum)
+        save(commands, kind: flow.kind, roundIndex: flow.roundIndex, requiresTrickSum: flow.requiresTrickSum)
       }
     case .sealedBets(let playerIDs):
-      SealedBetsView(game: game, playerIDs: playerIDs) { save($0, kind: .bets) }
+      SealedBetsView(game: game, playerIDs: playerIDs) {
+        save($0, kind: .bets, roundIndex: game.currentRoundIndex)
+      }
     case .cloudCard:
       CloudCardView(game: game) { saveInline($0) }
     case .playerHistory(let playerId):
       PlayerRoundHistorySheet(game: game, playerId: playerId, applyRoundEdit: roundEditHandler)
     case .scoreSheet:
       ScoreSheetView(game: game, applyRoundEdit: roundEditHandler)
+    case .tableOrder:
+      TableOrderView(game: game) { saveInline($0) }
+    case .trump:
+      TrumpView(game: game) { saveInline($0) }
     case .orb:
       if let forecast {
         OrbForecastSheet(game: game, forecast: forecast)
@@ -308,10 +340,15 @@ struct GameSessionView: View {
     }
   }
 
-  /// Saves values together; nothing is kept when they break a rule of this round.
-  private func save(_ commands: [GameCommand], kind: ValueEntryFlow.Kind, requiresTrickSum: Bool = false) -> Error? {
+  /// Saves values together; nothing is kept when they break a rule of their round. The last won tricks also end that
+  /// round, so `updated` may already be in the next one.
+  private func save(
+    _ commands: [GameCommand],
+    kind: ValueEntryFlow.Kind,
+    roundIndex index: Int,
+    requiresTrickSum: Bool = false
+  ) -> Error? {
     saveInline(commands) { updated in
-      let index = updated.currentRoundIndex
       let round = updated.rounds[index]
       try round.validateConstraints(
         players: updated.players,
@@ -335,12 +372,12 @@ struct GameSessionView: View {
 
   /// Corrections of finalized rounds. Host / single-phone only: guests use `GuestGameSessionView`, a guest-role store
   /// never gets a handler and a read-only copy stays as it is. On the multi-phone host the edit is broadcast.
-  private var roundEditHandler: ((GameCommand) -> Error?)? {
+  private var roundEditHandler: (([GameCommand]) -> Error?)? {
     if isReadOnlyGuestCopy { return nil }
     if let multiplayerStore = storeHolder.store as? MultiplayerGameStore, multiplayerStore.role != .host {
       return nil
     }
-    return { saveInline([$0]) }
+    return { saveInline($0) }
   }
 
   private var storeNotReadyError: NSError {
@@ -470,7 +507,8 @@ struct GameSessionView: View {
     }
   }
 
-  /// Single-phone (and a multi-phone game without a live session).
+  /// Single-phone (and a multi-phone game without a live session). Saving the won tricks ends the round; the button to
+  /// finish it is only left for a round whose tricks came in another way (guests' phones, an older version).
   @ViewBuilder
   private func singlePhoneControls(game: Game) -> some View {
     if let round = game.currentRound, round.areAllBetsPlaced {
@@ -658,11 +696,8 @@ struct GameSessionView: View {
   }
 
   private func updateForecast(for game: Game) {
-    let profileIds = Set(game.players.compactMap(\.profileId))
-    if !profileIds.isEmpty {
-      history = archive.gamesByAge.filter { other in
-        other.id != game.id && other.players.contains { $0.profileId.map(profileIds.contains) ?? false }
-      }
+    history = archive.gamesByAge.filter { other in
+      other.id != game.id && game.players.contains { other.seat(of: $0) != nil }
     }
     forecast = GameForecast(game: game, history: history)
   }

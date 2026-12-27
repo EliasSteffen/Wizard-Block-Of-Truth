@@ -4,6 +4,9 @@ import UIKit
 #elseif canImport(AppKit)
 import AppKit
 #endif
+#if canImport(WizardDomain)
+import WizardDomain
+#endif
 
 /// Colors of the app: violet glass, cyan and magenta runes and one amber core, like the cube in the app icon.
 enum WizardColor {
@@ -41,6 +44,22 @@ enum WizardColor {
       return Color(hex: 0x7BE38B)
     case .ember:
       return Color(hex: 0xFF8C6B)
+    }
+  }
+
+  /// The suits of the cards; `nil` without a trump.
+  static func trump(_ trump: Trump) -> Color? {
+    switch trump {
+    case .red:
+      return Color(hex: 0xE5484D)
+    case .yellow:
+      return Color(hex: 0xF2B91D)
+    case .green:
+      return Color(hex: 0x3FAE62)
+    case .blue:
+      return Color(hex: 0x4A86F7)
+    case .noTrump:
+      return nil
     }
   }
 

@@ -2733,6 +2733,22 @@
         }
       }
     },
+    "UI.GameSession.ArrangeTable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geber und Sitzreihenfolge ändern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change dealer and seating order"
+          }
+        }
+      }
+    },
     "UI.GameSession.Bomb.Detail" : {
       "localizations" : {
         "de" : {
@@ -3077,7 +3093,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stiche angesagt"
+            "value" : "angesagt"
           }
         },
         "en" : {
@@ -3093,7 +3109,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karten pro Hand"
+            "value" : "Karten"
           }
         },
         "en" : {
@@ -3125,13 +3141,29 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ansagen gemacht"
+            "value" : "Ansagen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "bets placed"
+          }
+        }
+      }
+    },
+    "UI.GameSession.Header.Trump" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trumpf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trump"
           }
         }
       }
@@ -8480,6 +8512,214 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rulebook"
+          }
+        }
+      }
+    },
+    "UI.TableOrder.Hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe an, wer diese Runde gibt. Reihenfolge ändern: gedrückt halten und ziehen. Gilt ab dieser Runde."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap whoever deals this round. To change the order, hold a player and drag. Applies from this round on."
+          }
+        }
+      }
+    },
+    "UI.TableOrder.Save" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tisch speichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save the table"
+          }
+        }
+      }
+    },
+    "UI.TableOrder.Seat.Deals" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gibt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deals"
+          }
+        }
+      }
+    },
+    "UI.TableOrder.Seat.Deals.Action" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gibt diese Runde"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deals this round"
+          }
+        }
+      }
+    },
+    "UI.TableOrder.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tisch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Table"
+          }
+        }
+      }
+    },
+    "UI.Trump.AccessibilityLabel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trumpf: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trump: %@"
+          }
+        }
+      }
+    },
+    "UI.Trump.Blue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blue"
+          }
+        }
+      }
+    },
+    "UI.Trump.Choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "choose"
+          }
+        }
+      }
+    },
+    "UI.Trump.Green" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grün"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Green"
+          }
+        }
+      }
+    },
+    "UI.Trump.None" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keiner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        }
+      }
+    },
+    "UI.Trump.Red" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rot"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red"
+          }
+        }
+      }
+    },
+    "UI.Trump.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runde %lld: Trumpf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Round %lld: trump"
+          }
+        }
+      }
+    },
+    "UI.Trump.Yellow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelb"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yellow"
           }
         }
       }

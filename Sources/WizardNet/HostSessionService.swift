@@ -386,14 +386,14 @@ public final class HostSessionService {
   public var lobbySlots: [LobbyPlayerSlot] {
     let bound = boundGuestPlayerIDs
     let connected = connectedGuestPlayerIDs
-    return game.players.enumerated().map { index, player in
+    return game.players.map { player in
       LobbyPlayerSlot(
         playerId: player.id,
         name: player.name,
         isHost: player.id == hostReservedPlayerId,
         isBoundToDevice: bound.contains(player.id),
         isConnected: connected.contains(player.id),
-        isPlaceholderName: PlayerNaming.isPlaceholderName(player.name, playerNumber: index + 1)
+        isPlaceholderName: PlayerNaming.isPlaceholderName(player.name)
       )
     }
   }
@@ -868,11 +868,8 @@ public final class HostSessionService {
 
   /// First seat a guest may take: placeholder-named seats first, then any other open seat.
   private func firstClaimableSeat(byToken token: String?) -> UUID? {
-    let open = game.players.enumerated().filter { isSeatClaimable($0.element.id, byToken: token) }
-    if let placeholder = open.first(where: { PlayerNaming.isPlaceholderName($0.element.name, playerNumber: $0.offset + 1) }) {
-      return placeholder.element.id
-    }
-    return open.first?.element.id
+    let open = game.players.filter { isSeatClaimable($0.id, byToken: token) }
+    return (open.first { PlayerNaming.isPlaceholderName($0.name) } ?? open.first)?.id
   }
 
   private func currentName(of playerId: UUID) -> String? {

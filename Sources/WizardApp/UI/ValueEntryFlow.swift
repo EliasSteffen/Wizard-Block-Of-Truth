@@ -123,7 +123,22 @@ struct ValueEntryFlow: Equatable {
     set { bombEdit = newValue }
   }
 
-  /// Everything that changed, ready for `GameStoring.applyBatch`.
+  /// Saving also ends the round: every won trick of the table is in and they add up. Nobody has to confirm that again.
+  var finishesRound: Bool {
+    kind == .wonTricks && round.areAllBetsPlaced && round.areAllTricksEntered && total == target
+  }
+
+  /// What saving does, ready for `GameStoring.applyBatch`: the changes, and the end of the round when they complete it.
+  var commandsToSave: [GameCommand] {
+    guard finishesRound else { return commands }
+    let constraints = MultiPhoneHostRules.finalizeConstraints(
+      for: round,
+      bombAvailable: base.specialCards.contains(.bomb)
+    )
+    return commands + [.finalizeCurrentRound(roundConstraints: constraints)]
+  }
+
+  /// Every value that changed.
   var commands: [GameCommand] {
     var commands: [GameCommand] = []
     if let bombEdit, bombEdit != base.rounds[roundIndex].bombPlayed {
@@ -181,5 +196,13 @@ struct ValueEntryFlow: Equatable {
   private func storedValue(for playerId: UUID) -> Int? {
     let entry = base.rounds[roundIndex].entries[playerId]
     return kind == .bets ? entry?.bet : entry?.got
+  }
+}
+
+extension Round {
+  /// The scoreboard has room for won tricks once someone has some. The multi-phone host (`isEditable`) sees the empty
+  /// fields as soon as all bets are in, to enter the tricks of a guest.
+  func showsWonTricks(isEditable: Bool) -> Bool {
+    areAllBetsPlaced && (isEditable || entries.values.contains { $0.got != nil })
   }
 }

@@ -17,21 +17,69 @@ struct GameSessionScoreboardOptions {
 /// Progress of the game and the numbers everyone asks for: cards, bets so far, dealer.
 struct GameSessionHeaderView: View {
   let game: Game
+  /// Change who deals (host and single-phone games).
+  var onDealerTap: (() -> Void)?
+  /// Note the trump (host and single-phone games). Everyone else sees it once it is noted.
+  var onTrumpTap: (() -> Void)?
 
   @Environment(\.locale) private var locale
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     VStack(spacing: 12) {
       RoundMarks(finished: game.rounds.filter(\.isFinalized).count, total: game.totalRoundsPlanned)
       if let round = game.currentRound {
-        HStack(alignment: .top, spacing: 8) {
-          fact(value: "\(round.handSize)", titleKey: "UI.GameSession.Header.Cards")
-          betsFact(round: round)
-          fact(value: dealerName(of: round), titleKey: "UI.GameSession.Header.Dealer")
+        if dynamicTypeSize.isAccessibilitySize {
+          LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) { facts(round: round) }
+        } else {
+          HStack(alignment: .top, spacing: 8) { facts(round: round) }
         }
       }
     }
     .accessibilityElement(children: .contain)
+  }
+
+  @ViewBuilder
+  private func facts(round: Round) -> some View {
+    fact(value: "\(round.handSize)", titleKey: "UI.GameSession.Header.Cards")
+    betsFact(round: round)
+    dealerFact(round: round)
+    trumpFact(round: round)
+  }
+
+  @ViewBuilder
+  private func trumpFact(round: Round) -> some View {
+    if let onTrumpTap {
+      Button(action: onTrumpTap) {
+        trumpValue(round.trump).contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+    } else if round.trump != nil {
+      trumpValue(round.trump)
+    }
+  }
+
+  private func trumpValue(_ trump: Trump?) -> some View {
+    fact(
+      value: trump?.name ?? AppText.string("UI.Trump.Choose", fallback: "choose"),
+      titleKey: "UI.GameSession.Header.Trump",
+      color: trump == nil ? WizardColor.accent : WizardColor.text,
+      trump: trump
+    )
+  }
+
+  @ViewBuilder
+  private func dealerFact(round: Round) -> some View {
+    let dealer = fact(value: dealerName(of: round), titleKey: "UI.GameSession.Header.Dealer")
+    if let onDealerTap {
+      Button(action: onDealerTap) {
+        dealer.contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .accessibilityHint("UI.GameSession.ArrangeTable")
+    } else {
+      dealer
+    }
   }
 
   @ViewBuilder
@@ -55,13 +103,24 @@ struct GameSessionHeaderView: View {
     }
   }
 
-  private func fact(value: String, titleKey: LocalizedStringKey) -> some View {
+  private func fact(
+    value: String,
+    titleKey: LocalizedStringKey,
+    color: Color = WizardColor.text,
+    trump: Trump? = nil
+  ) -> some View {
     VStack(spacing: 2) {
-      Text(verbatim: value)
-        .font(WizardFont.section)
-        .foregroundStyle(WizardColor.text)
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
+      HStack(spacing: 5) {
+        if let trump {
+          TrumpMark(trump: trump, size: 14)
+            .accessibilityHidden(true)
+        }
+        Text(verbatim: value)
+          .font(WizardFont.section)
+          .foregroundStyle(color)
+          .lineLimit(1)
+          .minimumScaleFactor(0.6)
+      }
       Text(titleKey)
         .font(.caption)
         .foregroundStyle(WizardColor.muted)
@@ -99,6 +158,10 @@ struct GameSessionScoreboardView: View {
     .animation(.snappy, value: standings.map(\.id))
   }
 
+  private var showsWonTricks: Bool {
+    game.currentRound?.showsWonTricks(isEditable: options.onWonChipTapForPlayer != nil) ?? false
+  }
+
   private func row(_ standing: Standing, isLeader: Bool) -> some View {
     let isLarge = dynamicTypeSize.isAccessibilitySize
     let layout = isLarge
@@ -109,7 +172,9 @@ struct GameSessionScoreboardView: View {
       if !game.isFinished {
         HStack(spacing: 6) {
           chip(.bet, standing.player)
-          chip(.wonTricks, standing.player)
+          if showsWonTricks {
+            chip(.wonTricks, standing.player)
+          }
         }
       }
       Text(verbatim: GameSessionScoreboardMetrics.scoreText(standing.score))
