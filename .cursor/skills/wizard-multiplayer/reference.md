@@ -1,6 +1,6 @@
 # Wizard Multiplayer — Wire Protocol Reference
 
-`WireProtocolVersion.current` is **2**. Messages are wrapped in `WireEnvelope { version, payload }` and framed as a
+`WireProtocolVersion.current` is **3** (v3 = v2 messages, but the `Game` in snapshots carries the rule variants). Messages are wrapped in `WireEnvelope { version, payload }` and framed as a
 4-byte big-endian length + JSON (`FrameCodec` / `FrameDecoder`, max 1 MiB).
 
 ## WirePayload cases

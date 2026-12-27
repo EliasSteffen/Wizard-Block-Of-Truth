@@ -1,5 +1,36 @@
 [
   {
+    "version": "1.3.0",
+    "date": "2026-12",
+    "title": { "de": "Neu in 1.3", "en": "What's new in 1.3" },
+    "highlights": [
+      {
+        "de": "Ganz neues Design: eigene Zeichnungen, Avatare und Symbole, in Hell und Dunkel. Ansagen und Stiche trägst du mit einem Tipp pro Person ein.",
+        "en": "A whole new look with our own drawings, avatars and icons, in light and dark. Enter bets and tricks with one tap per player."
+      },
+      {
+        "de": "Spielerprofile: Lege für jede Person ein Profil an und setze sie direkt an den Tisch. Die Statistik läuft über alle Spiele: Trefferquote, Siege, Serien und Vergleiche.",
+        "en": "Player profiles: create one per person and seat them with a tap. Statistics run across all games: hit rate, wins, streaks and head-to-head."
+      },
+      {
+        "de": "Mehr Regeln: Klassisch, Turnier, Jubiläum und Maximus, dazu ±1-Regel, kanadische Regel, verdeckte und geheime Ansagen, Hellsehen, kurze Spiele und alle neun Sonderkarten mit Regelbuch.",
+        "en": "More rules: classic, tournament, anniversary and Maximus, plus the ±1 and Canadian rules, hidden and secret bets, foresight, short games, and all nine special cards with a rulebook."
+      },
+      {
+        "de": "Die Kristallkugel rät leise mit, wer was ansagt, wer danebenliegt und wer am Ende gewinnt.",
+        "en": "The crystal ball quietly guesses who bets what, who misses and who wins in the end."
+      },
+      {
+        "de": "Alle Runden auf einen Blick: Der neue Wertungsblock zeigt das ganze Spiel. Tippe auf eine Runde, um sie zu korrigieren.",
+        "en": "All rounds at a glance: the new score sheet shows the whole game. Tap a round to correct it."
+      },
+      {
+        "de": "Mehrere iPhones: Alle am Tisch brauchen Version 1.3.",
+        "en": "Several iPhones: everyone at the table needs version 1.3."
+      }
+    ]
+  },
+  {
     "version": "1.2.0",
     "date": "2026-11",
     "title": { "de": "Neu in 1.2", "en": "What's new in 1.2" },

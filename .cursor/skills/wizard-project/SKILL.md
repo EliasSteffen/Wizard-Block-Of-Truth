@@ -64,6 +64,7 @@ Preserve this when adding cross-module imports so both SPM and Xcode targets kee
 ## Conventions
 
 - Minimize scope: change only what the task requires.
+- A new or deleted Swift file also has to be added to / removed from the app target in `project.pbxproj`.
 - Match existing naming and patterns in the touched module.
 - Product roadmap notes live in `todos.md`; multiplayer product rules are summarized in `wizard-multiplayer`.
 

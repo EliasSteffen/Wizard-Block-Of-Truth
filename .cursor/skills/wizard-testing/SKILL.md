@@ -15,7 +15,7 @@ disable-model-invocation: true
 |-------------|-------------|------|
 | `Game`, `GameCommand`, constraints, scoring | `WizardDomainTests` | `Tests/WizardDomainTests/` |
 | `CommandAuthorizer`, wire/session sync, session codes | `WizardNetTests` | `Tests/WizardNetTests/` |
-| `GameStore`, localization catalog, cloud card UI rules | `WizardAppTests` | `Tests/WizardAppTests/` |
+| `GameStore`, `GameArchive`, profiles, entry flow, localization catalog, cloud card UI rules | `WizardAppTests` | `Tests/WizardAppTests/` |
 
 Put tests in the target that matches the **lowest layer** under test. Domain rules never belong only in App tests if they can be tested without SwiftData.
 
@@ -90,7 +90,7 @@ Protocol and lobby logic: `swift test --filter SessionSyncTests` and `CommandAut
 **Two simulators (host + guest):**
 
 1. Boot two devices in Simulator.app (e.g. iPhone 16 + iPhone 16 Pro).
-2. Run the app on simulator A from Xcode (⌘R) → **Multi Phone** game → note the session code (shown in the lobby; guests just tap the session).
+2. Run the app on simulator A from Xcode (⌘R) → **Several phones** game → note the session code (shown in the lobby; guests just tap the session).
 3. Change run destination to simulator B → Run again (second instance).
 4. On B: **Join** → tap the host's game under “Games on this Wi-Fi” → pick a seat, enter a name → Join (waiting room until the host starts).
 5. On A: start game (works without every player having a device). Host enters bets/gots for offline players in `GameSessionView`.
