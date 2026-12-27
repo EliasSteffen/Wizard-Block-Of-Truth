@@ -3,15 +3,15 @@ import SwiftUI
 import WizardDomain
 #endif
 
-/// Corrects an already finalized round: every player's bet and won tricks, plus the special cards that were played,
+/// Corrects an already finalized round: every player's bet and won tricks, the trump and the special cards played,
 /// so the sum checks match what really happened. Totals are derived from finalized rounds and recompute automatically.
 /// Host / single-phone only — guests never get an editor.
 struct RoundEditorView: View {
   let game: Game
   let roundIndex: Int
-  /// Applies `.editFinalizedRound` (e.g. `store.applyBatch([command])`). A returned error is shown inline and keeps
+  /// Applies `.editFinalizedRound` and a changed trump (e.g. `store.applyBatch(commands)`). A returned error is shown inline and keeps
   /// the editor open; `nil` dismisses it.
-  let onSave: (GameCommand) -> Error?
+  let onSave: ([GameCommand]) -> Error?
 
   @Environment(\.dismiss) private var dismiss
   @Environment(\.locale) private var locale
@@ -20,9 +20,10 @@ struct RoundEditorView: View {
   @State private var wonTricks: [UUID: Int]
   @State private var bombPlayed: Bool
   @State private var cloudCardPlayed: Bool
+  @State private var trump: Trump?
   @State private var saveErrorText: String?
 
-  init(game: Game, roundIndex: Int, onSave: @escaping (GameCommand) -> Error?) {
+  init(game: Game, roundIndex: Int, onSave: @escaping ([GameCommand]) -> Error?) {
     self.game = game
     self.roundIndex = roundIndex
     self.onSave = onSave
@@ -38,6 +39,7 @@ struct RoundEditorView: View {
     _wonTricks = State(initialValue: initialWonTricks)
     _bombPlayed = State(initialValue: game.specialCards.contains(.bomb) && (round?.inferredBombPlayed ?? false))
     _cloudCardPlayed = State(initialValue: game.specialCards.contains(.cloud) && (round?.cloudCardResolved ?? false))
+    _trump = State(initialValue: round?.trump)
   }
 
   var body: some View {
@@ -47,6 +49,11 @@ struct RoundEditorView: View {
           ForEach(orderedPlayers, id: \.id) { player in
             playerCard(player)
           }
+          VStack(alignment: .leading, spacing: 10) {
+            SectionTitle("UI.GameSession.Header.Trump")
+            TrumpPicker(trump: $trump)
+          }
+          .wizardCard(padding: 14)
           if hasBomb || hasCloud {
             specialCards
           }
@@ -229,13 +236,18 @@ struct RoundEditorView: View {
 
   private func save() {
     saveErrorText = nil
-    let command = GameCommand.editFinalizedRound(
-      roundIndex: roundIndex,
-      entries: entries,
-      bombPlayed: isBombPlayed,
-      cloudCardPlayed: isCloudCardPlayed
-    )
-    guard let error = onSave(command) else {
+    var commands = [
+      GameCommand.editFinalizedRound(
+        roundIndex: roundIndex,
+        entries: entries,
+        bombPlayed: isBombPlayed,
+        cloudCardPlayed: isCloudCardPlayed
+      )
+    ]
+    if trump != round?.trump {
+      commands.append(.setTrump(roundIndex: roundIndex, trump: trump))
+    }
+    guard let error = onSave(commands) else {
       dismiss()
       return
     }

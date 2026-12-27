@@ -112,6 +112,7 @@
 		000000000000000000001326 /* SeatGridLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002326 /* SeatGridLayout.swift */; };
 		000000000000000000001327 /* SeatTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002327 /* SeatTableView.swift */; };
 		000000000000000000001328 /* TableOrderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002328 /* TableOrderView.swift */; };
+		000000000000000000001329 /* TrumpViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002329 /* TrumpViews.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -222,6 +223,7 @@
 		000000000000000000002326 /* SeatGridLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SeatGridLayout.swift; path = Sources/WizardApp/Profiles/SeatGridLayout.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000002327 /* SeatTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SeatTableView.swift; path = Sources/WizardApp/UI/SeatTableView.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000002328 /* TableOrderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TableOrderView.swift; path = Sources/WizardApp/UI/TableOrderView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002329 /* TrumpViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TrumpViews.swift; path = Sources/WizardApp/UI/TrumpViews.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -359,6 +361,7 @@
 				000000000000000000002323 /* ValueEntryView.swift */,
 				000000000000000000002327 /* SeatTableView.swift */,
 				000000000000000000002328 /* TableOrderView.swift */,
+				000000000000000000002329 /* TrumpViews.swift */,
 			);
 			name = UI;
 			sourceTree = "<group>";
@@ -649,6 +652,7 @@
 				000000000000000000001326 /* SeatGridLayout.swift in Sources */,
 				000000000000000000001327 /* SeatTableView.swift in Sources */,
 				000000000000000000001328 /* TableOrderView.swift in Sources */,
+				000000000000000000001329 /* TrumpViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

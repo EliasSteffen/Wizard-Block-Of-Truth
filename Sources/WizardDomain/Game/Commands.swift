@@ -16,6 +16,8 @@ public enum GameCommand: Hashable, Codable, Sendable {
   /// Changes who deals the open round and in which order everyone sits (host / single-phone only). `playerOrder` names
   /// every player once. Later rounds follow the new order; finished rounds keep their dealer and all values stay.
   case arrangeTable(playerOrder: [UUID], dealer: UUID)
+  /// Notes the trump of any round, or removes it with `nil` (host / single-phone only).
+  case setTrump(roundIndex: Int, trump: Trump?)
 }
 
 extension GameCommand {
@@ -81,6 +83,12 @@ extension GameCommand {
         bombPlayed: bombPlayed,
         cloudCardPlayed: cloudCardPlayed
       )
+
+    case .setTrump(let roundIndex, let trump):
+      guard game.rounds.indices.contains(roundIndex) else {
+        throw DomainError.invalidRoundIndex(roundIndex)
+      }
+      game.rounds[roundIndex].trump = trump
 
     case .arrangeTable(let playerOrder, let dealer):
       try applyArrangeTable(game: &game, playerOrder: playerOrder, dealer: dealer)

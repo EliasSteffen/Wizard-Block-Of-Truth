@@ -25,6 +25,7 @@ struct GameSessionView: View {
     case playerHistory(UUID)
     case scoreSheet
     case tableOrder
+    case trump
     case orb
 
     var id: String {
@@ -41,6 +42,8 @@ struct GameSessionView: View {
         return "scoreSheet"
       case .tableOrder:
         return "tableOrder"
+      case .trump:
+        return "trump"
       case .orb:
         return "orb"
       }
@@ -192,7 +195,11 @@ struct GameSessionView: View {
 
   private func roundContent(game: Game) -> some View {
     VStack(spacing: 16) {
-      GameSessionHeaderView(game: game, onDealerTap: canArrangeTable(game: game) ? { sheet = .tableOrder } : nil)
+      GameSessionHeaderView(
+        game: game,
+        onDealerTap: canChangeOpenRound(of: game) ? { sheet = .tableOrder } : nil,
+        onTrumpTap: canChangeOpenRound(of: game) ? { sheet = .trump } : nil
+      )
 
       if let hostStore = liveHostStore {
         hostSessionStatus(game: game, store: hostStore)
@@ -216,7 +223,7 @@ struct GameSessionView: View {
       }
 
       VStack(spacing: 0) {
-        if canArrangeTable(game: game) {
+        if canChangeOpenRound(of: game) {
           correctionButton("UI.GameSession.ArrangeTable", systemImage: "arrow.left.arrow.right") { sheet = .tableOrder }
         }
         if roundEditHandler != nil, game.rounds.contains(where: \.isFinalized) {
@@ -241,8 +248,8 @@ struct GameSessionView: View {
     .buttonStyle(.plain)
   }
 
-  /// Dealer and seats can change as long as a round is open; whoever may correct rounds may do that too.
-  private func canArrangeTable(game: Game) -> Bool {
+  /// Dealer, seats and trump belong to the open round; whoever may correct rounds may change them too.
+  private func canChangeOpenRound(of game: Game) -> Bool {
     roundEditHandler != nil && game.currentRound?.isFinalized == false
   }
 
@@ -324,6 +331,8 @@ struct GameSessionView: View {
       ScoreSheetView(game: game, applyRoundEdit: roundEditHandler)
     case .tableOrder:
       TableOrderView(game: game) { saveInline($0) }
+    case .trump:
+      TrumpView(game: game) { saveInline($0) }
     case .orb:
       if let forecast {
         OrbForecastSheet(game: game, forecast: forecast)
@@ -363,12 +372,12 @@ struct GameSessionView: View {
 
   /// Corrections of finalized rounds. Host / single-phone only: guests use `GuestGameSessionView`, a guest-role store
   /// never gets a handler and a read-only copy stays as it is. On the multi-phone host the edit is broadcast.
-  private var roundEditHandler: ((GameCommand) -> Error?)? {
+  private var roundEditHandler: (([GameCommand]) -> Error?)? {
     if isReadOnlyGuestCopy { return nil }
     if let multiplayerStore = storeHolder.store as? MultiplayerGameStore, multiplayerStore.role != .host {
       return nil
     }
-    return { saveInline([$0]) }
+    return { saveInline($0) }
   }
 
   private var storeNotReadyError: NSError {

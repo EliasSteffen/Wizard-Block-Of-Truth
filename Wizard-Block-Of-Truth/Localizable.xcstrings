@@ -3093,7 +3093,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stiche angesagt"
+            "value" : "angesagt"
           }
         },
         "en" : {
@@ -3109,7 +3109,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karten pro Hand"
+            "value" : "Karten"
           }
         },
         "en" : {
@@ -3141,13 +3141,29 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ansagen gemacht"
+            "value" : "Ansagen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "bets placed"
+          }
+        }
+      }
+    },
+    "UI.GameSession.Header.Trump" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trumpf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trump"
           }
         }
       }
@@ -8576,6 +8592,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Table"
+          }
+        }
+      }
+    },
+    "UI.Trump.AccessibilityLabel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trumpf: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trump: %@"
+          }
+        }
+      }
+    },
+    "UI.Trump.Blue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blue"
+          }
+        }
+      }
+    },
+    "UI.Trump.Choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "choose"
+          }
+        }
+      }
+    },
+    "UI.Trump.Green" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grün"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Green"
+          }
+        }
+      }
+    },
+    "UI.Trump.None" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keiner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        }
+      }
+    },
+    "UI.Trump.Red" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rot"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red"
+          }
+        }
+      }
+    },
+    "UI.Trump.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runde %lld: Trumpf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Round %lld: trump"
+          }
+        }
+      }
+    },
+    "UI.Trump.Yellow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelb"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yellow"
           }
         }
       }

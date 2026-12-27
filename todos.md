@@ -26,6 +26,7 @@
 - Give seats a player profile, set dealer and rules, then start (not every seat needs a device)
 - Advance rounds / finalize round
 - Change the dealer and the seating order while a round is open
+- Note the trump of a round (optional)
 - Edit/undo: can correct any single value; bulk entry sheets only cover phone-less players
 - Declares Bomb / Cloud card on the host game screen
 - Starts and ends a multiplayer session ("End session"); the session also ends automatically when the game is finished
