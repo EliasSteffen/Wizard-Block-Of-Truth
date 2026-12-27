@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [testTrump, testGerman, testEnglish, testOrb, testPlay, testTable, testGermanGuest, testEnglishGuest]
+        test: [testOrb, testOrbProfiles]
     runs-on: xcode-27
     timeout-minutes: 35
     steps:
