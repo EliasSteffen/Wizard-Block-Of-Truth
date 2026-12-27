@@ -153,6 +153,52 @@ final class StoreTests: XCTestCase {
     shoot("play-over")
   }
 
+  func seat(_ name: String) -> XCUIElement {
+    app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND (label CONTAINS ', seat' OR label CONTAINS ', deals')", name)).firstMatch
+  }
+
+  func order() -> [String] {
+    ["Nora", "Max", "Lea", "Tom"].map { ($0, seat($0).frame.midX) }.sorted { $0.1 < $1.1 }.map { $0.0 }
+  }
+
+  /// Another dealer and another order in the middle of a game.
+  func testTable() {
+    continueAfterFailure = true
+    start("dark")
+    tap("", "Continue")
+    check(has("Round 7 of 15"), "round 7 is open")
+    tap("", "Change dealer and seating order")
+    check(seat("Nora").waitForExistence(timeout: 30), "the table is open")
+    check(order() == ["Nora", "Max", "Lea", "Tom"], "order before \(order())")
+    check(seat("Lea").label.contains("deals"), "Lea deals")
+    check(!app.buttons["Save the table"].firstMatch.isEnabled, "nothing to save yet")
+    shoot("order-before")
+    seat("Nora").press(forDuration: 0.7, thenDragTo: seat("Lea"), withVelocity: 150, thenHoldForDuration: 1.2)
+    sleep(2)
+    check(order() == ["Max", "Lea", "Nora", "Tom"], "order after dragging \(order())")
+    seat("Nora").tap()
+    check(app.buttons["Deals this round"].firstMatch.waitForExistence(timeout: 20), "tapping opens the actions")
+    check(!labels().contains("Leaves the table"), "nobody can leave a running game")
+    shoot("order-actions")
+    app.buttons["Deals this round"].firstMatch.tap()
+    sleep(2)
+    check(seat("Nora").label.contains("deals"), "Nora deals")
+    shoot("order-after")
+    tap("", "Save the table")
+    check(has("Nora, Dealer"), "the header shows the new dealer")
+    check(has("Round 7 of 15"), "still round 7")
+    shoot("order-round")
+    tap("", "Enter won tricks")
+    for value in [7, 0, 0, 0] { number(value) }
+    tap("", "Enter the tricks")
+    check(has("Round 8 of 15"), "round 8")
+    check(has("Tom, Dealer"), "Tom deals next, as in the new order")
+    app.buttons.matching(NSPredicate(format: "label CONTAINS 'Dealer'")).firstMatch.tap()
+    check(seat("Nora").waitForExistence(timeout: 30), "tapping the dealer opens the table")
+    check(order() == ["Max", "Lea", "Nora", "Tom"], "the order is kept \(order())")
+    shoot("order-next")
+  }
+
   func testGerman() { german = true; tour() }
   func testEnglish() { german = false; tour() }
 }
