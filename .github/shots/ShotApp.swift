@@ -13,7 +13,7 @@ struct SeededGenerator: RandomNumberGenerator {
 
 @MainActor
 final class Demo {
-  static let shared = Demo()
+  static var shared = Demo()
   let container: ModelContainer
   let people: [PlayerProfileEntity]
   var rng = SeededGenerator(state: 42)
@@ -188,37 +188,85 @@ struct RulesHost: View {
   var body: some View { NavigationStack { RulesEditorView(rules: $rules, playerCount: 4, showsPresets: true) } }
 }
 
+struct Shot: Equatable {
+  let name: String, language: String, scheme: String
+  var file: String { "\(name).\(language).\(scheme)" }
+}
+
 @main
 struct ShotApp: App {
+  init() { WizardFont.applyToNavigationBars() }
+  var body: some Scene { WindowGroup { Runner() } }
+}
+
+/// Shows one screen after the other and saves a picture of each.
+struct Runner: View {
+  @State private var shot: Shot?
+
+  var body: some View {
+    Group {
+      if let shot { ShotScreen(shot: shot).id(shot.file) } else { Color.clear }
+    }
+    .task {
+      let folder = URL.documentsDirectory
+      let list = try! String(contentsOf: folder.appending(path: "list.txt"), encoding: .utf8)
+      for line in list.split(separator: "\n") {
+        let parts = line.split(separator: " ").map(String.init)
+        let next = Shot(name: parts[0], language: parts[1], scheme: parts[2])
+        shot = nil
+        UserDefaults.standard.set(next.language, forKey: "app.language")
+        UserDefaults.standard.set(next.scheme, forKey: "app.colorScheme")
+        let name = next.name.replacingOccurrences(of: "-end", with: "")
+        let demo = Demo()
+        Demo.shared = demo
+        try! demo.seed(empty: name == "empty" || name == "players-empty")
+        if name == "guest-wait" { try! demo.startGuest(started: false, bets: 0) }
+        if name == "guest-bet" { try! demo.startGuest(started: true, bets: 2) }
+        if name == "guest-last" { try! demo.startGuest(started: true, bets: 3) }
+        try? await Task.sleep(for: .milliseconds(200))
+        window?.overrideUserInterfaceStyle = next.scheme == "dark" ? .dark : .light
+        shot = next
+        try? await Task.sleep(for: .milliseconds(2300))
+        capture(to: folder.appending(path: "\(next.file).jpg"))
+      }
+      try? Data().write(to: folder.appending(path: "done"))
+    }
+  }
+
+  private var window: UIWindow? {
+    UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
+  }
+
+  private func capture(to url: URL) {
+    guard let window else { return }
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1.4
+    let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+      window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+    }
+    try? image.jpegData(compressionQuality: 0.72)?.write(to: url)
+  }
+}
+
+struct ShotScreen: View {
   @StateObject private var coordinator = MultiplayerCoordinator()
   private let shot: String
   private let toBottom: Bool
-  private let german = UserDefaults.standard.string(forKey: "app.language") == "de"
-  private let dark = UserDefaults.standard.string(forKey: "app.colorScheme") == "dark"
+  private let german: Bool
 
-  init() {
-    WizardFont.applyToNavigationBars()
-    var name = ProcessInfo.processInfo.environment["SHOT"] ?? "games"
-    toBottom = name.hasSuffix("-end")
-    if toBottom { name.removeLast(4) }
-    shot = name
-    let demo = Demo.shared
-    try! demo.seed(empty: name == "empty" || name == "players-empty")
-    if name == "guest-wait" { try! demo.startGuest(started: false, bets: 0) }
-    if name == "guest-bet" { try! demo.startGuest(started: true, bets: 2) }
-    if name == "guest-last" { try! demo.startGuest(started: true, bets: 3) }
+  init(shot: Shot) {
+    toBottom = shot.name.hasSuffix("-end")
+    self.shot = toBottom ? String(shot.name.dropLast(4)) : shot.name
+    german = shot.language == "de"
   }
 
-  var body: some Scene {
-    WindowGroup {
-      Group {
-        if toBottom { screen.defaultScrollAnchor(.bottom) } else { screen }
-      }
-      .tint(WizardColor.accent)
-      .preferredColorScheme(dark ? .dark : .light)
-      .environment(\.locale, Locale(identifier: german ? "de" : "en"))
-      .environmentObject(coordinator)
+  var body: some View {
+    Group {
+      if toBottom { screen.defaultScrollAnchor(.bottom) } else { screen }
     }
+    .tint(WizardColor.accent)
+    .environment(\.locale, Locale(identifier: german ? "de" : "en"))
+    .environmentObject(coordinator)
     .modelContainer(Demo.shared.container)
   }
 
