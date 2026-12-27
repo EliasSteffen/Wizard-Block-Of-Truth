@@ -6029,6 +6029,22 @@
         }
       }
     },
+    "UI.NewGame.Table.DragHint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihenfolge ändern: gedrückt halten und ziehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To change the order, hold a player and drag."
+          }
+        }
+      }
+    },
     "UI.NewGame.Table.Empty" : {
       "localizations" : {
         "de" : {

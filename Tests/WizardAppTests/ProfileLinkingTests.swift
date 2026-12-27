@@ -120,6 +120,23 @@ final class TableDraftTests: XCTestCase {
     XCTAssertEqual(table.dealerID, table.seats[0].id, "a removed dealer falls back to the first seat")
   }
 
+  func testDraggingASeatOntoAnotherShiftsTheOnesBetween() {
+    var table = TableDraft()
+    for name in ["Nora", "Max", "Lea", "Tom"] {
+      _ = table.addGuest(named: name)
+    }
+    let noraSeat = table.seats[0].id
+    table.move(noraSeat, toSeatAt: 2)
+    XCTAssertEqual(table.seats.map(\.name), ["Max", "Lea", "Nora", "Tom"])
+    table.move(noraSeat, toSeatAt: 2)
+    XCTAssertEqual(table.seats.map(\.name), ["Max", "Lea", "Nora", "Tom"], "already there")
+    table.move(noraSeat, toSeatAt: 4)
+    XCTAssertEqual(table.seats.map(\.name), ["Max", "Lea", "Nora", "Tom"], "no such seat")
+    table.move(table.seats[3].id, toSeatAt: 0)
+    XCTAssertEqual(table.seats.map(\.name), ["Tom", "Max", "Lea", "Nora"])
+    XCTAssertEqual(table.dealerID, noraSeat, "the dealer moves along")
+  }
+
   func testOpenSeatsAreNamedAfterTheirPlace() {
     var table = TableDraft()
     table.addOpenSeat()
