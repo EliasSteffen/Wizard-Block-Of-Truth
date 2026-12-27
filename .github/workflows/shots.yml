@@ -20,12 +20,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project Wizard-Block-Of-Truth.xcodeproj -scheme "Wizard Block of Truth" -configuration Debug \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet build
-      - name: Boot
-        run: |
-          xcrun simctl list devices available | grep -E 'iPhone 1[678]' | grep -v 'Pro Max\|Plus\|Air' | head -1 | grep -oE '[0-9A-F-]{36}' > device.txt
-          xcrun simctl boot "$(cat device.txt)"
+            -destination 'platform=macOS,variant=Mac Catalyst' -derivedDataPath build \
+            SUPPORTS_MACCATALYST=YES ARCHS=arm64 CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO -quiet build
       - name: Shoot
-        timeout-minutes: 12
+        timeout-minutes: 6
         run: bash .github/shots/shoot.sh

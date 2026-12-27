@@ -208,7 +208,14 @@ struct Runner: View {
       if let shot { ShotScreen(shot: shot).id(shot.file) } else { Color.clear }
     }
     .task {
-      let folder = URL.documentsDirectory
+      let folder = URL(filePath: ProcessInfo.processInfo.environment["SHOTS"] ?? NSTemporaryDirectory())
+      if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
+        scene.sizeRestrictions?.minimumSize = CGSize(width: 402, height: 874)
+        scene.sizeRestrictions?.maximumSize = CGSize(width: 402, height: 874)
+        scene.titlebar?.titleVisibility = .hidden
+        scene.titlebar?.toolbar = nil
+      }
+      try? await Task.sleep(for: .seconds(1))
       let list = try! String(contentsOf: folder.appending(path: "list.txt"), encoding: .utf8)
       for line in list.split(separator: "\n") {
         let parts = line.split(separator: " ").map(String.init)
@@ -226,8 +233,9 @@ struct Runner: View {
         try? await Task.sleep(for: .milliseconds(200))
         window?.overrideUserInterfaceStyle = next.scheme == "dark" ? .dark : .light
         shot = next
-        try? await Task.sleep(for: .milliseconds(2300))
+        try? await Task.sleep(for: .milliseconds(1300))
         capture(to: folder.appending(path: "\(next.file).jpg"))
+        print(next.file, window?.bounds.size ?? .zero, Date.now)
       }
       try? Data().write(to: folder.appending(path: "done"))
     }
@@ -240,7 +248,7 @@ struct Runner: View {
   private func capture(to url: URL) {
     guard let window else { return }
     let format = UIGraphicsImageRendererFormat()
-    format.scale = 1.4
+    format.scale = 1.5
     let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
       window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
     }
