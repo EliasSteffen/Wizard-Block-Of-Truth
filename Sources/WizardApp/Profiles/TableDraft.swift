@@ -3,7 +3,7 @@ import Foundation
 import WizardDomain
 #endif
 
-/// Who sits where in a game that is being set up, and who deals first. Seats are in table order.
+/// Who sits where in a game that is being set up (or rearranged), and who deals. Seats are in table order.
 struct TableDraft: Equatable {
   static let allowedPlayerCount = 2...6
 
@@ -29,6 +29,19 @@ struct TableDraft: Equatable {
        let index = game.players.firstIndex(where: { $0.id == firstDealer }) {
       chosenDealerID = seats[(index + 1) % seats.count].id
     }
+  }
+
+  /// The table of a running game, with its own seat ids and the dealer of the open round.
+  init(running game: Game) {
+    self.init(seats: game.players)
+    chosenDealerID = game.currentRound?.dealer
+  }
+
+  /// What turns the table of `game` into this one; `nil` when nothing changed.
+  func arrangeCommand(for game: Game) -> GameCommand? {
+    guard let dealerID, dealerID != game.currentRound?.dealer || seats.map(\.id) != game.players.map(\.id)
+    else { return nil }
+    return .arrangeTable(playerOrder: seats.map(\.id), dealer: dealerID)
   }
 
   var isFull: Bool { seats.count >= Self.allowedPlayerCount.upperBound }

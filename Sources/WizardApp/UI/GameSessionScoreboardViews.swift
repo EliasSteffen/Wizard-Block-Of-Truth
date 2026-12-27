@@ -17,6 +17,8 @@ struct GameSessionScoreboardOptions {
 /// Progress of the game and the numbers everyone asks for: cards, bets so far, dealer.
 struct GameSessionHeaderView: View {
   let game: Game
+  /// Change who deals (host and single-phone games).
+  var onDealerTap: (() -> Void)?
 
   @Environment(\.locale) private var locale
 
@@ -27,11 +29,25 @@ struct GameSessionHeaderView: View {
         HStack(alignment: .top, spacing: 8) {
           fact(value: "\(round.handSize)", titleKey: "UI.GameSession.Header.Cards")
           betsFact(round: round)
-          fact(value: dealerName(of: round), titleKey: "UI.GameSession.Header.Dealer")
+          dealerFact(round: round)
         }
       }
     }
     .accessibilityElement(children: .contain)
+  }
+
+  @ViewBuilder
+  private func dealerFact(round: Round) -> some View {
+    let dealer = fact(value: dealerName(of: round), titleKey: "UI.GameSession.Header.Dealer")
+    if let onDealerTap {
+      Button(action: onDealerTap) {
+        dealer.contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .accessibilityHint("UI.GameSession.ArrangeTable")
+    } else {
+      dealer
+    }
   }
 
   @ViewBuilder

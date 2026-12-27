@@ -24,6 +24,7 @@ struct GameSessionView: View {
     case cloudCard
     case playerHistory(UUID)
     case scoreSheet
+    case tableOrder
     case orb
 
     var id: String {
@@ -38,6 +39,8 @@ struct GameSessionView: View {
         return "history.\(playerId)"
       case .scoreSheet:
         return "scoreSheet"
+      case .tableOrder:
+        return "tableOrder"
       case .orb:
         return "orb"
       }
@@ -189,7 +192,7 @@ struct GameSessionView: View {
 
   private func roundContent(game: Game) -> some View {
     VStack(spacing: 16) {
-      GameSessionHeaderView(game: game)
+      GameSessionHeaderView(game: game, onDealerTap: canArrangeTable(game: game) ? { sheet = .tableOrder } : nil)
 
       if let hostStore = liveHostStore {
         hostSessionStatus(game: game, store: hostStore)
@@ -212,19 +215,35 @@ struct GameSessionView: View {
         }
       }
 
-      if roundEditHandler != nil, game.rounds.contains(where: \.isFinalized) {
-        Button {
-          sheet = .scoreSheet
-        } label: {
-          Label("UI.GameSession.CorrectRounds", systemImage: "pencil")
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(WizardColor.accent)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+      VStack(spacing: 0) {
+        if canArrangeTable(game: game) {
+          correctionButton("UI.GameSession.ArrangeTable", systemImage: "arrow.left.arrow.right") { sheet = .tableOrder }
         }
-        .buttonStyle(.plain)
+        if roundEditHandler != nil, game.rounds.contains(where: \.isFinalized) {
+          correctionButton("UI.GameSession.CorrectRounds", systemImage: "pencil") { sheet = .scoreSheet }
+        }
       }
     }
+  }
+
+  private func correctionButton(
+    _ title: LocalizedStringKey,
+    systemImage: String,
+    action: @escaping () -> Void
+  ) -> some View {
+    Button(action: action) {
+      Label(title, systemImage: systemImage)
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(WizardColor.accent)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+  }
+
+  /// Dealer and seats can change as long as a round is open; whoever may correct rounds may do that too.
+  private func canArrangeTable(game: Game) -> Bool {
+    roundEditHandler != nil && game.currentRound?.isFinalized == false
   }
 
   private func finishedContent(game: Game) -> some View {
@@ -303,6 +322,8 @@ struct GameSessionView: View {
       PlayerRoundHistorySheet(game: game, playerId: playerId, applyRoundEdit: roundEditHandler)
     case .scoreSheet:
       ScoreSheetView(game: game, applyRoundEdit: roundEditHandler)
+    case .tableOrder:
+      TableOrderView(game: game) { saveInline($0) }
     case .orb:
       if let forecast {
         OrbForecastSheet(game: game, forecast: forecast)

@@ -2733,6 +2733,22 @@
         }
       }
     },
+    "UI.GameSession.ArrangeTable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geber und Sitzreihenfolge ändern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change dealer and seating order"
+          }
+        }
+      }
+    },
     "UI.GameSession.Bomb.Detail" : {
       "localizations" : {
         "de" : {
@@ -8480,6 +8496,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rulebook"
+          }
+        }
+      }
+    },
+    "UI.TableOrder.Hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe an, wer diese Runde gibt. Reihenfolge ändern: gedrückt halten und ziehen. Gilt ab dieser Runde."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap whoever deals this round. To change the order, hold a player and drag. Applies from this round on."
+          }
+        }
+      }
+    },
+    "UI.TableOrder.Save" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tisch speichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save the table"
+          }
+        }
+      }
+    },
+    "UI.TableOrder.Seat.Deals" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gibt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deals"
+          }
+        }
+      }
+    },
+    "UI.TableOrder.Seat.Deals.Action" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gibt diese Runde"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deals this round"
+          }
+        }
+      }
+    },
+    "UI.TableOrder.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tisch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Table"
           }
         }
       }

@@ -133,7 +133,7 @@ struct NewGameView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
         } else {
-          SeatTableView(table: $table, isMultiPhone: isMultiPhone)
+          SeatTableView(table: $table, purpose: isMultiPhone ? .newMultiPhoneGame : .newGame)
         }
       }
       .wizardCard(padding: 14)

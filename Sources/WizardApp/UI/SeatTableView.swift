@@ -6,10 +6,18 @@ import WizardDomain
 import UIKit
 #endif
 
-/// The people at the table of a new game. Tap a seat for its actions; touch and hold it to drag it to another place.
+/// The people at the table. Tap a seat for its actions; touch and hold it to drag it to another place.
 struct SeatTableView: View {
+  enum Purpose {
+    case newGame
+    /// Several phones: the dealer is picked in the lobby.
+    case newMultiPhoneGame
+    /// A game that is being played: nobody comes or goes, and the dealer is the one of the open round.
+    case runningGame
+  }
+
   @Binding var table: TableDraft
-  let isMultiPhone: Bool
+  let purpose: Purpose
 
   /// The seat that follows the finger. Its place in the grid stays empty until it lands.
   private struct Drag: Equatable {
@@ -89,8 +97,10 @@ struct SeatTableView: View {
 
   @ViewBuilder
   private func seatActions(_ seat: Player) -> some View {
-    if !isMultiPhone, seat.id != table.dealerID {
-      Button("UI.NewGame.Seat.DealsFirst.Action") { table.setDealer(seat.id) }
+    if purpose != .newMultiPhoneGame, seat.id != table.dealerID {
+      Button(purpose == .runningGame ? "UI.TableOrder.Seat.Deals.Action" : "UI.NewGame.Seat.DealsFirst.Action") {
+        table.setDealer(seat.id)
+      }
     }
     if table.canMove(seat.id, by: -1) {
       Button("UI.NewGame.Seat.Earlier") { table.move(seat.id, by: -1) }
@@ -98,12 +108,14 @@ struct SeatTableView: View {
     if table.canMove(seat.id, by: 1) {
       Button("UI.NewGame.Seat.Later") { table.move(seat.id, by: 1) }
     }
-    Button("UI.NewGame.Seat.Remove", role: .destructive) { table.remove(seat.id) }
+    if purpose != .runningGame {
+      Button("UI.NewGame.Seat.Remove", role: .destructive) { table.remove(seat.id) }
+    }
     Button("UI.Common.Cancel", role: .cancel) {}
   }
 
   private func seatLabel(_ seat: Player, number: Int) -> some View {
-    let isDealer = !isMultiPhone && seat.id == table.dealerID
+    let isDealer = purpose != .newMultiPhoneGame && seat.id == table.dealerID
     return VStack(spacing: 4) {
       if table.openSeatIDs.contains(seat.id) {
         emptyHexagon(WizardColor.muted)
@@ -114,16 +126,18 @@ struct SeatTableView: View {
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(WizardColor.text)
         .lineLimit(1)
-      Text(
-        verbatim: isDealer
-          ? AppText.string("UI.NewGame.Seat.DealsFirst", fallback: "deals first")
-          : AppText.format("UI.NewGame.Seat.Number", fallback: "seat %lld", number)
-      )
+      Text(verbatim: isDealer ? dealerText : AppText.format("UI.NewGame.Seat.Number", fallback: "seat %lld", number))
       .font(.caption)
       .foregroundStyle(WizardColor.muted)
       .lineLimit(1)
     }
     .frame(maxWidth: .infinity)
+  }
+
+  private var dealerText: String {
+    purpose == .runningGame
+      ? AppText.string("UI.TableOrder.Seat.Deals", fallback: "deals")
+      : AppText.string("UI.NewGame.Seat.DealsFirst", fallback: "deals first")
   }
 
   private func emptyHexagon(_ color: Color) -> some View {
