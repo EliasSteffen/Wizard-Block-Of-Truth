@@ -1,0 +1,51 @@
+# Temporary: fetches the live store texts from App Store Connect once (read-only) and commits them to this branch
+name: Download store texts (temporary)
+
+on:
+  push:
+    branches: [claude/great-ptolemy-r26t0j]
+    paths: ['.github/workflows/tmp-download-metadata.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: EliasSteffen/App-Store-App-Release-Template
+          ref: cc661107d91554ca1b9df5fe502eacdd50668d0b
+          path: .pipeline
+          persist-credentials: false
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+          working-directory: .pipeline
+      - name: Download (fastlane download_metadata)
+        run: .pipeline/bin/fastlane download_metadata live:true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          LC_ALL: en_US.UTF-8
+          LANG: en_US.UTF-8
+      - name: Commit the texts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf fastlane/metadata/review_information fastlane/metadata/trade_representative_contact_information
+          git add fastlane
+          git status --short
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m "Fetch the live store texts from App Store Connect"
+          gh auth setup-git
+          git push origin "HEAD:$GITHUB_REF_NAME"
