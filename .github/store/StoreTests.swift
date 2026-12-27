@@ -48,14 +48,19 @@ final class StoreTests: XCTestCase {
     sleep(2)
   }
 
+  /// Until the tab bar is back.
   func back() {
-    app.navigationBars.buttons.element(boundBy: 0).tap()
-    sleep(2)
+    let players = app.buttons[text("Spieler", "Players")].firstMatch
+    for _ in 0..<4 {
+      app.navigationBars.buttons.element(boundBy: 0).tap()
+      if players.waitForExistence(timeout: 8) { break }
+    }
+    sleep(3)
   }
 
   func tour() {
     continueAfterFailure = true
-    for scheme in ["dark", "light"] {
+    for scheme in ["dark"] {
       start(scheme)
       shoot("games-\(scheme)")
       tap("Weiterspielen", "Continue")
@@ -79,18 +84,20 @@ final class StoreTests: XCTestCase {
       shoot("players-\(scheme)")
       tap("Nora", "Nora")
       shoot("profile-\(scheme)")
-      back()
       tab("Regelbuch", "Rulebook")
       shoot("rulebook-\(scheme)")
-      app.terminate()
-      start(scheme, screen: "guest")
-      sleep(2)
-      app.buttons.matching(NSPredicate(format: "label == '1'")).firstMatch.tap()
-      shoot("guest-\(scheme)")
-      app.terminate()
     }
   }
 
+  func guest() {
+    continueAfterFailure = true
+    start("light", screen: "guest")
+    app.buttons.matching(NSPredicate(format: "label == '1'")).firstMatch.tap()
+    shoot("guest-light")
+  }
+
+  func testGermanGuest() { german = true; guest() }
+  func testEnglishGuest() { german = false; guest() }
   func testGerman() { german = true; tour() }
   func testEnglish() { german = false; tour() }
 }
