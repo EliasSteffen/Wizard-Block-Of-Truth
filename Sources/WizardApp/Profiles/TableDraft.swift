@@ -108,4 +108,10 @@ struct TableDraft: Equatable {
     chosenDealerID = dealerID
     seats.insert(seats.remove(at: index), at: index + offset)
   }
+
+  /// Takes the place of the seat at `index`; the ones in between move up.
+  mutating func move(_ seatID: UUID, toSeatAt index: Int) {
+    guard let current = seats.firstIndex(where: { $0.id == seatID }) else { return }
+    move(seatID, by: index - current)
+  }
 }

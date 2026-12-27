@@ -82,6 +82,7 @@ struct PlayersView: View {
       }
       .wizardBackground()
       .navigationTitle("UI.Tab.Players")
+      .toolbarTitleDisplayMode(.inlineLarge)
       .navigationDestination(for: UUID.self) { PlayerProfileView(profileId: $0) }
       .toolbar {
         ToolbarItem(placement: .primaryAction) {

@@ -109,6 +109,8 @@
 		000000000000000000001323 /* ValueEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002323 /* ValueEntryView.swift */; };
 		000000000000000000001324 /* BettingHabits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002324 /* BettingHabits.swift */; };
 		000000000000000000001325 /* GameForecast.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002325 /* GameForecast.swift */; };
+		000000000000000000001326 /* SeatGridLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002326 /* SeatGridLayout.swift */; };
+		000000000000000000001327 /* SeatTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002327 /* SeatTableView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -216,6 +218,8 @@
 		000000000000000000002323 /* ValueEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ValueEntryView.swift; path = Sources/WizardApp/UI/ValueEntryView.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000002324 /* BettingHabits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BettingHabits.swift; path = Sources/WizardDomain/Statistics/BettingHabits.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000002325 /* GameForecast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameForecast.swift; path = Sources/WizardDomain/Statistics/GameForecast.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002326 /* SeatGridLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SeatGridLayout.swift; path = Sources/WizardApp/Profiles/SeatGridLayout.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002327 /* SeatTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SeatTableView.swift; path = Sources/WizardApp/UI/SeatTableView.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -351,6 +355,7 @@
 				00000000000000000000231E /* SealedBetsView.swift */,
 				000000000000000000000414 /* Theme */,
 				000000000000000000002323 /* ValueEntryView.swift */,
+				000000000000000000002327 /* SeatTableView.swift */,
 			);
 			name = UI;
 			sourceTree = "<group>";
@@ -432,6 +437,7 @@
 				000000000000000000002303 /* TableDraft.swift */,
 				000000000000000000002310 /* ProfileDirectory.swift */,
 				000000000000000000002311 /* ProfileLibrary.swift */,
+				000000000000000000002326 /* SeatGridLayout.swift */,
 			);
 			name = Profiles;
 			sourceTree = "<group>";
@@ -637,6 +643,8 @@
 				000000000000000000001323 /* ValueEntryView.swift in Sources */,
 				000000000000000000001324 /* BettingHabits.swift in Sources */,
 				000000000000000000001325 /* GameForecast.swift in Sources */,
+				000000000000000000001326 /* SeatGridLayout.swift in Sources */,
+				000000000000000000001327 /* SeatTableView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

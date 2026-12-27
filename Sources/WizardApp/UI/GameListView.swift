@@ -29,6 +29,7 @@ struct GameListView: View {
     NavigationStack(path: $path) {
       gamesList
         .navigationTitle("UI.GameList.NavigationTitle")
+        .toolbarTitleDisplayMode(.inlineLarge)
         .navigationDestination(for: UUID.self) { id in
           GameSessionContainerView(gameId: id)
             // "Same table again" swaps the game in place: nothing of the finished one may stay.

@@ -55,6 +55,7 @@ struct RulebookView: View {
       }
       .wizardBackground()
       .navigationTitle("UI.Tab.Rulebook")
+      .toolbarTitleDisplayMode(.inlineLarge)
     }
   }
 

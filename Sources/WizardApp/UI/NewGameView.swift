@@ -133,22 +133,17 @@ struct NewGameView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
         } else {
-          LazyVGrid(
-            columns: Array(
-              repeating: GridItem(.flexible(), spacing: 4),
-              count: table.seats.count > 4 ? 3 : max(2, table.seats.count)
-            ),
-            spacing: 14
-          ) {
-            ForEach(Array(table.seats.enumerated()), id: \.element.id) { index, seat in
-              seatMenu(seat, number: index + 1)
-            }
-          }
+          SeatTableView(table: $table, isMultiPhone: isMultiPhone)
         }
       }
       .wizardCard(padding: 14)
-      .animation(.snappy, value: table)
+      .animation(.snappy, value: table.seats.count)
 
+      if table.seats.count > 1 {
+        Text("UI.NewGame.Table.DragHint")
+          .font(.footnote)
+          .foregroundStyle(WizardColor.muted)
+      }
       if !table.isFull {
         playerChips
         guestField
@@ -159,67 +154,6 @@ struct NewGameView: View {
           .foregroundStyle(WizardColor.muted)
       }
     }
-  }
-
-  private func seatMenu(_ seat: Player, number: Int) -> some View {
-    let isOpenSeat = table.openSeatIDs.contains(seat.id)
-    let isDealer = !isMultiPhone && seat.id == table.dealerID
-    let title = isOpenSeat
-      ? AppText.string("UI.NewGame.Seat.Open", fallback: "Open seat")
-      : seat.name
-    return Menu {
-      if !isMultiPhone, !isDealer {
-        Button {
-          table.setDealer(seat.id)
-        } label: {
-          Label("UI.NewGame.Seat.DealsFirst.Action", systemImage: "rectangle.portrait.on.rectangle.portrait")
-        }
-      }
-      if table.canMove(seat.id, by: -1) {
-        Button {
-          table.move(seat.id, by: -1)
-        } label: {
-          Label("UI.NewGame.Seat.Earlier", systemImage: "arrow.backward")
-        }
-      }
-      if table.canMove(seat.id, by: 1) {
-        Button {
-          table.move(seat.id, by: 1)
-        } label: {
-          Label("UI.NewGame.Seat.Later", systemImage: "arrow.forward")
-        }
-      }
-      Button(role: .destructive) {
-        table.remove(seat.id)
-      } label: {
-        Label("UI.NewGame.Seat.Remove", systemImage: "minus.circle")
-      }
-    } label: {
-      VStack(spacing: 4) {
-        if isOpenSeat {
-          HexagonShape()
-            .strokeBorder(WizardColor.muted, style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
-            .frame(width: 56, height: 56 * 1.12)
-        } else {
-          PlayerBadge(player: seat, players: table.seats, size: 56, isDealer: isDealer)
-        }
-        Text(verbatim: title)
-          .font(.subheadline.weight(.semibold))
-          .foregroundStyle(WizardColor.text)
-          .lineLimit(1)
-        Text(
-          verbatim: isDealer
-            ? AppText.string("UI.NewGame.Seat.DealsFirst", fallback: "deals first")
-            : AppText.format("UI.NewGame.Seat.Number", fallback: "seat %lld", number)
-        )
-        .font(.caption)
-        .foregroundStyle(WizardColor.muted)
-      }
-      .frame(maxWidth: .infinity)
-      .contentShape(Rectangle())
-    }
-    .buttonStyle(.plain)
-    .accessibilityHint("UI.NewGame.Seat.AccessibilityHint")
   }
 
   /// People to seat, the ones who play most first.
