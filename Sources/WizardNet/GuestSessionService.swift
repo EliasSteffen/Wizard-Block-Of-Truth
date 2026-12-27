@@ -371,7 +371,7 @@ public final class GuestSessionService {
   private func helloReplyTimedOut() {
     helloTimerTask = nil
     guard awaitingHandshake, tracksConnection else { return }
-    guestLog.error("Host did not answer hello (older app version or not a v2 host?)")
+    guestLog.error("Host did not answer hello (older app version?)")
     tracksConnection = false
     transport.disconnect()
     attemptFailed(.hostIncompatibleOrUnreachable)

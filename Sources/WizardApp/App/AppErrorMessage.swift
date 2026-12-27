@@ -155,6 +155,12 @@ enum AppErrorMessage {
           languageCode: languageCode,
           fallback: "Sum of all Bets is not allowed to be equal to the hand size"
         )
+      case .leadingDealerMayNotEvenBets:
+        return AppLocalization.string(
+          "Domain.Constraint.Game.LeadingDealerMayNotEvenBets.Title",
+          languageCode: languageCode,
+          fallback: "A dealer who leads alone may not make the bets come out even"
+        )
       }
     case .round(let roundConstraint):
       switch roundConstraint {

@@ -354,11 +354,14 @@ final class GameFlowTests: XCTestCase {
     let encoded = try JSONEncoder().encode(original)
     var json = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
     json.removeValue(forKey: "playWithSpecialCards")
+    // Such old files don't know single special cards either.
+    json.removeValue(forKey: "specialCards")
 
     let legacyData = try JSONSerialization.data(withJSONObject: json, options: [])
     let decoded = try JSONDecoder().decode(Game.self, from: legacyData)
 
     XCTAssertTrue(decoded.playWithSpecialCards)
+    XCTAssertEqual(decoded.specialCards, SpecialCard.edition25)
   }
 
   func testTotalRoundsPlannedMatchesPlayerCountTable() throws {

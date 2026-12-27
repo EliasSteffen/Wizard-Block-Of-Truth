@@ -45,6 +45,8 @@ struct GuestEntryContext: Equatable {
   /// A bet the guest may not choose because the bets would add up to the hand size (bet-sum rule). Only known
   /// when every other bet is in; the host enforces the rule anyway.
   var forbiddenBet: Int?
+  /// Canadian rule: the guest is the dealer, leads alone and has to wait for every other bet.
+  var mustBetLast: Bool = false
 
   var valueRange: ClosedRange<Int> { 0...max(0, handSize) }
 
@@ -84,7 +86,8 @@ enum GuestEntryPhaseResolver {
       phase: phase(game: game, guestPlayerID: guestPlayerID),
       ownBet: entry?.bet,
       ownGot: entry?.got,
-      forbiddenBet: forbiddenBet(game: game, guestPlayerID: guestPlayerID)
+      forbiddenBet: forbiddenBet(game: game, guestPlayerID: guestPlayerID),
+      mustBetLast: CommandAuthorizer.mustBetLast(guestPlayerID, in: game, roundIndex: game.currentRoundIndex)
     )
   }
 
@@ -121,19 +124,10 @@ enum GuestEntryPhaseResolver {
     return CommandAuthorizer.guestCommandRejection(command, guestPlayerId: guestPlayerID, game: game) == nil
   }
 
-  /// The bet that would make the bet sum equal the hand size, when the guest is the last one to bet and the
-  /// bet-sum rule applies to this round (not after a Cloud card). `nil` otherwise.
+  /// The bet that would make the bets come out even, when the guest is the last one to bet and a bet-sum rule
+  /// applies to this round (not after a Cloud card). `nil` otherwise.
   static func forbiddenBet(game: Game, guestPlayerID: UUID) -> Int? {
-    guard let round = game.currentRound, !round.isFinalized, !round.cloudCardResolved else { return nil }
-    let constraints = CommandAuthorizer.applicableGameConstraints(for: game, roundIndex: game.currentRoundIndex)
-    guard constraints.contains(.betSumNotEqualHandSize) else { return nil }
-    var othersSum = 0
-    for (playerId, entry) in round.entries where playerId != guestPlayerID {
-      guard let bet = entry.bet else { return nil }
-      othersSum += bet
-    }
-    let forbidden = round.handSize - othersSum
-    return (0...round.handSize).contains(forbidden) ? forbidden : nil
+    game.forbiddenBet(for: guestPlayerID, inRoundAt: game.currentRoundIndex)
   }
 
   /// Where the stepper starts (L8): the own value when correcting it; for a first won-tricks entry the own bet
@@ -150,8 +144,6 @@ enum GuestEntryPhaseResolver {
   }
 
   static func isGameFinished(_ game: Game) -> Bool {
-    guard !game.rounds.isEmpty else { return false }
-    guard game.rounds.count >= game.totalRoundsPlanned else { return false }
-    return game.rounds.last?.isFinalized == true
+    game.isFinished
   }
 }

@@ -76,6 +76,17 @@
 		000000000000000000000170 /* MultiPhoneHostRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000270 /* MultiPhoneHostRules.swift */; };
 		000000000000000000000171 /* HostSessionStatusViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000271 /* HostSessionStatusViews.swift */; };
 		000000000000000000000133 /* GameSessionMultiplayerToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000233 /* GameSessionMultiplayerToolbar.swift */; };
+		000000000000000000001301 /* PlayerAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002301 /* PlayerAppearance.swift */; };
+		000000000000000000001302 /* ProfileLinking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002302 /* ProfileLinking.swift */; };
+		000000000000000000001303 /* TableDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002303 /* TableDraft.swift */; };
+		000000000000000000001304 /* ValueEntryFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002304 /* ValueEntryFlow.swift */; };
+		000000000000000000001305 /* GameLength.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002305 /* GameLength.swift */; };
+		000000000000000000001306 /* GameRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002306 /* GameRules.swift */; };
+		000000000000000000001307 /* SpecialCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002307 /* SpecialCard.swift */; };
+		000000000000000000001308 /* GameStandings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002308 /* GameStandings.swift */; };
+		000000000000000000001309 /* PlayerStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000002309 /* PlayerStatistics.swift */; };
+		00000000000000000000130A /* GrenzeGotisch-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000230A /* GrenzeGotisch-OFL.txt */; };
+		00000000000000000000130B /* GrenzeGotischLining-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000230B /* GrenzeGotischLining-SemiBold.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -150,6 +161,17 @@
 		000000000000000000000271 /* HostSessionStatusViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HostSessionStatusViews.swift; path = Sources/WizardApp/UI/HostSessionStatusViews.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000000233 /* GameSessionMultiplayerToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameSessionMultiplayerToolbar.swift; path = Sources/WizardApp/UI/GameSessionMultiplayerToolbar.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000000235 /* GameSessionScoreboardViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameSessionScoreboardViews.swift; path = Sources/WizardApp/UI/GameSessionScoreboardViews.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002301 /* PlayerAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerAppearance.swift; path = Sources/WizardApp/Profiles/PlayerAppearance.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002302 /* ProfileLinking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProfileLinking.swift; path = Sources/WizardApp/Profiles/ProfileLinking.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002303 /* TableDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TableDraft.swift; path = Sources/WizardApp/Profiles/TableDraft.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002304 /* ValueEntryFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ValueEntryFlow.swift; path = Sources/WizardApp/UI/ValueEntryFlow.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002305 /* GameLength.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameLength.swift; path = Sources/WizardDomain/Rules/GameLength.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002306 /* GameRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameRules.swift; path = Sources/WizardDomain/Rules/GameRules.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002307 /* SpecialCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SpecialCard.swift; path = Sources/WizardDomain/Rules/SpecialCard.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002308 /* GameStandings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameStandings.swift; path = Sources/WizardDomain/Statistics/GameStandings.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000002309 /* PlayerStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerStatistics.swift; path = Sources/WizardDomain/Statistics/PlayerStatistics.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000230A /* GrenzeGotisch-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = GrenzeGotisch-OFL.txt; path = Wizard-Block-Of-Truth/Fonts/GrenzeGotisch-OFL.txt; sourceTree = SOURCE_ROOT; };
+		00000000000000000000230B /* GrenzeGotischLining-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = GrenzeGotischLining-SemiBold.ttf; path = Wizard-Block-Of-Truth/Fonts/GrenzeGotischLining-SemiBold.ttf; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -185,6 +207,8 @@
 				000000000000000000000405 /* Persistence */,
 				000000000000000000000412 /* Multiplayer */,
 				000000000000000000000406 /* UI */,
+				000000000000000000000416 /* Profiles */,
+				000000000000000000000415 /* Fonts */,
 			);
 			path = "Wizard-Block-Of-Truth";
 			sourceTree = "<group>";
@@ -197,6 +221,7 @@
 				000000000000000000000409 /* Rules */,
 				000000000000000000000410 /* Support */,
 				000000000000000000000234 /* PlayerNaming.swift */,
+				000000000000000000000413 /* Statistics */,
 			);
 			name = WizardDomain;
 			sourceTree = "<group>";
@@ -266,6 +291,7 @@
 				000000000000000000000271 /* HostSessionStatusViews.swift */,
 				000000000000000000000233 /* GameSessionMultiplayerToolbar.swift */,
 				000000000000000000000235 /* GameSessionScoreboardViews.swift */,
+				000000000000000000002304 /* ValueEntryFlow.swift */,
 			);
 			name = UI;
 			sourceTree = "<group>";
@@ -294,6 +320,9 @@
 			children = (
 				000000000000000000000214 /* Constraints.swift */,
 				000000000000000000000215 /* Rules.swift */,
+				000000000000000000002305 /* GameLength.swift */,
+				000000000000000000002306 /* GameRules.swift */,
+				000000000000000000002307 /* SpecialCard.swift */,
 			);
 			name = Rules;
 			sourceTree = "<group>";
@@ -334,6 +363,34 @@
 				000000000000000000000230 /* SavedGuestSession.swift */,
 			);
 			name = Multiplayer;
+			sourceTree = "<group>";
+		};
+		000000000000000000000416 /* Profiles */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000002301 /* PlayerAppearance.swift */,
+				000000000000000000002302 /* ProfileLinking.swift */,
+				000000000000000000002303 /* TableDraft.swift */,
+			);
+			name = Profiles;
+			sourceTree = "<group>";
+		};
+		000000000000000000000413 /* Statistics */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000002308 /* GameStandings.swift */,
+				000000000000000000002309 /* PlayerStatistics.swift */,
+			);
+			name = Statistics;
+			sourceTree = "<group>";
+		};
+		000000000000000000000415 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				00000000000000000000230A /* GrenzeGotisch-OFL.txt */,
+				00000000000000000000230B /* GrenzeGotischLining-SemiBold.ttf */,
+			);
+			name = Fonts;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -397,6 +454,8 @@
 				000000000000000000000117 /* Assets.xcassets in Resources */,
 				000000000000000000000118 /* Localizable.xcstrings in Resources */,
 				00000000000000000000018F /* InfoPlist.xcstrings in Resources */,
+				00000000000000000000130A /* GrenzeGotisch-OFL.txt in Resources */,
+				00000000000000000000130B /* GrenzeGotischLining-SemiBold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -473,6 +532,15 @@
 				000000000000000000000115 /* Rules.swift in Sources */,
 				000000000000000000000116 /* Errors.swift in Sources */,
 				000000000000000000000134 /* PlayerNaming.swift in Sources */,
+				000000000000000000001301 /* PlayerAppearance.swift in Sources */,
+				000000000000000000001302 /* ProfileLinking.swift in Sources */,
+				000000000000000000001303 /* TableDraft.swift in Sources */,
+				000000000000000000001304 /* ValueEntryFlow.swift in Sources */,
+				000000000000000000001305 /* GameLength.swift in Sources */,
+				000000000000000000001306 /* GameRules.swift in Sources */,
+				000000000000000000001307 /* SpecialCard.swift in Sources */,
+				000000000000000000001308 /* GameStandings.swift in Sources */,
+				000000000000000000001309 /* PlayerStatistics.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -98,9 +98,9 @@ final class FrameDecoderTests: XCTestCase {
 }
 
 final class WireProtocolTests: XCTestCase {
-  func testCurrentVersionIsTwo() {
-    XCTAssertEqual(WireProtocolVersion.current, 2)
-    XCTAssertEqual(WireEnvelope(payload: .ping(PingMessage(nonce: 1))).version, 2)
+  func testCurrentVersionIsThree() {
+    XCTAssertEqual(WireProtocolVersion.current, 3)
+    XCTAssertEqual(WireEnvelope(payload: .ping(PingMessage(nonce: 1))).version, 3)
   }
 
   /// Exhaustive on purpose: a new payload case must get a round-trip sample here.

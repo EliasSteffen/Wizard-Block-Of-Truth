@@ -126,6 +126,38 @@
         }
       }
     },
+    "Domain.Constraint.Game.LeadingDealerMayNotEvenBets.Failure" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Geber führt alleine: Die Ansagen dürfen durch die letzte Ansage nicht aufgehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The dealer leads alone and may not make the bets add up to the hand size."
+          }
+        }
+      }
+    },
+    "Domain.Constraint.Game.LeadingDealerMayNotEvenBets.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein alleine führender Geber darf die Ansagen nicht aufgehen lassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A dealer who leads alone may not make the bets come out even"
+          }
+        }
+      }
+    },
     "Domain.Constraint.Round.GotSumEqualsHandSize.Failure" : {
       "extractionState" : "stale",
       "localizations" : {

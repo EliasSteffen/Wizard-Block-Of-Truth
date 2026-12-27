@@ -6,12 +6,17 @@ public enum GameMode: String, Codable, Sendable {
 }
 
 public struct Player: Hashable, Codable, Sendable {
+  /// The seat in this game (not the person: see `profileId`).
   public var id: UUID
   public var name: String
+  /// The player profile (a known person across games) sitting here; `nil` for a one-off name. Profiles live on the
+  /// device that created the game, so other devices treat unknown ids like `nil`.
+  public var profileId: UUID?
 
-  public init(id: UUID, name: String) {
+  public init(id: UUID, name: String, profileId: UUID? = nil) {
     self.id = id
     self.name = name
+    self.profileId = profileId
   }
 }
 
@@ -96,6 +101,14 @@ extension Round: Codable {
 }
 
 extension Round {
+  public var areAllBetsPlaced: Bool {
+    entries.values.allSatisfy { $0.bet != nil }
+  }
+
+  public var areAllTricksEntered: Bool {
+    entries.values.allSatisfy { $0.got != nil }
+  }
+
   /// Whether the Bomb was played in this round: the stored `bombPlayed` flag, or—for finalized rounds saved before
   /// that flag existed—inferred from the won tricks (sum == `handSize - 1`, which finalize only accepts with the Bomb).
   public var inferredBombPlayed: Bool {
