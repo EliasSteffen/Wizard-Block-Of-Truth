@@ -19,9 +19,10 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
+          sed -i '' -e 's/SUPPORTS_MACCATALYST = NO/SUPPORTS_MACCATALYST = YES/' -e 's/TARGETED_DEVICE_FAMILY = 1;/TARGETED_DEVICE_FAMILY = "1,2";/' Wizard-Block-Of-Truth.xcodeproj/project.pbxproj
           xcodebuild -project Wizard-Block-Of-Truth.xcodeproj -scheme "Wizard Block of Truth" -configuration Debug \
             -destination 'platform=macOS,variant=Mac Catalyst' -derivedDataPath build \
-            SUPPORTS_MACCATALYST=YES ARCHS=arm64 CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO -quiet build
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO -quiet build
       - name: Shoot
         timeout-minutes: 6
         run: bash .github/shots/shoot.sh

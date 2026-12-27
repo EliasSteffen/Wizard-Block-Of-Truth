@@ -10,3 +10,4 @@ say "finished: $(ls "$SHOTS" | grep -c jpg) pictures"; kill $PID 2>/dev/null
 tail -c 3000 app.log
 if [ ! -f "$SHOTS/done" ]; then sleep 3; F=$(ls -t ~/Library/Logs/DiagnosticReports/* 2>/dev/null | head -1); echo "$F"; head -c 7000 "$F"; fi
 for f in "$SHOTS"/*.jpg; do base64 -i "$f" | fold -w 4000 | sed "s#^#IMG $(basename "$f") #"; done
+# catalyst
