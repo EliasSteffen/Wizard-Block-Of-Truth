@@ -14,256 +14,302 @@ struct GameSessionScoreboardOptions {
   static let readOnly = GameSessionScoreboardOptions()
 }
 
+/// Progress of the game and the numbers everyone asks for: cards, bets so far, dealer.
 struct GameSessionHeaderView: View {
   let game: Game
+  /// Change who deals (host and single-phone games).
+  var onDealerTap: (() -> Void)?
+  /// Note the trump (host and single-phone games). Everyone else sees it once it is noted.
+  var onTrumpTap: (() -> Void)?
+
+  @Environment(\.locale) private var locale
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
-    let round = game.currentRound
-    let players = game.players
-    let roundText = GameSessionScoreboardMetrics.roundProgressText(for: game)
-    let betsText = GameSessionScoreboardMetrics.betsProgressText(for: game)
-    let dealerName: String = {
-      guard let dealerId = round?.dealer,
-            let dealer = players.first(where: { $0.id == dealerId }) else {
-        return String(localized: "UI.Common.EmptyValue", defaultValue: "—")
+    VStack(spacing: 12) {
+      RoundMarks(finished: game.rounds.filter(\.isFinalized).count, total: game.totalRoundsPlanned)
+      if let round = game.currentRound {
+        if dynamicTypeSize.isAccessibilitySize {
+          LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) { facts(round: round) }
+        } else {
+          HStack(alignment: .top, spacing: 8) { facts(round: round) }
+        }
       }
-      return dealer.name
-    }()
+    }
+    .accessibilityElement(children: .contain)
+  }
 
-    VStack(alignment: .center, spacing: 8) {
-      HStack(spacing: 8) {
-        Spacer(minLength: 0)
-        Text("UI.GameSession.Header.Dealer")
-          .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
-        Text(dealerName)
-          .font(.headline.weight(.semibold))
+  @ViewBuilder
+  private func facts(round: Round) -> some View {
+    fact(value: "\(round.handSize)", titleKey: "UI.GameSession.Header.Cards")
+    betsFact(round: round)
+    dealerFact(round: round)
+    trumpFact(round: round)
+  }
+
+  @ViewBuilder
+  private func trumpFact(round: Round) -> some View {
+    if let onTrumpTap {
+      Button(action: onTrumpTap) {
+        trumpValue(round.trump).contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+    } else if round.trump != nil {
+      trumpValue(round.trump)
+    }
+  }
+
+  private func trumpValue(_ trump: Trump?) -> some View {
+    fact(
+      value: trump?.name ?? AppText.string("UI.Trump.Choose", fallback: "choose"),
+      titleKey: "UI.GameSession.Header.Trump",
+      color: trump == nil ? WizardColor.accent : WizardColor.text,
+      trump: trump
+    )
+  }
+
+  @ViewBuilder
+  private func dealerFact(round: Round) -> some View {
+    let dealer = fact(value: dealerName(of: round), titleKey: "UI.GameSession.Header.Dealer")
+    if let onDealerTap {
+      Button(action: onDealerTap) {
+        dealer.contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .accessibilityHint("UI.GameSession.ArrangeTable")
+    } else {
+      dealer
+    }
+  }
+
+  @ViewBuilder
+  private func betsFact(round: Round) -> some View {
+    if game.areBetsRevealed(inRoundAt: game.currentRoundIndex) {
+      fact(
+        value: GameSessionScoreboardMetrics.progressText(
+          round.entries.values.reduce(0) { $0 + ($1.bet ?? 0) },
+          of: round.handSize
+        ),
+        titleKey: "UI.GameSession.Header.Bets"
+      )
+    } else {
+      fact(
+        value: GameSessionScoreboardMetrics.progressText(
+          round.entries.values.filter { $0.bet != nil }.count,
+          of: game.players.count
+        ),
+        titleKey: "UI.GameSession.Header.SealedBets"
+      )
+    }
+  }
+
+  private func fact(
+    value: String,
+    titleKey: LocalizedStringKey,
+    color: Color = WizardColor.text,
+    trump: Trump? = nil
+  ) -> some View {
+    VStack(spacing: 2) {
+      HStack(spacing: 5) {
+        if let trump {
+          TrumpMark(trump: trump, size: 14)
+            .accessibilityHidden(true)
+        }
+        Text(verbatim: value)
+          .font(WizardFont.section)
+          .foregroundStyle(color)
           .lineLimit(1)
-          .truncationMode(.tail)
-        Spacer(minLength: 0)
+          .minimumScaleFactor(0.6)
       }
-
-      HStack(spacing: 10) {
-        Spacer(minLength: 0)
-        Text("UI.GameSession.Header.Round")
-          .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
-        Text(verbatim: roundText)
-          .font(.headline.weight(.semibold).monospacedDigit())
-
-        Text("UI.GameSession.Header.Separator")
-          .foregroundStyle(.secondary.opacity(0.7))
-
-        Text("UI.GameSession.Header.Bets")
-          .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
-        Text(verbatim: betsText)
-          .font(.headline.weight(.semibold).monospacedDigit())
-
-        Spacer(minLength: 0)
-      }
+      Text(titleKey)
+        .font(.caption)
+        .foregroundStyle(WizardColor.muted)
+        .multilineTextAlignment(.center)
     }
-    .frame(maxWidth: .infinity, alignment: .center)
-    .padding(.horizontal, 14)
-    .padding(.vertical, 12)
-    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-    .overlay {
-      RoundedRectangle(cornerRadius: 18, style: .continuous)
-        .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
-    }
+    .frame(maxWidth: .infinity)
+    .accessibilityElement(children: .combine)
+  }
+
+  private func dealerName(of round: Round) -> String {
+    game.players.first { $0.id == round.dealer }?.name
+      ?? AppText.string("UI.Common.EmptyValue", fallback: "—")
   }
 }
 
+/// Everyone's place, score and values of the open round, best first.
 struct GameSessionScoreboardView: View {
   let game: Game
   let totals: [UUID: Int]
   var options: GameSessionScoreboardOptions = .readOnly
 
-  private let sparklineMinWidth: CGFloat = 90
+  @Environment(\.locale) private var locale
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
-    let placeDeltas = GameSessionScoreboardMetrics.placeDeltasComparedToPreviousRound(in: game)
-    let histories = GameSessionScoreboardMetrics.scoreHistoryByPlayer(in: game)
-    let sortedPlayers = GameSessionScoreboardMetrics.scoreboardPlayerOrder(game: game, totals: totals)
+    let standings = game.standings
+    let hasScores = game.rounds.contains(where: \.isFinalized)
 
-    VStack(spacing: 10) {
-      ForEach(Array(sortedPlayers.enumerated()), id: \.element.id) { idx, player in
-        playerCard(
-          player: player,
-          rank: idx + 1,
-          isLeader: idx == 0,
-          total: totals[player.id, default: 0],
-          display: game.scoreboardDisplayValues(for: player.id),
-          placeDelta: placeDeltas?[player.id],
-          history: histories[player.id, default: [0]],
-          pointsDelta: GameSessionScoreboardMetrics.scoreboardPointsDeltaCaption(for: player.id, in: game)
-        )
+    VStack(spacing: 12) {
+      ForEach(standings) { standing in
+        row(standing, isLeader: hasScores && standing.place == 1)
+          .accessibilityElement(children: .contain)
       }
+    }
+    .animation(.snappy, value: standings.map(\.id))
+  }
+
+  private var showsWonTricks: Bool {
+    game.currentRound?.showsWonTricks(isEditable: options.onWonChipTapForPlayer != nil) ?? false
+  }
+
+  private func row(_ standing: Standing, isLeader: Bool) -> some View {
+    let isLarge = dynamicTypeSize.isAccessibilitySize
+    let layout = isLarge
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+      : AnyLayout(HStackLayout(spacing: 8))
+    return layout {
+      identity(standing, isLeader: isLeader)
+      if !game.isFinished {
+        HStack(spacing: 6) {
+          chip(.bet, standing.player)
+          if showsWonTricks {
+            chip(.wonTricks, standing.player)
+          }
+        }
+      }
+      Text(verbatim: GameSessionScoreboardMetrics.scoreText(standing.score))
+        .font(WizardFont.score)
+        .foregroundStyle(isLeader ? WizardColor.amber : WizardColor.text)
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .contentTransition(.numericText(value: Double(standing.score)))
+        .frame(minWidth: 50, alignment: isLarge ? .leading : .trailing)
+        .accessibilityLabel(
+          Text(verbatim: AppText.format("UI.GameSession.Score.Accessibility", fallback: "%lld points", standing.score))
+        )
+    }
+    .wizardCard(padding: 12)
+    .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    .modifier(PlayerCardTapModifier(playerId: standing.player.id, onTap: options.onPlayerCardTap))
+  }
+
+  private func identity(_ standing: Standing, isLeader: Bool) -> some View {
+    HStack(spacing: 12) {
+      PlayerBadge(
+        player: standing.player,
+        players: game.players,
+        size: 46,
+        isLeader: isLeader,
+        isDealer: !game.isFinished && game.currentRound?.dealer == standing.player.id
+      )
+      VStack(alignment: .leading, spacing: 2) {
+        Text(verbatim: standing.player.name)
+          .font(.headline)
+          .foregroundStyle(WizardColor.text)
+          .lineLimit(1)
+          .minimumScaleFactor(0.8)
+        // Everybody would be first before a round is scored.
+        if game.rounds.contains(where: \.isFinalized) {
+          placeAndDelta(standing)
+            .font(.footnote)
+            .foregroundStyle(WizardColor.muted)
+            .lineLimit(1)
+        }
+      }
+      Spacer(minLength: 0)
+    }
+    .accessibilityElement(children: .combine)
+    .accessibilityAddTraits(options.onPlayerCardTap == nil ? [] : .isButton)
+    .accessibilityHint(options.onPlayerCardTap == nil
+      ? Text(verbatim: "")
+      : Text("UI.GameSession.PlayerHistory.AccessibilityHint"))
+    .accessibilityAction {
+      options.onPlayerCardTap?(standing.player.id)
     }
   }
 
-  @ViewBuilder
-  private func playerCard(
-    player: Player,
-    rank: Int,
-    isLeader: Bool,
-    total: Int,
-    display: (bet: Int?, got: Int?),
-    placeDelta: Int?,
-    history: [Int],
-    pointsDelta: Int?
-  ) -> some View {
-    VStack(alignment: .leading, spacing: 10) {
-      HStack(spacing: 10) {
-        VStack(alignment: .leading, spacing: 2) {
-          Text(String(localized: "UI.GameSession.Score.RankPrefix", defaultValue: "#\(rank)"))
-            .font(.caption.weight(.semibold).monospacedDigit())
-            .foregroundStyle(.secondary)
-          if let placeDelta {
-            Text(GameSessionScoreboardMetrics.placeDeltaString(placeDelta))
-              .font(.caption2.weight(.semibold).monospacedDigit())
-              .foregroundStyle(GameSessionScoreboardMetrics.placeDeltaColor(placeDelta))
-          }
-        }
-        .frame(width: 36, alignment: .leading)
+  private func placeAndDelta(_ standing: Standing) -> Text {
+    let place = Text(verbatim: GameSessionScoreboardMetrics.placeText(standing.place))
+    guard let delta = GameSessionScoreboardMetrics.lastFinalizedDelta(for: standing.player.id, in: game) else {
+      return place
+    }
+    let change = Text(verbatim: GameSessionScoreboardMetrics.pointsText(delta))
+      .fontWeight(.semibold)
+      .foregroundStyle(GameSessionScoreboardMetrics.pointsColor(delta))
+    return Text("\(place) · \(change)")
+  }
 
-        Text(player.name)
-          .font(.headline.weight(.semibold))
+  // MARK: - Values of the open round
+
+  private enum ChipKind {
+    case bet
+    case wonTricks
+  }
+
+  private func chip(_ kind: ChipKind, _ player: Player) -> some View {
+    let values = game.scoreboardDisplayValues(for: player.id)
+    let value = kind == .bet ? values.bet : values.got
+    let isSealed = kind == .bet && value != nil && !game.areBetsRevealed(inRoundAt: game.currentRoundIndex)
+    let titleKey: LocalizedStringKey = kind == .bet ? "UI.GameSession.Entry.Bet" : "UI.GameSession.Entry.Won"
+    let hintKey: LocalizedStringKey = switch kind {
+    case .bet:
+      "UI.GameSession.Score.Chip.EditBets.AccessibilityHint"
+    case .wonTricks:
+      options.onWonChipTapForPlayer == nil
+        ? "UI.GameSession.Score.Chip.EditWonTricks.AccessibilityHint"
+        : "UI.GameSession.Score.Chip.EditSingleWon.AccessibilityHint"
+    }
+    let action = kind == .bet ? options.onBetChipTap.map { handler in { handler(player.id) } } : wonAction(player.id)
+
+    return Button {
+      action?()
+    } label: {
+      VStack(spacing: 2) {
+        if isSealed {
+          Glyph("sealed", size: 20)
+            .foregroundStyle(WizardColor.amber)
+        } else {
+          Text(verbatim: value.map(String.init) ?? "–")
+            .font(WizardFont.section)
+            .foregroundStyle(valueColor(kind, values))
+        }
+        Text(titleKey)
+          .font(.caption2)
+          .foregroundStyle(WizardColor.muted)
           .lineLimit(1)
-          .truncationMode(.tail)
-
-        Spacer(minLength: 0)
-
-        if isLeader {
-          Image(systemName: "crown.fill")
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.yellow.opacity(0.9))
-        }
+          .minimumScaleFactor(0.7)
       }
-      .accessibilityLabel(player.name)
-      .accessibilityHint("UI.GameSession.PlayerHistory.AccessibilityHint")
-
-      HStack(alignment: .bottom, spacing: 10) {
-        scoreboardEntryChip(
-          titleKey: "UI.GameSession.Entry.Bet",
-          value: display.bet,
-          onTap: options.onBetChipTap.map { handler in { handler(player.id) } },
-          accessibilityHintKey: "UI.GameSession.Score.Chip.EditBets.AccessibilityHint"
-        )
-        scoreboardEntryChip(
-          titleKey: "UI.GameSession.Entry.Won",
-          value: display.got,
-          onTap: wonChipAction(for: player.id),
-          accessibilityHintKey: options.onWonChipTapForPlayer == nil
-            ? "UI.GameSession.Score.Chip.EditWonTricks.AccessibilityHint"
-            : "UI.GameSession.Score.Chip.EditSingleWon.AccessibilityHint"
-        )
-
-        HStack(alignment: .bottom, spacing: 10) {
-          GeometryReader { geometry in
-            if geometry.size.width >= sparklineMinWidth {
-              GameSessionSparklineView(
-                values: history,
-                color: GameSessionScoreboardMetrics.sparklineColor(for: history)
-              )
-              .padding(6)
-              .frame(height: 30)
-              .frame(maxWidth: .infinity, alignment: .center)
-            }
-          }
-          .frame(maxWidth: .infinity, minHeight: 30, maxHeight: 30)
-
-          VStack(alignment: .trailing, spacing: 2) {
-            Text("\(total)")
-              .font(.title3.weight(.semibold).monospacedDigit())
-            if let pointsDelta {
-              Text(pointsDelta >= 0 ? "+\(pointsDelta)" : "\(pointsDelta)")
-                .font(.caption)
-                .foregroundStyle(pointsDelta >= 0 ? .green : .red)
-            } else {
-              Text("UI.Common.EmptyValue")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
-          }
-        }
-        .accessibilityLabel(player.name)
-        .accessibilityHint("UI.GameSession.PlayerHistory.AccessibilityHint")
-      }
+      .frame(minWidth: 46, minHeight: 50)
+      .padding(.horizontal, 2)
+      .background(WizardColor.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
-    .padding(14)
-    .background {
-      RoundedRectangle(cornerRadius: 18, style: .continuous)
-        .fill(.ultraThinMaterial)
-        .overlay {
-          LinearGradient(
-            colors: [
-              Color.white.opacity(0.20),
-              Color.white.opacity(0.06),
-              Color.white.opacity(0.02),
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-          )
-          .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        }
-        .overlay {
-          RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
-        }
-    }
-    .shadow(color: Color.black.opacity(0.10), radius: 10, x: 0, y: 6)
-    .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-    .modifier(PlayerCardTapModifier(playerId: player.id, onTap: options.onPlayerCardTap))
-    .accessibilityElement(children: .contain)
+    .buttonStyle(.plain)
+    .allowsHitTesting(action != nil)
+    .accessibilityRemoveTraits(action == nil ? .isButton : [])
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(titleKey))
+    .accessibilityValue(
+      isSealed
+        ? Text("UI.GameSession.Entry.Sealed")
+        : Text(verbatim: value.map(String.init) ?? AppText.string("UI.Common.EmptyValue", fallback: "—"))
+    )
+    .accessibilityHint(action == nil ? Text(verbatim: "") : Text(hintKey))
+  }
+
+  /// Won tricks turn cyan when they match the bet and ember when they don't (once both may be seen).
+  private func valueColor(_ kind: ChipKind, _ values: (bet: Int?, got: Int?)) -> Color {
+    guard kind == .wonTricks, let bet = values.bet, let got = values.got,
+          game.areBetsRevealed(inRoundAt: game.currentRoundIndex)
+    else { return WizardColor.text }
+    return bet == got ? WizardColor.accent : WizardColor.ember
   }
 
   /// Won-tricks chip: the per-player handler (multi-phone host) or the shared one (single-phone: whole round).
-  private func wonChipAction(for playerId: UUID) -> (() -> Void)? {
+  private func wonAction(_ playerId: UUID) -> (() -> Void)? {
     if let perPlayer = options.onWonChipTapForPlayer {
       return { perPlayer(playerId) }
     }
     return options.onWonChipTap
-  }
-
-  @ViewBuilder
-  private func scoreboardEntryChip(
-    titleKey: String,
-    value: Int?,
-    onTap: (() -> Void)?,
-    accessibilityHintKey: String
-  ) -> some View {
-    if let onTap {
-      Button(action: onTap) {
-        entryChipChrome(titleKey: titleKey, value: value)
-      }
-      .buttonStyle(.plain)
-      .accessibilityHint(LocalizedStringKey(accessibilityHintKey))
-    } else {
-      entryChipChrome(titleKey: titleKey, value: value)
-    }
-  }
-
-  private func entryChipChrome(titleKey: String, value: Int?) -> some View {
-    let text = value.map(String.init) ?? String(localized: "UI.Common.EmptyValue", defaultValue: "—")
-    let isMissing = value == nil
-
-    return VStack(alignment: .leading, spacing: 2) {
-      Text(LocalizedStringKey(titleKey))
-        .font(.caption2.weight(.semibold))
-        .foregroundStyle(.secondary)
-      Text(text)
-        .font(.headline.weight(.semibold).monospacedDigit())
-        .foregroundStyle(isMissing ? .secondary : .primary)
-    }
-    .padding(.horizontal, 10)
-    .padding(.vertical, 8)
-    .frame(width: 72, alignment: .leading)
-    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-    .overlay {
-      RoundedRectangle(cornerRadius: 12, style: .continuous)
-        .strokeBorder(Color.white.opacity(0.20), lineWidth: 1)
-    }
   }
 }
 
@@ -280,167 +326,57 @@ private struct PlayerCardTapModifier: ViewModifier {
   }
 }
 
-struct GameSessionSparklineView: View {
-  let values: [Int]
-  let color: Color
-
-  var body: some View {
-    GeometryReader { geometry in
-      let points = normalizedPoints(in: geometry.size)
-      Path { path in
-        guard let first = points.first else { return }
-        path.move(to: first)
-        for point in points.dropFirst() {
-          path.addLine(to: point)
-        }
-      }
-      .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-    }
-  }
-
-  private func normalizedPoints(in size: CGSize) -> [CGPoint] {
-    let width = max(1, size.width)
-    let height = max(1, size.height)
-    let minValue = values.min() ?? 0
-    let maxValue = values.max() ?? 0
-    let span = max(maxValue - minValue, 1)
-    let count = max(values.count - 1, 1)
-
-    return values.enumerated().map { index, value in
-      let x = CGFloat(index) / CGFloat(count) * width
-      let yFactor = CGFloat(value - minValue) / CGFloat(span)
-      let y = height - (yFactor * height)
-      return CGPoint(x: x, y: y)
-    }
-  }
-}
-
 enum GameSessionScoreboardMetrics {
   static func activeRoundNumber(for game: Game) -> Int {
     guard !game.rounds.isEmpty else { return 0 }
     return min(game.currentRoundIndex + 1, game.totalRoundsPlanned)
   }
 
-  static func roundProgressText(for game: Game) -> String {
-    let current = activeRoundNumber(for: game)
-    let total = game.totalRoundsPlanned
-    guard current > 0, total > 0 else {
-      return String(localized: "UI.Common.EmptyValue", defaultValue: "—")
+  /// "Round 7 of 15"
+  static func roundTitle(for game: Game) -> String {
+    AppText.format(
+      "UI.GameSession.RoundTitle",
+      fallback: "Round %1$lld of %2$lld",
+      max(1, activeRoundNumber(for: game)),
+      game.totalRoundsPlanned
+    )
+  }
+
+  /// "5 of 7"
+  static func progressText(_ value: Int, of total: Int) -> String {
+    AppText.format("UI.GameSession.Progress", fallback: "%1$lld of %2$lld", value, total)
+  }
+
+  /// "1st"
+  static func placeText(_ place: Int) -> String {
+    switch place {
+    case 1:
+      return AppText.string("UI.Place.1", fallback: "1st")
+    case 2:
+      return AppText.string("UI.Place.2", fallback: "2nd")
+    case 3:
+      return AppText.string("UI.Place.3", fallback: "3rd")
+    default:
+      return AppText.format("UI.Place.Other", fallback: "%lldth", place)
     }
-    return "\(current)/\(total)"
   }
 
-  static func betsProgressText(for game: Game, betsSum: Int) -> String {
-    let roundNumber = activeRoundNumber(for: game)
-    guard roundNumber > 0 else { return "\(0)/\(0)" }
-    return "\(betsSum)/\(roundNumber)"
+  /// "120" / "−20"
+  static func scoreText(_ score: Int) -> String {
+    score < 0 ? "−\(abs(score))" : "\(score)"
   }
 
-  static func betsProgressText(for game: Game) -> String {
-    guard let round = game.currentRound else { return "\(0)/\(0)" }
-    let betsSum = round.entries.values.reduce(into: 0) { partialResult, entry in
-      partialResult += entry.bet ?? 0
-    }
-    return betsProgressText(for: game, betsSum: betsSum)
+  /// "+30" / "−20"
+  static func pointsText(_ points: Int) -> String {
+    points < 0 ? "−\(abs(points))" : "+\(points)"
   }
 
-  static func placeDeltaString(_ delta: Int) -> String {
-    if delta > 0 { return "▲\(delta)" }
-    if delta < 0 { return "▼\(abs(delta))" }
-    return "•"
-  }
-
-  static func placeDeltaColor(_ delta: Int) -> Color {
-    if delta > 0 { return .green }
-    if delta < 0 { return .red }
-    return .secondary
-  }
-
-  static func placeDeltasComparedToPreviousRound(in game: Game) -> [UUID: Int]? {
-    let finalizedRounds = game.rounds.filter(\.isFinalized)
-    guard finalizedRounds.count >= 2 else { return nil }
-
-    var totalsBeforeMostRecent = Dictionary(uniqueKeysWithValues: game.players.map { ($0.id, 0) })
-
-    for round in finalizedRounds.dropLast() {
-      for player in game.players {
-        guard let entry = round.entries[player.id],
-              let delta = try? entry.pointsDelta() else { continue }
-        totalsBeforeMostRecent[player.id, default: 0] += delta
-      }
-    }
-
-    var totalsAfterMostRecent = totalsBeforeMostRecent
-    if let mostRecentRound = finalizedRounds.last {
-      for player in game.players {
-        guard let entry = mostRecentRound.entries[player.id],
-              let delta = try? entry.pointsDelta() else { continue }
-        totalsAfterMostRecent[player.id, default: 0] += delta
-      }
-    }
-
-    let previousRanks = ranks(for: totalsBeforeMostRecent, players: game.players)
-    let currentRanks = ranks(for: totalsAfterMostRecent, players: game.players)
-
-    return Dictionary(uniqueKeysWithValues: game.players.map { player in
-      let previous = previousRanks[player.id, default: game.players.count]
-      let current = currentRanks[player.id, default: game.players.count]
-      return (player.id, previous - current)
-    })
-  }
-
-  static func ranks(for totals: [UUID: Int], players: [Player]) -> [UUID: Int] {
-    let sorted = players.sorted { a, b in
-      let ta = totals[a.id, default: 0]
-      let tb = totals[b.id, default: 0]
-      if ta != tb { return ta > tb }
-      return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
-    }
-    var result: [UUID: Int] = [:]
-    for (index, player) in sorted.enumerated() {
-      result[player.id] = index + 1
-    }
-    return result
-  }
-
-  static func scoreHistoryByPlayer(in game: Game) -> [UUID: [Int]] {
-    var histories = Dictionary(uniqueKeysWithValues: game.players.map { ($0.id, [0]) })
-    for round in game.rounds where round.isFinalized {
-      for player in game.players {
-        let previous = histories[player.id]?.last ?? 0
-        let delta = round.entries[player.id].flatMap { try? $0.pointsDelta() } ?? 0
-        histories[player.id, default: [0]].append(previous + delta)
-      }
-    }
-    return histories
-  }
-
-  static func sparklineColor(for values: [Int]) -> Color {
-    guard values.count >= 2 else { return .secondary }
-    let lastDelta = values[values.count - 1] - values[values.count - 2]
-    if lastDelta > 0 { return .green }
-    if lastDelta < 0 { return .red }
-    return .secondary
+  static func pointsColor(_ points: Int) -> Color {
+    points < 0 ? WizardColor.ember : WizardColor.accent
   }
 
   static func lastFinalizedDelta(for playerId: UUID, in game: Game) -> Int? {
-    for round in game.rounds.reversed() where round.isFinalized {
-      guard let entry = round.entries[playerId] else { continue }
-      if let delta = try? entry.pointsDelta() { return delta }
-    }
-    return nil
-  }
-
-  static func scoreboardPlayerOrder(game: Game, totals: [UUID: Int]) -> [Player] {
-    game.players.sorted { a, b in
-      let ta = totals[a.id, default: 0]
-      let tb = totals[b.id, default: 0]
-      if ta != tb { return ta > tb }
-      return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
-    }
-  }
-
-  static func scoreboardPointsDeltaCaption(for playerId: UUID, in game: Game) -> Int? {
-    lastFinalizedDelta(for: playerId, in: game)
+    guard let round = game.rounds.last(where: \.isFinalized) else { return nil }
+    return round.entries[playerId].flatMap { try? $0.pointsDelta() }
   }
 }

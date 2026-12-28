@@ -13,14 +13,20 @@ final class PlayerNamingTests: XCTestCase {
   }
 
   func testIsPlaceholderNameMatchesEnglishAndGerman() {
-    XCTAssertTrue(PlayerNaming.isPlaceholderName("Player 2", playerNumber: 2))
-    XCTAssertTrue(PlayerNaming.isPlaceholderName("Spieler 2", playerNumber: 2))
-    XCTAssertTrue(PlayerNaming.isPlaceholderName("  Player 2  ", playerNumber: 2))
+    XCTAssertTrue(PlayerNaming.isPlaceholderName("Player 2"))
+    XCTAssertTrue(PlayerNaming.isPlaceholderName("Spieler 2"))
+    XCTAssertTrue(PlayerNaming.isPlaceholderName("  Player 2  "))
   }
 
   func testIsPlaceholderNameRejectsCustomNames() {
-    XCTAssertFalse(PlayerNaming.isPlaceholderName("Alice", playerNumber: 1))
-    XCTAssertFalse(PlayerNaming.isPlaceholderName("Player 2", playerNumber: 1))
-    XCTAssertFalse(PlayerNaming.isPlaceholderName("", playerNumber: 1))
+    XCTAssertFalse(PlayerNaming.isPlaceholderName("Alice"))
+    for name in ["", "Player", "Player 0", "Player 7", "Player 02", "Player 2 B", "Playerin 2"] {
+      XCTAssertFalse(PlayerNaming.isPlaceholderName(name), name)
+    }
+  }
+
+  func testUnknownLanguageFallsBackToEnglish() {
+    XCTAssertEqual(PlayerNaming.placeholderName(playerNumber: 4), "Player 4")
+    XCTAssertEqual(PlayerNaming.placeholderName(playerNumber: 4, languageCode: "fr"), "Player 4")
   }
 }

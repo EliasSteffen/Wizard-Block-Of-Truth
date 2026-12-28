@@ -46,10 +46,8 @@ struct HostMultiplayerSheet: View {
   var body: some View {
     NavigationStack {
       content
-        .navigationTitle(navigationTitle)
-#if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-#endif
+        .navigationTitle(mode == .enable ? "UI.GameSession.EnableMultiplayer.Title" : "UI.GameSession.ShareSession.Title")
+        .inlineNavigationTitle()
         .toolbar {
           ToolbarItem(placement: .cancellationAction) {
             Button("UI.Common.Done") { dismiss() }
@@ -92,15 +90,6 @@ struct HostMultiplayerSheet: View {
     }
   }
 
-  private var navigationTitle: String {
-    switch mode {
-    case .enable:
-      return String(localized: "UI.GameSession.EnableMultiplayer.Title", defaultValue: "Multi-Phone Session")
-    case .share:
-      return String(localized: "UI.GameSession.ShareSession.Title", defaultValue: "Session")
-    }
-  }
-
   // MARK: - Enable
 
   /// The host's seat: picked, else the seat that already carries the host's name, else the first seat.
@@ -115,49 +104,53 @@ struct HostMultiplayerSheet: View {
   private func selectedSeatHasPlaceholderName(in game: Game) -> Bool {
     guard let seat = selectedHostSeat(in: game),
           let index = game.players.firstIndex(where: { $0.id == seat }) else { return false }
-    return PlayerNaming.isPlaceholderName(game.players[index].name, playerNumber: index + 1)
+    return PlayerNaming.isPlaceholderName(game.players[index].name)
   }
 
   @ViewBuilder
   private func enableContent(game: Game) -> some View {
     Form {
-      Section {
-        Text("UI.GameSession.EnableMultiplayer.Message")
-          .font(.subheadline)
-          .foregroundStyle(.secondary)
-      }
+      Group {
+        Section {
+          Text("UI.GameSession.EnableMultiplayer.Message")
+            .font(.subheadline)
+            .foregroundStyle(WizardColor.muted)
+        }
 
-      Section {
-        Picker("UI.MultiplayerLobby.HostSlot.Title", selection: Binding(
-          get: { selectedHostSeat(in: game) ?? game.players[0].id },
-          set: { hostPlayerId = $0 }
-        )) {
-          ForEach(game.players, id: \.id) { player in
-            Text(verbatim: player.name).tag(player.id)
+        Section {
+          Picker("UI.MultiplayerLobby.HostSlot.Title", selection: Binding(
+            get: { selectedHostSeat(in: game) ?? game.players[0].id },
+            set: { hostPlayerId = $0 }
+          )) {
+            ForEach(game.players, id: \.id) { player in
+              Text(verbatim: player.name).tag(player.id)
+            }
+          }
+          if selectedSeatHasPlaceholderName(in: game) {
+            TextField("UI.MultiplayerLobby.HostName.Placeholder", text: $hostDisplayName)
+              .autocorrectionDisabled()
+          }
+        } header: {
+          Text("UI.MultiplayerLobby.HostSection.Header")
+        }
+
+        if let enableError {
+          Section {
+            Text(enableError)
+              .foregroundStyle(WizardColor.ember)
           }
         }
-        if selectedSeatHasPlaceholderName(in: game) {
-          TextField("UI.MultiplayerLobby.HostName.Placeholder", text: $hostDisplayName)
-            .autocorrectionDisabled()
-        }
-      } header: {
-        Text("UI.MultiplayerLobby.HostSection.Header")
-      }
 
-      if let enableError {
         Section {
-          Text(enableError)
-            .foregroundStyle(.red)
+          Button("UI.GameSession.EnableMultiplayer.Create") {
+            createSession(game: game)
+          }
+          .disabled(selectedSeatHasPlaceholderName(in: game) && trimmedHostName.isEmpty)
         }
       }
-
-      Section {
-        Button("UI.GameSession.EnableMultiplayer.Create") {
-          createSession(game: game)
-        }
-        .disabled(selectedSeatHasPlaceholderName(in: game) && trimmedHostName.isEmpty)
-      }
+      .wizardRow()
     }
+    .wizardForm()
   }
 
   private func loadEnableGameIfNeeded() {
@@ -174,7 +167,7 @@ struct HostMultiplayerSheet: View {
     guard let seat = selectedHostSeat(in: game),
           let index = game.players.firstIndex(where: { $0.id == seat }) else { return }
     enableError = nil
-    let seatHasPlaceholderName = PlayerNaming.isPlaceholderName(game.players[index].name, playerNumber: index + 1)
+    let seatHasPlaceholderName = PlayerNaming.isPlaceholderName(game.players[index].name)
     let resolvedName: String
     if seatHasPlaceholderName {
       resolvedName = trimmedHostName.isEmpty
@@ -204,56 +197,60 @@ struct HostMultiplayerSheet: View {
 
   private func shareContent(lobby: HostLobbyState) -> some View {
     Form {
-      HostSessionCodeSection(sessionCode: lobby.sessionCode)
+      Group {
+        HostSessionCodeSection(sessionCode: lobby.sessionCode)
 
-      if let health = MultiPhoneHostRules.sessionHealth(for: lobby.listenerState) {
+        if let health = MultiPhoneHostRules.sessionHealth(for: lobby.listenerState) {
+          Section {
+            HostSessionHealthBanner(health: health) {
+              multiplayerCoordinator.handleScenePhase(.active)
+            }
+          }
+        }
+
         Section {
-          HostSessionHealthBanner(health: health) {
-            multiplayerCoordinator.handleScenePhase(.active)
-          }
-        }
-      }
-
-      Section {
-        ForEach(lobby.slots, id: \.playerId) { slot in
-          HStack {
-            Text(verbatim: slot.name)
-            Spacer()
-            LobbySeatStatusBadge(status: MultiPhoneHostRules.deviceStatus(of: slot))
-          }
-          .contextMenu {
-            if slot.isBoundToDevice {
-              Button(role: .destructive) {
-                seatToUnassign = slot
-              } label: {
-                Label("UI.MultiplayerLobby.Seat.Kick", systemImage: "iphone.slash")
+          ForEach(lobby.slots, id: \.playerId) { slot in
+            HStack {
+              Text(verbatim: slot.name)
+              Spacer()
+              LobbySeatStatusBadge(status: MultiPhoneHostRules.deviceStatus(of: slot))
+            }
+            .contextMenu {
+              if slot.isBoundToDevice {
+                Button(role: .destructive) {
+                  seatToUnassign = slot
+                } label: {
+                  Label("UI.MultiplayerLobby.Seat.Kick", systemImage: "iphone.slash")
+                }
+              }
+            }
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+              if slot.isBoundToDevice {
+                Button(role: .destructive) {
+                  seatToUnassign = slot
+                } label: {
+                  Label("UI.MultiplayerLobby.Seat.Kick", systemImage: "iphone.slash")
+                }
               }
             }
           }
-          .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            if slot.isBoundToDevice {
-              Button(role: .destructive) {
-                seatToUnassign = slot
-              } label: {
-                Label("UI.MultiplayerLobby.Seat.Kick", systemImage: "iphone.slash")
-              }
-            }
+        } header: {
+          Text("UI.MultiplayerLobby.Players.Header")
+        } footer: {
+          Text("UI.GameSession.ShareSession.Footer")
+        }
+
+        Section {
+          Button(role: .destructive) {
+            confirmsEndSession = true
+          } label: {
+            Text("UI.GameSession.EndSession.Confirm.Action")
           }
         }
-      } header: {
-        Text("UI.MultiplayerLobby.Players.Header")
-      } footer: {
-        Text("UI.GameSession.ShareSession.Footer")
       }
-
-      Section {
-        Button(role: .destructive) {
-          confirmsEndSession = true
-        } label: {
-          Text("UI.GameSession.EndSession.Confirm.Action")
-        }
-      }
+      .wizardRow()
     }
+    .wizardForm()
     .keepsScreenAwake(true)
     .seatUnassignDialog($seatToUnassign) { slot in
       _ = multiplayerCoordinator.unassignSeat(gameID: gameID, playerId: slot.playerId)

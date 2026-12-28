@@ -3,316 +3,246 @@ import SwiftUI
 import WizardDomain
 #endif
 
-struct PlayerHistorySheetItem: Identifiable, Hashable {
-  let id: UUID
-}
-
-private struct RoundEditorItem: Identifiable {
-  let roundIndex: Int
-  var id: Int { roundIndex }
-}
-
+/// One player's game: place, score curve against the others and every round.
 struct PlayerRoundHistorySheet: View {
   let game: Game
   let playerId: UUID
-  /// Applies a correction of a finalized round (host / single-phone only). When `nil` the history stays read-only.
-  var applyRoundEdit: ((GameCommand) -> Error?)? = nil
+  /// Applies a correction of a finalized round (host / single-phone only). `nil`: read-only.
+  var applyRoundEdit: (([GameCommand]) -> Error?)?
+
+  private struct EditedRound: Identifiable {
+    let id: Int
+  }
 
   @Environment(\.dismiss) private var dismiss
-  @State private var roundEditorItem: RoundEditorItem? = nil
+  @Environment(\.locale) private var locale
+  @State private var editedRound: EditedRound?
 
-  /// Wide enough for “Round” / “Runde” on one line (header + values share this width).
-  private static let roundColumnWidth: CGFloat = 58
-  private static let betWonSpacing: CGFloat = 10
-  private static let trailingMetricsSpacing: CGFloat = 16
-  private static let pointsColumnWidth: CGFloat = 54
-  private static let rankColumnWidth: CGFloat = 40
-  private static let totalColumnWidth: CGFloat = 52
-  /// Same horizontal inset for header row and every data row (avoids `List`/`Section` header misalignment).
-  private static let tableHorizontalPadding: CGFloat = 16
-  /// Matches `GameSessionView` header / scoreboard cards.
-  private static let sessionCardCornerRadius: CGFloat = 18
-
-  private var playerName: String {
-    game.players.first { $0.id == playerId }?.name
-      ?? String(localized: "UI.Common.EmptyValue", defaultValue: "—")
+  private var canEdit: Bool {
+    applyRoundEdit != nil && game.rounds.contains(where: \.isFinalized)
   }
 
   var body: some View {
     NavigationStack {
-      Group {
-        if game.rounds.isEmpty {
-          ContentUnavailableView(
-            "UI.GameSession.PlayerHistory.Empty.Title",
-            systemImage: "list.bullet.rectangle",
-            description: Text("UI.GameSession.PlayerHistory.Empty.Description")
-          )
-        } else {
-          VStack(spacing: 16) {
-            standingsSummaryBanner
-            ScrollView {
-              VStack(spacing: 0) {
-                columnHeaderRow
-                  .padding(.horizontal, Self.tableHorizontalPadding)
-                  .padding(.vertical, 10)
-                Divider()
-                  .padding(.horizontal, Self.tableHorizontalPadding)
-
-                ForEach(Array(game.rounds.enumerated()), id: \.offset) { index, round in
-                  editableRoundRow(roundIndex: index, round: round)
-                  if index < game.rounds.count - 1 {
-                    Divider()
-                      .padding(.horizontal, Self.tableHorizontalPadding)
-                  }
-                }
-              }
-              .frame(maxWidth: .infinity, alignment: .leading)
-              .background { sessionScoreboardCardBackground() }
-              .shadow(color: Color.black.opacity(0.10), radius: 10, x: 0, y: 6)
-              .padding(.horizontal, 16)
-              .padding(.bottom, 8)
-            }
-            if applyRoundEdit != nil, game.rounds.contains(where: \.isFinalized) {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 16) {
+          if let standing = game.standings.first(where: { $0.player.id == playerId }) {
+            summary(standing)
+          }
+          if game.rounds.filter(\.isFinalized).count > 1 {
+            ScoreCurve(game: game, playerId: playerId)
+          }
+          if game.rounds.isEmpty {
+            WizardEmptyState(
+              illustration: "scene.emptyGames",
+              title: "UI.GameSession.PlayerHistory.Empty.Title",
+              message: "UI.GameSession.PlayerHistory.Empty.Description"
+            )
+          } else {
+            rounds
+            if canEdit {
               Text("UI.GameSession.PlayerHistory.EditRound.Hint")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 8)
+                .foregroundStyle(WizardColor.muted)
             }
           }
         }
+        .padding(16)
       }
-      .navigationTitle(playerName)
-#if os(iOS)
-      .navigationBarTitleDisplayMode(.inline)
-#endif
+      .wizardBackground()
+      .navigationTitle(game.players.first { $0.id == playerId }?.name ?? "")
+      .inlineNavigationTitle()
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {
           Button("UI.Common.Done") { dismiss() }
         }
       }
-      .sheet(item: $roundEditorItem) { item in
+      .sheet(item: $editedRound) { round in
         if let applyRoundEdit {
-          RoundEditorView(game: game, roundIndex: item.roundIndex, onSave: applyRoundEdit)
+          RoundEditorView(game: game, roundIndex: round.id, onSave: applyRoundEdit)
         }
       }
     }
-    .wizardBackground()
   }
 
-  private func canEditRound(_ round: Round) -> Bool {
-    applyRoundEdit != nil && round.isFinalized
+  private func summary(_ standing: Standing) -> some View {
+    HStack(spacing: 14) {
+      PlayerBadge(player: standing.player, players: game.players, size: 58)
+      fact(
+        GameSessionScoreboardMetrics.placeText(standing.place),
+        titleKey: "UI.GameSession.PlayerHistory.Banner.RankCaption"
+      )
+      fact(GameSessionScoreboardMetrics.scoreText(standing.score), titleKey: "UI.GameSession.PlayerHistory.Banner.TotalCaption")
+    }
+    .wizardCard(padding: 14)
   }
 
-  /// Finalized rounds open the round editor when editing is allowed; other rows stay plain.
-  @ViewBuilder
-  private func editableRoundRow(roundIndex: Int, round: Round) -> some View {
-    let row = roundRow(roundIndex: roundIndex, round: round)
-      .padding(.horizontal, Self.tableHorizontalPadding)
-      .padding(.vertical, 12)
-    if canEditRound(round) {
-      Button {
-        roundEditorItem = RoundEditorItem(roundIndex: roundIndex)
-      } label: {
-        row.contentShape(Rectangle())
-      }
-      .buttonStyle(.plain)
-      .accessibilityHint(Text("UI.GameSession.PlayerHistory.EditRound.AccessibilityHint"))
-    } else {
-      row
+  private func fact(_ value: String, titleKey: LocalizedStringKey) -> some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Text(verbatim: value)
+        .font(WizardFont.title)
+        .foregroundStyle(WizardColor.text)
+      Text(titleKey)
+        .font(.caption)
+        .foregroundStyle(WizardColor.muted)
     }
-  }
-
-  private var standingsSummaryBanner: some View {
-    let totals = (try? game.totalPoints()) ?? [:]
-    let total = totals[playerId, default: 0]
-    let rank = rank(for: playerId, totals: totals)
-
-    return HStack(alignment: .firstTextBaseline, spacing: 16) {
-      VStack(alignment: .leading, spacing: 4) {
-        Text("UI.GameSession.PlayerHistory.Banner.RankCaption")
-          .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
-        Text(rankDisplay(rank))
-          .font(.title2.weight(.bold).monospacedDigit())
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
-
-      VStack(alignment: .trailing, spacing: 4) {
-        Text("UI.GameSession.PlayerHistory.Banner.TotalCaption")
-          .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
-        Text("\(total)")
-          .font(.title2.weight(.bold).monospacedDigit())
-      }
-      .frame(maxWidth: .infinity, alignment: .trailing)
-    }
-    .padding(.horizontal, 14)
-    .padding(.vertical, 12)
-    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: Self.sessionCardCornerRadius, style: .continuous))
-    .overlay {
-      RoundedRectangle(cornerRadius: Self.sessionCardCornerRadius, style: .continuous)
-        .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
-    }
-    .padding(.horizontal, 16)
+    .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .combine)
   }
 
-  private var columnHeaderRow: some View {
-    HStack(spacing: Self.betWonSpacing) {
-      Text("UI.GameSession.PlayerHistory.Column.Round")
-        .frame(width: Self.roundColumnWidth, alignment: .leading)
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-      Text("UI.GameSession.Entry.Bet")
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .lineLimit(1)
-        .minimumScaleFactor(0.75)
-      Text("UI.GameSession.Entry.Won")
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .lineLimit(1)
-        .minimumScaleFactor(0.75)
+  // MARK: - Rounds
 
-      HStack(spacing: Self.trailingMetricsSpacing) {
-        Text("UI.GameSession.PlayerHistory.Column.Points")
-          .frame(width: Self.pointsColumnWidth, alignment: .leading)
-          .lineLimit(1)
-        Text("UI.GameSession.PlayerHistory.Column.Rank")
-          .frame(width: Self.rankColumnWidth, alignment: .leading)
-          .lineLimit(1)
-        Text("UI.GameSession.PlayerHistory.Column.CumulativeTotal")
-          .frame(width: Self.totalColumnWidth, alignment: .leading)
-          .lineLimit(1)
+  private var rounds: some View {
+    Grid(alignment: .trailing, horizontalSpacing: 8, verticalSpacing: 0) {
+      GridRow {
+        columnTitle("UI.GameSession.PlayerHistory.Column.Round")
+          .gridColumnAlignment(.leading)
+        columnTitle("UI.GameSession.Entry.Bet")
+        columnTitle("UI.GameSession.Entry.Won")
+        columnTitle("UI.GameSession.PlayerHistory.Column.Points")
+        columnTitle("UI.GameSession.PlayerHistory.Column.CumulativeTotal")
+        if canEdit {
+          columnTitle("UI.Common.Edit").hidden()
+        }
+      }
+      .padding(.bottom, 8)
+
+      ForEach(Array(game.rounds.enumerated()), id: \.offset) { index, round in
+        Rectangle()
+          .fill(WizardColor.line)
+          .frame(height: 1)
+        row(index: index, round: round)
       }
     }
-    .font(.caption2.weight(.semibold))
-    .foregroundStyle(.secondary)
+    .wizardCard(padding: 14)
   }
 
-  private func roundRow(roundIndex: Int, round: Round) -> some View {
+  private func columnTitle(_ key: LocalizedStringKey) -> some View {
+    Text(key)
+      .font(.caption)
+      .foregroundStyle(WizardColor.muted)
+      .lineLimit(1)
+      .minimumScaleFactor(0.7)
+  }
+
+  private func row(index: Int, round: Round) -> some View {
     let entry = round.entries[playerId]
-    let betText = entry?.bet.map(String.init)
-      ?? String(localized: "UI.Common.EmptyValue", defaultValue: "—")
-    let gotText = entry?.got.map(String.init)
-      ?? String(localized: "UI.Common.EmptyValue", defaultValue: "—")
-    let delta = entry.flatMap { try? $0.pointsDelta() }
-    let cumulative = cumulativeTotalsThroughRound(inclusiveRoundIndex: roundIndex)
-    let runningTotal = cumulative[playerId, default: 0]
-    let runningRank = rank(for: playerId, totals: cumulative)
-
-    return HStack(spacing: Self.betWonSpacing) {
-      HStack(spacing: 4) {
-        Text("\(roundIndex + 1)")
-          .font(.body.weight(.medium).monospacedDigit())
-        if canEditRound(round) {
-          // Subtle affordance: finalized rounds can be corrected (fits in the round column, no layout shift).
-          Image(systemName: "pencil")
-            .font(.caption2.weight(.semibold))
-            .foregroundStyle(.secondary)
-            .accessibilityHidden(true)
-        }
-      }
-      .frame(width: Self.roundColumnWidth, alignment: .leading)
-
-      Text(betText)
-        .font(.body.weight(.semibold).monospacedDigit())
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-      Text(gotText)
-        .font(.body.weight(.semibold).monospacedDigit())
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-      HStack(spacing: Self.trailingMetricsSpacing) {
-        Group {
-          if let delta {
-            Text(delta >= 0 ? "+\(delta)" : "\(delta)")
-              .font(.body.weight(.semibold).monospacedDigit())
-              .foregroundStyle(deltaColor(delta))
-          } else {
-            Text("UI.Common.EmptyValue")
-              .font(.body.weight(.medium).monospacedDigit())
-              .foregroundStyle(.secondary)
-          }
-        }
-        .frame(width: Self.pointsColumnWidth, alignment: .leading)
-
-        Text(rankDisplay(runningRank))
-          .font(.body.weight(.semibold).monospacedDigit())
-          .frame(width: Self.rankColumnWidth, alignment: .leading)
-
-        Text("\(runningTotal)")
-          .font(.body.weight(.semibold).monospacedDigit())
-          .frame(width: Self.totalColumnWidth, alignment: .leading)
+    let isRevealed = game.areBetsRevealed(inRoundAt: index)
+    let points = round.isFinalized ? entry.flatMap { try? $0.pointsDelta() } : nil
+    return GridRow {
+      Text(verbatim: "\(index + 1)")
+        .foregroundStyle(WizardColor.muted)
+      Text(verbatim: isRevealed ? entry?.bet.map(String.init) ?? "–" : "•")
+      Text(verbatim: entry?.got.map(String.init) ?? "–")
+      Text(verbatim: points.map(GameSessionScoreboardMetrics.pointsText) ?? "–")
+        .foregroundStyle(points.map(GameSessionScoreboardMetrics.pointsColor) ?? WizardColor.muted)
+      Text(
+        verbatim: round.isFinalized
+          ? GameSessionScoreboardMetrics.scoreText(game.score(of: playerId, throughRoundAt: index))
+          : "–"
+      )
+      if canEdit {
+        editButton(index: index, round: round)
       }
     }
-    .accessibilityElement(children: .combine)
+    .font(WizardFont.section)
+    .foregroundStyle(WizardColor.text)
+    .frame(minHeight: 44)
   }
 
-  /// Totals after applying every finalized round whose index is `<= inclusiveRoundIndex`.
-  private func cumulativeTotalsThroughRound(inclusiveRoundIndex: Int) -> [UUID: Int] {
-    var totals = Dictionary(uniqueKeysWithValues: game.players.map { ($0.id, 0) })
-    let last = min(inclusiveRoundIndex, game.rounds.count - 1)
-    guard last >= 0 else { return totals }
-    for j in 0...last {
-      let round = game.rounds[j]
-      guard round.isFinalized else { continue }
-      for player in game.players {
-        guard let entry = round.entries[player.id],
-              let delta = try? entry.pointsDelta() else { continue }
-        totals[player.id, default: 0] += delta
-      }
+  private func editButton(index: Int, round: Round) -> some View {
+    Button {
+      editedRound = EditedRound(id: index)
+    } label: {
+      Image(systemName: "pencil")
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(WizardColor.accent)
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(Rectangle())
     }
-    return totals
-  }
-
-  /// Rank `1...n` by total points (desc), then name (asc), matching `GameSessionView` ordering.
-  private func rank(for playerId: UUID, totals: [UUID: Int]) -> Int {
-    let sorted = game.players.sorted { a, b in
-      let ta = totals[a.id, default: 0]
-      let tb = totals[b.id, default: 0]
-      if ta != tb { return ta > tb }
-      return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
-    }
-    return (sorted.firstIndex { $0.id == playerId }).map { $0 + 1 } ?? game.players.count
-  }
-
-  private func rankDisplay(_ rank: Int) -> String {
-    String(
-      format: String(localized: String.LocalizationValue("UI.GameSession.Score.RankPrefix")),
-      locale: .current,
-      rank
+    .buttonStyle(.plain)
+    .opacity(round.isFinalized ? 1 : 0)
+    .disabled(!round.isFinalized)
+    .accessibilityHidden(!round.isFinalized)
+    .accessibilityLabel(
+      Text(verbatim: AppText.format("UI.RoundEditor.Open", fallback: "Edit round %lld", index + 1))
     )
+    .accessibilityHint(Text("UI.GameSession.PlayerHistory.EditRound.AccessibilityHint"))
   }
+}
 
-  private func deltaColor(_ delta: Int) -> Color {
-    if delta > 0 { return .green }
-    if delta < 0 { return .red }
-    return .secondary
-  }
+/// Running scores of all players; one of them in front.
+private struct ScoreCurve: View {
+  let game: Game
+  let playerId: UUID
 
-  /// Same stack as scoreboard player cards in `GameSessionView`, with a slightly darker base under the material.
-  @ViewBuilder
-  private func sessionScoreboardCardBackground() -> some View {
-    let shape = RoundedRectangle(cornerRadius: Self.sessionCardCornerRadius, style: .continuous)
-    ZStack {
-      shape.fill(Color.black.opacity(0.22))
-      shape.fill(.ultraThinMaterial)
-      shape.fill(
-        LinearGradient(
-          colors: [
-            Color.white.opacity(0.20),
-            Color.white.opacity(0.06),
-            Color.white.opacity(0.02),
-          ],
-          startPoint: .topLeading,
-          endPoint: .bottomTrailing
-        )
+  @Environment(\.locale) private var locale
+  @Environment(\.profileDirectory) private var profiles
+
+  var body: some View {
+    let curves = game.players.map { player in
+      (
+        player: player,
+        points: [0] + game.rounds.indices
+          .filter { game.rounds[$0].isFinalized }
+          .map { game.score(of: player.id, throughRoundAt: $0) }
       )
     }
-    .clipShape(shape)
-    .overlay {
-      shape.strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
+    let values = curves.flatMap(\.points)
+    let lowest = values.min() ?? 0
+    let highest = max(values.max() ?? 0, lowest + 1)
+
+    VStack(alignment: .leading, spacing: 10) {
+      SectionTitle("UI.GameSession.PlayerHistory.Curve.Title")
+      ZStack {
+        // The line of the shown player is drawn last, above the others.
+        ForEach(curves.sorted { a, _ in a.player.id != playerId }, id: \.player.id) { curve in
+          let isShown = curve.player.id == playerId
+          CurveShape(points: curve.points, range: lowest...highest)
+            .stroke(
+              isShown
+                ? WizardColor.player(profiles.appearance(of: curve.player, among: game.players).color)
+                : WizardColor.line,
+              style: StrokeStyle(lineWidth: isShown ? 3 : 1.5, lineCap: .round, lineJoin: .round)
+            )
+        }
+      }
+      .frame(height: 110)
+      .padding(.vertical, 4)
+    }
+    .wizardCard(padding: 14)
+    // The table below has the same numbers.
+    .accessibilityHidden(true)
+  }
+}
+
+private struct CurveShape: Shape {
+  let points: [Int]
+  let range: ClosedRange<Int>
+
+  func path(in rect: CGRect) -> Path {
+    guard points.count > 1 else { return Path() }
+    let step = rect.width / CGFloat(points.count - 1)
+    let span = CGFloat(range.upperBound - range.lowerBound)
+    var path = Path()
+    path.addLines(
+      points.enumerated().map { index, value in
+        CGPoint(
+          x: rect.minX + CGFloat(index) * step,
+          y: rect.maxY - CGFloat(value - range.lowerBound) / span * rect.height
+        )
+      }
+    )
+    return path
+  }
+}
+
+extension Game {
+  /// Points after the given round (finalized rounds only).
+  func score(of playerId: UUID, throughRoundAt index: Int) -> Int {
+    rounds.prefix(index + 1).reduce(0) { total, round in
+      guard round.isFinalized, let points = try? round.entries[playerId]?.pointsDelta() else { return total }
+      return total + points
     }
   }
 }

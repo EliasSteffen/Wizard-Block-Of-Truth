@@ -28,6 +28,7 @@ Requires both `bet` and `got`; otherwise throws `DomainError.missingInputs`.
 | Constraint | Meaning |
 |------------|---------|
 | `.betSumNotEqualHandSize` (game) | Sum of all bets ≠ `handSize` (waived for round 1 when `Game.firstRoundBetSumMayEqualHandSize`; use `game.gameConstraints(forRoundAt:)`) |
+| `.leadingDealerMayNotEvenBets` (game) | A dealer who leads alone may not make the bets add up to `handSize`; a bet of 0 is always fine |
 | `.gotSumEqualsHandSize` (round) | Sum of all gots = `handSize` |
 | `.gotSumEqualsHandSizeMinusOne` (round) | Sum of all gots = `handSize - 1` (bomb) |
 
@@ -37,4 +38,4 @@ Requires both `bet` and `got`; otherwise throws `DomainError.missingInputs`.
 
 ## Legacy JSON
 
-`Round` decoding tolerates missing `cloudCardResolved` (defaults to `false`). `Game` decoding tolerates missing `firstRoundBetSumMayEqualHandSize` (defaults to `false`). `Round` decoding tolerates missing `bombPlayed` (defaults to `false`; use `inferredBombPlayed` for legacy rounds). Preserve backward compatibility when changing `Codable` models—add tests like `testRoundDecodesLegacyJSONWithoutCloudCardResolved` in `GameFlowTests.swift`.
+`Round` decoding tolerates missing `cloudCardResolved` (defaults to `false`). `Game` decoding tolerates missing `firstRoundBetSumMayEqualHandSize` (defaults to `false`). `Round` decoding tolerates missing `bombPlayed` (defaults to `false`; use `inferredBombPlayed` for legacy rounds). `Game` stores the rules as flat fields and still writes the ones of 1.2 (`playWithSpecialCards`, `gameConstraints`, …) next to the new ones, so games from 1.2 open unchanged. Preserve backward compatibility when changing `Codable` models—add tests like `testRoundDecodesLegacyJSONWithoutCloudCardResolved` in `GameFlowTests.swift`.

@@ -45,6 +45,29 @@ final class GuestSessionPresentationTests: XCTestCase {
 
   // MARK: - Entry phase / edit rights (decision 4)
 
+  func testLeadingDealerWaitsForAllOtherBets() throws {
+    var rules = GameRules()
+    rules.betSumRule = .leadingDealer
+    var game = try Game(id: UUID(), name: "Friday", mode: .multiPhone, players: players(), rules: rules)
+    try game.apply(.startNewGame(startingDealer: p3))
+    for (player, value) in [(guest, 1), (p2, 0), (p3, 0)] {
+      try game.apply(.submitBet(playerId: player, roundIndex: 0, bet: value))
+      try game.apply(.submitGot(playerId: player, roundIndex: 0, got: value))
+    }
+    try game.apply(.finalizeCurrentRound())
+
+    // The guest leads alone and deals round 2.
+    let waiting = try XCTUnwrap(GuestEntryPhaseResolver.context(game: game, guestPlayerID: guest))
+    XCTAssertEqual(waiting.phase, .waiting)
+    XCTAssertTrue(waiting.mustBetLast)
+    try game.apply(.submitBet(playerId: p2, roundIndex: 1, bet: 1))
+    try game.apply(.submitBet(playerId: p3, roundIndex: 1, bet: 0))
+    let open = try XCTUnwrap(GuestEntryPhaseResolver.context(game: game, guestPlayerID: guest))
+    XCTAssertEqual(open.phase, .enter(.bet))
+    XCTAssertFalse(open.mustBetLast)
+    XCTAssertEqual(open.forbiddenBet, 1)
+  }
+
   func testBetCanBeEnteredAndChangedUntilAllBetsAreIn() throws {
     var game = try startedGame()
     XCTAssertEqual(GuestEntryPhaseResolver.phase(game: game, guestPlayerID: guest), .enter(.bet))
@@ -134,12 +157,12 @@ final class GuestSessionPresentationTests: XCTestCase {
   // MARK: - Stepper seeding (L8)
 
   func testInitialDraftStartsFromOwnValueOrBet() {
-    XCTAssertEqual(GuestEntryPhaseResolver.initialDraft(kind: .bet, ownBet: nil, ownGot: nil, handSize: 3), 0)
+    XCTAssertNil(GuestEntryPhaseResolver.initialDraft(kind: .bet, ownBet: nil, ownGot: nil, handSize: 3))
     XCTAssertEqual(GuestEntryPhaseResolver.initialDraft(kind: .bet, ownBet: 2, ownGot: nil, handSize: 3), 2)
     XCTAssertEqual(GuestEntryPhaseResolver.initialDraft(kind: .got, ownBet: 2, ownGot: nil, handSize: 3), 2)
     XCTAssertEqual(GuestEntryPhaseResolver.initialDraft(kind: .got, ownBet: 2, ownGot: 1, handSize: 3), 1)
     XCTAssertEqual(GuestEntryPhaseResolver.initialDraft(kind: .got, ownBet: 5, ownGot: nil, handSize: 3), 3)
-    XCTAssertEqual(GuestEntryPhaseResolver.initialDraft(kind: .got, ownBet: nil, ownGot: nil, handSize: 3), 0)
+    XCTAssertNil(GuestEntryPhaseResolver.initialDraft(kind: .got, ownBet: nil, ownGot: nil, handSize: 3))
   }
 
   func testDraftIsReseededOnPhaseChangeButNotByOtherPlayers() throws {

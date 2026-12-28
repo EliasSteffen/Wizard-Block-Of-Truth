@@ -9,6 +9,8 @@ Sources/WizardDomain/
   Models/Models.swift       — Player, Round, RoundEntry, GameMode
   Models/Card.swift         — Special cards
   Rules/Constraints.swift   — GameConstraint, RoundConstraint
+  Rules/GameRules.swift     — GameRules, presets; GameLength.swift, SpecialCard.swift
+  Statistics/               — Standings, player statistics, forecasts (derived, never stored)
   Rules/Rules.swift         — Validation helpers
   Support/Errors.swift      — DomainError
 
@@ -24,13 +26,17 @@ Sources/WizardApp/
   WizardApp.swift           — @main, model container, coordinator env
   App/GameStore.swift       — Single-phone persistence + commands
   App/GameCodec.swift       — Game JSON encode/decode for SwiftData
+  App/GameArchive.swift     — All stored games decoded once (list, statistics, forecasts)
+  Profiles/                 — Player profiles: library, directory, linking, table draft
   Multiplayer/              — Coordinator, MultiplayerGameStore, lobby
-  UI/                       — SwiftUI views
-  Persistence/              — GameSnapshotEntity
+  UI/                       — SwiftUI views (RootView: three tabs)
+  UI/Theme/                 — Colors, fonts, shapes, controls, avatars
+  Persistence/              — GameSnapshotEntity, PlayerProfileEntity
 
 Wizard-Block-Of-Truth/
   Localizable.xcstrings     — String catalog (en + de)
-  Assets.xcassets
+  Assets.xcassets           — Avatars, Glyphs, Illustrations (own art, vector SVG)
+  Fonts/                    — Grenze Gotisch (OFL), subset with lining figures
   Info.plist
 
 Tests/

@@ -4,25 +4,21 @@ import SwiftData
 import WizardDomain
 #endif
 
+/// Start screen: live sessions, the game in progress and finished games.
 struct GameListView: View {
   @Environment(\.modelContext) private var modelContext
   @Environment(\.locale) private var locale
+  @Environment(GameArchive.self) private var archive
   @EnvironmentObject private var multiplayerCoordinator: MultiplayerCoordinator
-  @AppStorage("app.language") private var appLanguageRaw: String = AppLanguage.system.rawValue
-  @Query(sort: \GameSnapshotEntity.updatedAt, order: .reverse) private var games: [GameSnapshotEntity]
 
-  @State private var showingNewGame = false
+  @State private var newGame: NewGameSetup?
   @State private var showingJoinGame = false
   /// Host the Join sheet connects to right away ("Pick a seat again" from an ended guest session).
   @State private var joinTarget: GuestJoinTarget?
   @State private var path: [UUID] = []
-  @State private var searchText: String = ""
+  @State private var searchText = ""
   @State private var showingSettings = false
-  @State private var showingInfo = false
-
-#if os(iOS)
-  @State private var editMode: EditMode = .inactive
-#endif
+  @State private var gameToDelete: GameArchive.Entry?
 
   /// Ended guest sessions are dropped once their screen is gone (after the pop animation).
   private static let endedSessionCleanupDelay: Duration = .milliseconds(700)
@@ -31,280 +27,212 @@ struct GameListView: View {
 
   var body: some View {
     NavigationStack(path: $path) {
-      ZStack {
-        WizardBackground.gradient
-          .ignoresSafeArea()
-
-        gamesList
-      }
-      .navigationTitle("UI.GameList.NavigationTitle")
-      .navigationDestination(for: UUID.self) { id in
-        GameSessionContainerView(gameId: id)
-      }
-#if os(iOS)
-      .navigationBarTitleDisplayMode(.inline)
-      .environment(\.editMode, $editMode)
-#endif
-      .toolbar {
-#if os(iOS)
-        ToolbarItemGroup(placement: .topBarTrailing) {
-          Button(editMode == .active ? "UI.Common.Done" : "UI.Common.Edit") {
-            withAnimation {
-              editMode = (editMode == .active) ? .inactive : .active
-            }
-          }
-
-          Menu {
+      gamesList
+        .navigationTitle("UI.GameList.NavigationTitle")
+        .toolbarTitleDisplayMode(.inlineLarge)
+        .navigationDestination(for: UUID.self) { id in
+          GameSessionContainerView(gameId: id)
+            // "Same table again" swaps the game in place: nothing of the finished one may stay.
+            .id(id)
+            .hidesTabBar()
+        }
+        .searchable(text: $searchText, prompt: Text("UI.GameList.Search.Placeholder"))
+        .toolbar {
+          ToolbarItem(placement: .primaryAction) {
             Button {
               showingSettings = true
             } label: {
-              Label("UI.GameList.Menu.Settings", systemImage: "gearshape")
+              Label("UI.Settings.NavigationTitle", systemImage: "gearshape")
             }
-            Button {
-              showingInfo = true
-            } label: {
-              Label("UI.GameList.Menu.Info", systemImage: "info.circle")
-            }
-          } label: {
-            Image(systemName: "ellipsis")
           }
-          .accessibilityLabel("UI.GameList.OverflowMenu.Accessibility")
         }
-#else
-        ToolbarItemGroup(placement: .automatic) {
-          Button("UI.Common.Edit") { }
-          Menu {
-            Button {
-              showingSettings = true
-            } label: {
-              Label("UI.GameList.Menu.Settings", systemImage: "gearshape")
-            }
-            Button {
-              showingInfo = true
-            } label: {
-              Label("UI.GameList.Menu.Info", systemImage: "info.circle")
-            }
-          } label: {
-            Image(systemName: "ellipsis")
-          }
-          .accessibilityLabel("UI.GameList.OverflowMenu.Accessibility")
+        .safeAreaInset(edge: .bottom) {
+          bottomBar
         }
-#endif
-
-        ToolbarItem(placement: .principal) {
-          Text("UI.GameList.NavigationTitle")
-            .font(.headline)
-        }
-      }
-      .safeAreaInset(edge: .bottom) {
-        bottomBar
-      }
-      .sheet(isPresented: $showingNewGame) {
-        NewGameView(
-          onCreated: { newId in path = [newId] },
-          onMultiplayerGameStarted: { newId in path = [newId] }
-        )
-        .presentationDetents([.large])
-      }
-      .sheet(isPresented: $showingJoinGame, onDismiss: { joinTarget = nil }) {
-        JoinGameView(initialTarget: joinTarget) { joinedSessionID in
-          path = [joinedSessionID]
-        }
-        .presentationDetents([.large])
-      }
-      .sheet(isPresented: $showingSettings) {
-        SettingsView()
-          .presentationDetents([.medium, .large])
-      }
-      .sheet(isPresented: $showingInfo) {
-        AboutInfoView()
-          .presentationDetents([.medium])
-      }
     }
-    .environment(\.guestSessionNavigation, GuestSessionNavigation(rejoin: { target in
-      openJoin(for: target)
-    }))
+    .environment(\.guestSessionNavigation, GuestSessionNavigation(rejoin: { openJoin(for: $0) }))
+    .environment(\.gameNavigation, GameNavigation(rematch: { newGame = NewGameSetup(repeating: $0) }))
+    .sheet(item: $newGame) { setup in
+      NewGameView(setup: setup) { path = [$0] }
+    }
+    .sheet(isPresented: $showingJoinGame, onDismiss: { joinTarget = nil }) {
+      JoinGameView(initialTarget: joinTarget) { path = [$0] }
+    }
+    .sheet(isPresented: $showingSettings) {
+      SettingsView()
+    }
     .onChange(of: path) { _, _ in
       scheduleEndedGuestSessionCleanup()
     }
-    .background(Color.clear)
-    .wizardBackground()
   }
+
+  // MARK: - List
 
   private var gamesList: some View {
     List {
-      activeSessionSection
-      listRows
+      if searchTerm.isEmpty {
+        activeSessions
+        runningGames
+        finishedGames
+      } else {
+        ForEach(foundGames) { row(for: $0) }
+      }
     }
-#if os(iOS)
-    .scrollContentBackground(.hidden)
-    .listStyle(.insetGrouped)
-    .toolbarBackground(.hidden, for: .navigationBar)
-    .toolbarBackground(.hidden, for: .tabBar)
-    .listRowSeparatorTint(.white.opacity(0.18))
-#endif
-    .background(Color.clear)
+    .listStyle(.plain)
+    .wizardForm()
+    .overlay {
+      if !searchTerm.isEmpty, foundGames.isEmpty {
+        ContentUnavailableView.search(text: searchTerm)
+      }
+    }
+    .confirmationDialog(
+      "UI.GameList.Delete.Title",
+      isPresented: Binding(
+        get: { gameToDelete != nil },
+        set: { isPresented in if !isPresented { gameToDelete = nil } }
+      ),
+      titleVisibility: .visible,
+      presenting: gameToDelete
+    ) { entry in
+      Button("UI.GameList.Delete.Confirm", role: .destructive) { delete(entry.id) }
+      Button("UI.Common.Cancel", role: .cancel) {}
+    } message: { entry in
+      Text(
+        verbatim: AppText.format(
+          "UI.GameList.Delete.Message",
+          fallback: "“%@” also disappears from the statistics of its players.",
+          entry.name
+        )
+      )
+    }
   }
 
-  // MARK: - Active multi-phone session
+  private var searchTerm: String {
+    searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+  }
+
+  /// By name of the game or of someone who played.
+  private var foundGames: [GameArchive.Entry] {
+    archive.entries.filter { entry in
+      entry.name.localizedStandardContains(searchTerm)
+        || entry.game?.players.contains { $0.name.localizedStandardContains(searchTerm) } ?? false
+    }
+  }
+
+  private var openGames: [GameArchive.Entry] {
+    archive.entries.filter { entry in
+      entry.game?.isFinished == false && entry.id != multiplayerCoordinator.activeHostedGameID
+    }
+  }
+
+  private var closedGames: [GameArchive.Entry] {
+    archive.entries.filter { $0.game?.isFinished != false }
+  }
+
+  private var liveSessionIDs: [UUID] {
+    let guests = multiplayerCoordinator.guestSessionIDs.sorted { $0.uuidString < $1.uuidString }
+    return (multiplayerCoordinator.activeHostedGameID.map { [$0] } ?? []) + guests
+  }
 
   /// Live multi-phone sessions of this device: the hosted game (one at a time) and guest sessions. Guest sessions
-  /// are not in the SwiftData list, so this row is the way back to them.
+  /// are not stored, so this row is the way back to them.
   @ViewBuilder
-  private var activeSessionSection: some View {
-    let hostedGameID = multiplayerCoordinator.activeHostedGameID
-    let guestSessionIDs = multiplayerCoordinator.guestSessionIDs.sorted { $0.uuidString < $1.uuidString }
-    if hostedGameID != nil || !guestSessionIDs.isEmpty {
-      Section {
-        if let hostedGameID, let store = multiplayerCoordinator.store(for: hostedGameID) {
-          NavigationLink(value: hostedGameID) {
-            ActiveHostSessionRow(store: store)
+  private var activeSessions: some View {
+    if !liveSessionIDs.isEmpty {
+      header("UI.GameList.ActiveSession.Title")
+      ForEach(liveSessionIDs, id: \.self) { sessionID in
+        if let store = multiplayerCoordinator.store(for: sessionID) {
+          Button {
+            path = [sessionID]
+          } label: {
+            ActiveSessionRow(store: store)
           }
-          .listRowBackground(Rectangle().fill(.ultraThinMaterial))
+          .gameListRow()
         }
-        ForEach(guestSessionIDs, id: \.self) { sessionID in
-          if let store = multiplayerCoordinator.store(for: sessionID) {
-            NavigationLink(value: sessionID) {
-              ActiveGuestSessionRow(store: store)
-            }
-            .listRowBackground(Rectangle().fill(.ultraThinMaterial))
-          }
-        }
-      } header: {
-        Text("UI.GameList.ActiveSession.Title")
       }
     }
   }
 
-  // MARK: - Saved games
-
   @ViewBuilder
-  private var listRows: some View {
-    if filteredGames.isEmpty {
-      ContentUnavailableView(
-        "UI.GameList.Empty.Title",
-        systemImage: "wand.and.stars",
-        description: Text("UI.GameList.Empty.Description")
+  private var runningGames: some View {
+    if let current = openGames.first, let game = current.game {
+      Button {
+        path = [current.id]
+      } label: {
+        CurrentGameCard(game: game)
+      }
+      .gameListRow()
+      .modifier(GameRowActions { gameToDelete = current })
+
+      if openGames.count > 1 {
+        header("UI.GameList.Running.Title")
+        ForEach(openGames.dropFirst()) { row(for: $0) }
+      }
+    } else if archive.isLoaded, archive.entries.isEmpty, liveSessionIDs.isEmpty {
+      WizardEmptyState(
+        illustration: "scene.emptyGames",
+        title: "UI.GameList.Empty.Title",
+        message: "UI.GameList.Empty.Description"
       )
-      .listRowBackground(Color.clear)
-    } else {
-      let guestCopies = GuestFinishedGames.all()
-      ForEach(filteredGames) { game in
-        NavigationLink {
-          GameSessionContainerView(gameId: game.id)
-        } label: {
-          HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 4) {
-              Text(game.name)
-                .font(.headline)
-              Text(
-                String(
-                  format: AppLocalization.string("UI.GameList.UpdatedAt", languageCode: currentLanguageCode),
-                  locale: locale
-                  ,
-                  game.updatedAt.formatted(
-                    Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)
-                  )
-                )
-              )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
-            if guestCopies.contains(game.id) {
-              Spacer(minLength: 8)
-              guestCopyBadge
-            }
-          }
-        }
-        .listRowBackground(Rectangle().fill(.ultraThinMaterial))
-      }
-      .onDelete(perform: deleteGames)
+      .gameListRow()
     }
   }
 
-  /// Read-only copy of a finished game this phone played as a guest.
-  private var guestCopyBadge: some View {
-    Label("UI.GameList.GuestCopy.Badge", systemImage: "person.crop.circle.badge.checkmark")
-      .labelStyle(.titleAndIcon)
-      .font(.caption2.weight(.semibold))
-      .foregroundStyle(.secondary)
-      .padding(.horizontal, 8)
-      .padding(.vertical, 4)
-      .background(Capsule().fill(Color.secondary.opacity(0.15)))
-      .accessibilityHint(Text("UI.GameList.GuestCopy.AccessibilityHint"))
+  @ViewBuilder
+  private var finishedGames: some View {
+    if !closedGames.isEmpty {
+      header("UI.GameList.Finished.Title")
+      ForEach(closedGames) { row(for: $0) }
+    }
   }
 
-  private var filteredGames: [GameSnapshotEntity] {
-    let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !q.isEmpty else { return games }
-    return games.filter { $0.name.localizedCaseInsensitiveContains(q) }
+  private func header(_ key: LocalizedStringKey) -> some View {
+    SectionTitle(key)
+      .padding(.top, 14)
+      .gameListRow()
+  }
+
+  private func row(for entry: GameArchive.Entry) -> some View {
+    Button {
+      path = [entry.id]
+    } label: {
+      GameRow(entry: entry, isGuestCopy: GuestFinishedGames.contains(entry.id))
+    }
+    .gameListRow()
+    .modifier(GameRowActions { gameToDelete = entry })
   }
 
   private var bottomBar: some View {
-    HStack(spacing: 12) {
-      HStack(spacing: 8) {
-        Image(systemName: "magnifyingglass")
-          .foregroundStyle(.secondary)
-        TextField("UI.GameList.Search.Placeholder", text: $searchText)
-          .textFieldStyle(.plain)
-#if os(iOS)
-          .textInputAutocapitalization(.never)
-#endif
-      }
-      .frame(maxWidth: .infinity)
-      .contentShape(Rectangle())
-      .padding(.horizontal, 12)
-      .padding(.vertical, 10)
-      .background(.ultraThinMaterial, in: Capsule())
-
+    HStack(spacing: 8) {
       Button {
-        showingNewGame = true
+        newGame = NewGameSetup()
       } label: {
-        Image(systemName: "plus")
-          .font(.headline)
-          .frame(width: 44, height: 44)
-          .background(.ultraThinMaterial, in: Capsule())
-          .overlay {
-            Capsule().strokeBorder(Color.white.opacity(0.25), lineWidth: 1)
-          }
+        Label { Text("UI.GameList.NewGame.Accessibility") } icon: { Glyph("games") }
       }
-      .buttonStyle(.plain)
-      .accessibilityLabel("UI.GameList.NewGame.Accessibility")
+      .buttonStyle(.wizardPrimary)
 
       Button {
         joinTarget = nil
         showingJoinGame = true
       } label: {
-        Image(systemName: "person.2.wave.2")
-          .font(.headline)
-          .frame(width: 44, height: 44)
-          .background(.ultraThinMaterial, in: Capsule())
-          .overlay {
-            Capsule().strokeBorder(Color.white.opacity(0.25), lineWidth: 1)
-          }
+        Label { Text("UI.GameList.Join") } icon: { Glyph("join") }
       }
-      .buttonStyle(.plain)
+      .buttonStyle(.wizardCompact)
       .accessibilityLabel("UI.GameList.JoinGame.Accessibility")
     }
     .padding(.horizontal, 16)
-    .padding(.bottom, 12)
-    .background(Color.clear)
+    .padding(.vertical, 12)
+    .background(WizardColor.background)
   }
 
-  private func deleteGames(at offsets: IndexSet) {
-    let deleted = offsets.map { filteredGames[$0] }
-    for game in deleted {
-      let gameID = game.id
-      // Deleting a hosted game ends its session (guests are told) and drops a stale resume record.
-      multiplayerCoordinator.endSession(gameID: gameID)
-      GuestFinishedGames.remove(gameID)
-      modelContext.delete(game)
-    }
-    do {
-      try modelContext.save()
-    } catch {
-      // Ignore for now; the list will refresh on next load.
-    }
+  private func delete(_ gameID: UUID) {
+    // Deleting a hosted game ends its session (guests are told) and drops a stale resume record.
+    multiplayerCoordinator.endSession(gameID: gameID)
+    GuestFinishedGames.remove(gameID)
+    let descriptor = FetchDescriptor<GameSnapshotEntity>(predicate: #Predicate { $0.id == gameID })
+    guard let snapshot = try? modelContext.fetch(descriptor).first else { return }
+    modelContext.delete(snapshot)
+    try? modelContext.save()
   }
 
   // MARK: - Guest navigation
@@ -333,109 +261,251 @@ struct GameListView: View {
       multiplayerCoordinator.removeGuestSession(sessionID: sessionID)
     }
   }
-
-  private var currentLanguageCode: String? {
-    let selected = AppLanguage(rawValue: appLanguageRaw) ?? .system
-    return selected == .system ? nil : selected.rawValue
-  }
 }
 
-// MARK: - Active session rows
+// MARK: - Row chrome
 
-private struct ActiveHostSessionRow: View {
-  @ObservedObject var store: MultiplayerGameStore
+private struct GameRowActions: ViewModifier {
+  let onDelete: () -> Void
 
-  @Environment(\.locale) private var locale
-
-  var body: some View {
-    let status = ActiveSessionStatus.host(game: store.currentGame)
-    ActiveSessionRowLabel(
-      title: store.currentGame?.name ?? "",
-      subtitle: GuestText.format(
-        "UI.GameList.ActiveSession.Subtitle",
-        fallback: "%1$@ · %2$@",
-        GuestText.string("UI.GameList.ActiveSession.Hosting", fallback: "You’re hosting"),
-        status.localizedText
-      ),
-      detail: GuestText.format(
-        "UI.GameList.ActiveSession.PhonesConnected",
-        fallback: "Phones connected: %lld",
-        store.connectedGuestPlayerIDs.count
-      ),
-      systemImage: "antenna.radiowaves.left.and.right",
-      tint: .green
-    )
-  }
-}
-
-private struct ActiveGuestSessionRow: View {
-  @ObservedObject var store: MultiplayerGameStore
-
-  @Environment(\.locale) private var locale
-
-  private var playerName: String? {
-    guard case .guest(let playerId) = store.role else { return nil }
-    return store.currentGame?.players.first(where: { $0.id == playerId })?.name
+  func body(content: Content) -> some View {
+    content
+      .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+        // Not `role: .destructive`: that removes the row before the deletion is confirmed.
+        deleteButton.tint(.red)
+      }
+      .contextMenu {
+        deleteButton
+      }
   }
 
-  var body: some View {
-    let status = ActiveSessionStatus.guest(game: store.currentGame, connectionState: store.connectionState)
-    let role = playerName.map {
-      GuestText.format("UI.GameList.ActiveSession.PlayingAs", fallback: "You play as %@", $0)
-    } ?? GuestText.string("UI.GameList.ActiveSession.Guest", fallback: "Guest")
-    ActiveSessionRowLabel(
-      title: store.currentGame?.name ?? "",
-      subtitle: GuestText.format(
-        "UI.GameList.ActiveSession.Subtitle",
-        fallback: "%1$@ · %2$@",
-        role,
-        status.localizedText
-      ),
-      detail: nil,
-      systemImage: status.isEnded ? "person.2.slash" : "person.2.wave.2",
-      tint: tint(for: status)
-    )
-  }
-
-  private func tint(for status: ActiveSessionStatus) -> Color {
-    switch status {
-    case .reconnecting, .connecting:
-      return .orange
-    case .ended:
-      return .red
-    case .lobby, .playing, .finished:
-      return .green
+  private var deleteButton: some View {
+    Button(action: onDelete) {
+      Label("UI.GameList.Delete", systemImage: "trash")
     }
   }
 }
 
-private struct ActiveSessionRowLabel: View {
-  let title: String
-  let subtitle: String
-  let detail: String?
-  let systemImage: String
-  let tint: Color
+extension View {
+  /// Full-width row without the look of a system list.
+  fileprivate func gameListRow() -> some View {
+    buttonStyle(.plain)
+      .listRowBackground(Color.clear)
+      .listRowSeparator(.hidden)
+      .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+  }
+
+  /// Games use the whole screen.
+  func hidesTabBar() -> some View {
+#if os(iOS)
+    toolbar(.hidden, for: .tabBar)
+#else
+    self
+#endif
+  }
+}
+
+// MARK: - Rows
+
+/// The game that is still going on, large and ready to continue.
+private struct CurrentGameCard: View {
+  let game: Game
+
+  @Environment(\.locale) private var locale
+
+  var body: some View {
+    let standings = game.standings
+    VStack(spacing: 14) {
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(verbatim: progress)
+            .font(.subheadline)
+            .foregroundStyle(WizardColor.muted)
+          Text(verbatim: game.name)
+            .font(WizardFont.title)
+            .foregroundStyle(WizardColor.text)
+            .multilineTextAlignment(.leading)
+        }
+        Spacer(minLength: 0)
+        Illustration(name: "scene.cube", width: 72, height: 72)
+      }
+      if game.hasStarted {
+        RoundMarks(finished: game.rounds.filter(\.isFinalized).count, total: game.totalRoundsPlanned)
+      }
+      HStack(alignment: .top, spacing: 4) {
+        ForEach(standings) { standing in
+          VStack(spacing: 2) {
+            PlayerBadge(
+              player: standing.player,
+              players: game.players,
+              size: standings.count > 5 ? 36 : 44
+            )
+            .padding(.bottom, 4)
+            Text(verbatim: GameSessionScoreboardMetrics.scoreText(standing.score))
+              .font(WizardFont.section)
+              .foregroundStyle(WizardColor.text)
+            Text(verbatim: standing.player.name)
+              .font(.caption)
+              .foregroundStyle(WizardColor.muted)
+              .lineLimit(1)
+          }
+          .frame(maxWidth: .infinity)
+          .accessibilityElement(children: .combine)
+        }
+      }
+      Text("UI.GameList.Continue")
+        .font(.headline)
+        .foregroundStyle(WizardColor.onAccent)
+        .frame(maxWidth: .infinity, minHeight: 52)
+        .background(WizardColor.accent, in: PointedBarShape())
+    }
+    .wizardCard()
+  }
+
+  private var progress: String {
+    guard game.hasStarted else {
+      return AppText.string("UI.GameList.NotStarted", fallback: "Not started yet")
+    }
+    return AppText.format(
+      "UI.GameList.ActiveSession.Status.Round",
+      fallback: "Round %1$lld of %2$lld",
+      game.currentRoundIndex + 1,
+      game.totalRoundsPlanned
+    )
+  }
+}
+
+private struct GameRow: View {
+  let entry: GameArchive.Entry
+  let isGuestCopy: Bool
+
+  @Environment(\.locale) private var locale
 
   var body: some View {
     HStack(spacing: 12) {
-      Image(systemName: systemImage)
-        .font(.title3)
-        .foregroundStyle(tint)
-        .frame(width: 30)
+      if let game = entry.game, let first = game.standings.first {
+        PlayerBadge(player: first.player, players: game.players, size: 40)
+      }
       VStack(alignment: .leading, spacing: 2) {
-        Text(verbatim: title)
+        Text(verbatim: entry.name)
           .font(.headline)
+          .foregroundStyle(WizardColor.text)
           .lineLimit(1)
-        Text(verbatim: subtitle)
-          .font(.caption)
-          .foregroundStyle(.secondary)
-        if let detail {
-          Text(verbatim: detail)
-            .font(.caption2)
-            .foregroundStyle(.secondary)
+        Text(verbatim: detail)
+          .font(.footnote)
+          .foregroundStyle(WizardColor.muted)
+          .multilineTextAlignment(.leading)
+        if isGuestCopy {
+          Text("UI.GameList.GuestCopy.Badge")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(WizardColor.magenta)
+            .accessibilityHint(Text("UI.GameList.GuestCopy.AccessibilityHint"))
         }
       }
+      Spacer(minLength: 8)
+      Text(entry.updatedAt.formatted(Date.FormatStyle().day().month(.abbreviated).locale(locale)))
+        .font(.footnote)
+        .foregroundStyle(WizardColor.muted)
     }
-    .padding(.vertical, 2)
+    .padding(.vertical, 4)
+    .contentShape(Rectangle())
+    .accessibilityElement(children: .combine)
+  }
+
+  private var detail: String {
+    guard let game = entry.game else {
+      return AppText.string("UI.GameList.Unreadable", fallback: "This game can’t be read.")
+    }
+    let playerCount = AppText.format(
+      "UI.NewGame.PlayerCount.Accessibility",
+      fallback: "%lld players",
+      game.players.count
+    )
+    let state: String
+    if let best = game.standings.first?.score, game.isFinished {
+      let winners = game.winners.map(\.name)
+      state = winners.count == 1
+        ? AppText.format("UI.GameList.Winner.One", fallback: "%1$@ won with %2$lld", winners[0], best)
+        : AppText.format("UI.GameList.Winner.Many", fallback: "%1$@ tied at %2$lld", AppText.list(winners), best)
+    } else if game.hasStarted {
+      state = AppText.format(
+        "UI.GameList.ActiveSession.Status.Round",
+        fallback: "Round %1$lld of %2$lld",
+        game.currentRoundIndex + 1,
+        game.totalRoundsPlanned
+      )
+    } else {
+      state = AppText.string("UI.GameList.NotStarted", fallback: "Not started yet")
+    }
+    return "\(state) · \(playerCount)"
+  }
+}
+
+/// Way back into a live session, as host or guest.
+private struct ActiveSessionRow: View {
+  @ObservedObject var store: MultiplayerGameStore
+
+  @Environment(\.locale) private var locale
+
+  var body: some View {
+    HStack(spacing: 12) {
+      Glyph("join", size: 28)
+        .foregroundStyle(tint)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(verbatim: store.currentGame?.name ?? "")
+          .font(.headline)
+          .foregroundStyle(WizardColor.text)
+          .lineLimit(1)
+        Text(verbatim: "\(role) · \(status.localizedText)")
+          .font(.footnote)
+          .foregroundStyle(WizardColor.muted)
+        if store.role == .host {
+          Text(
+            verbatim: AppText.format(
+              "UI.GameList.ActiveSession.PhonesConnected",
+              fallback: "Phones connected: %lld",
+              store.connectedGuestPlayerIDs.count
+            )
+          )
+          .font(.footnote)
+          .foregroundStyle(WizardColor.muted)
+        }
+      }
+      .multilineTextAlignment(.leading)
+      Spacer(minLength: 0)
+      Image(systemName: "chevron.forward")
+        .font(.footnote.weight(.semibold))
+        .foregroundStyle(WizardColor.muted)
+        .accessibilityHidden(true)
+    }
+    .wizardCard(padding: 14, fill: WizardColor.raised)
+    .accessibilityElement(children: .combine)
+  }
+
+  private var status: ActiveSessionStatus {
+    store.role == .host
+      ? .host(game: store.currentGame)
+      : .guest(game: store.currentGame, connectionState: store.connectionState)
+  }
+
+  private var role: String {
+    guard case .guest(let playerId) = store.role else {
+      return AppText.string("UI.GameList.ActiveSession.Hosting", fallback: "You’re hosting")
+    }
+    guard let name = store.currentGame?.players.first(where: { $0.id == playerId })?.name else {
+      return AppText.string("UI.GameList.ActiveSession.Guest", fallback: "Guest")
+    }
+    return AppText.format("UI.GameList.ActiveSession.PlayingAs", fallback: "You play as %@", name)
+  }
+
+  private var tint: Color {
+    switch status {
+    case .reconnecting, .connecting:
+      return WizardColor.amber
+    case .ended:
+      return WizardColor.ember
+    case .lobby, .playing, .finished:
+      return WizardColor.accent
+    }
   }
 }

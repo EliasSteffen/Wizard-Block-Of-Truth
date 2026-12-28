@@ -1,0 +1,1 @@
+Wizard,card game,trick,bid,points,scoring,block,score,history

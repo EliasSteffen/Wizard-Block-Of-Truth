@@ -7,10 +7,10 @@ import WizardDomain
 ///
 /// A guest may only send `submitBet` / `submitGot` for their own seat in the current, not finalized round:
 /// - `submitBet` only while at least one bet of that round is still missing (before this command) and the
-///   Cloud card was not played,
+///   Cloud card was not played; with the Canadian rule a dealer who leads alone bets last,
 /// - `submitGot` only once every bet is in.
 /// Everything else is host-only. The host additionally rejects a bet that makes the bet sum equal the hand size
-/// while that house rule applies (`betSumViolation(in:roundIndex:)`, checked after applying on a copy).
+/// while a bet-sum rule applies (`betSumViolation(in:roundIndex:)`, checked after applying on a copy).
 public enum CommandAuthorizer {
   /// Allow-list of command kinds a guest may send at all (own seat, current round). Everything else is host-only.
   public static func isAllowedGuestCommand(
@@ -64,6 +64,9 @@ public enum CommandAuthorizer {
       if allBetsPresent || round.cloudCardResolved {
         return .betsComplete
       }
+      if mustBetLast(playerId, in: game, roundIndex: roundIndex) {
+        return .betsIncomplete
+      }
     } else if !allBetsPresent {
       return .betsIncomplete
     }
@@ -77,16 +80,26 @@ public enum CommandAuthorizer {
     game.gameConstraints(forRoundAt: roundIndex)
   }
 
-  /// `.betSumEqualsHandSize` when every bet of the round is in, they add up to the hand size and the bet-sum rule
+  /// Canadian rule: only the leading dealer is restricted, so that bet has to wait for all others; otherwise the last
+  /// of the other players would be stopped instead. False as soon as every other bet is in.
+  public static func mustBetLast(_ playerId: UUID, in game: Game, roundIndex: Int) -> Bool {
+    guard game.rounds.indices.contains(roundIndex) else { return false }
+    let round = game.rounds[roundIndex]
+    guard playerId == round.dealer,
+          applicableGameConstraints(for: game, roundIndex: roundIndex).contains(.leadingDealerMayNotEvenBets)
+    else { return false }
+    return round.entries.contains { $0.key != playerId && $0.value.bet == nil }
+  }
+
+  /// `.betSumEqualsHandSize` when every bet of the round is in, they add up to the hand size and a bet-sum rule
   /// applies (not after a Cloud card). `nil` otherwise.
   public static func betSumViolation(in game: Game, roundIndex: Int) -> MultiplayerReasonCode? {
     guard game.rounds.indices.contains(roundIndex) else { return nil }
     let round = game.rounds[roundIndex]
-    let constraints = applicableGameConstraints(for: game, roundIndex: roundIndex)
-    guard constraints.contains(.betSumNotEqualHandSize) else { return nil }
-    let rule = Constraint.game(.betSumNotEqualHandSize)
-    guard !rule.isSatisfied(round: round, players: game.players) else { return nil }
-    return .betSumEqualsHandSize(handSize: round.handSize)
+    let isViolated = applicableGameConstraints(for: game, roundIndex: roundIndex).contains { constraint in
+      !constraint.isSatisfied(round: round, players: game.players)
+    }
+    return isViolated ? .betSumEqualsHandSize(handSize: round.handSize) : nil
   }
 
   /// Reason code for an error thrown while applying a guest command on the host.

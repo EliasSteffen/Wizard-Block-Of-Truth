@@ -3,17 +3,16 @@ import SwiftUI
 import WizardDomain
 #endif
 
-/// Corrects an already finalized round: every player's bet and won tricks, plus the special cards that were played,
+/// Corrects an already finalized round: every player's bet and won tricks, the trump and the special cards played,
 /// so the sum checks match what really happened. Totals are derived from finalized rounds and recompute automatically.
 /// Host / single-phone only — guests never get an editor.
 struct RoundEditorView: View {
   let game: Game
   let roundIndex: Int
-  /// Applies `.editFinalizedRound` (e.g. `store.applyBatch([command])`). A returned error is shown inline and keeps
+  /// Applies `.editFinalizedRound` and a changed trump (e.g. `store.applyBatch(commands)`). A returned error is shown inline and keeps
   /// the editor open; `nil` dismisses it.
-  let onSave: (GameCommand) -> Error?
+  let onSave: ([GameCommand]) -> Error?
 
-  @AppStorage("app.language") private var appLanguageRaw: String = AppLanguage.system.rawValue
   @Environment(\.dismiss) private var dismiss
   @Environment(\.locale) private var locale
 
@@ -21,9 +20,10 @@ struct RoundEditorView: View {
   @State private var wonTricks: [UUID: Int]
   @State private var bombPlayed: Bool
   @State private var cloudCardPlayed: Bool
-  @State private var saveErrorText: String? = nil
+  @State private var trump: Trump?
+  @State private var saveErrorText: String?
 
-  init(game: Game, roundIndex: Int, onSave: @escaping (GameCommand) -> Error?) {
+  init(game: Game, roundIndex: Int, onSave: @escaping ([GameCommand]) -> Error?) {
     self.game = game
     self.roundIndex = roundIndex
     self.onSave = onSave
@@ -37,60 +37,36 @@ struct RoundEditorView: View {
     }
     _bets = State(initialValue: initialBets)
     _wonTricks = State(initialValue: initialWonTricks)
-    _bombPlayed = State(initialValue: game.playWithSpecialCards && (round?.inferredBombPlayed ?? false))
-    _cloudCardPlayed = State(initialValue: game.playWithSpecialCards && (round?.cloudCardResolved ?? false))
+    _bombPlayed = State(initialValue: game.specialCards.contains(.bomb) && (round?.inferredBombPlayed ?? false))
+    _cloudCardPlayed = State(initialValue: game.specialCards.contains(.cloud) && (round?.cloudCardResolved ?? false))
+    _trump = State(initialValue: round?.trump)
   }
 
   var body: some View {
     NavigationStack {
-      Form {
-        Section {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 12) {
           ForEach(orderedPlayers, id: \.id) { player in
-            playerRow(player)
+            playerCard(player)
           }
-        } header: {
-          Text(handSizeText)
-        }
-
-        if game.playWithSpecialCards {
-          Section {
-            Toggle(isOn: $bombPlayed) {
-              Text(LocalizedStringKey(Constraint.RoundConstraint.gotSumEqualsHandSizeMinusOne.titleKey))
-            }
-            Toggle(isOn: $cloudCardPlayed) {
-              Text("UI.RoundEditor.CloudCardPlayed.Toggle")
-            }
-          } header: {
-            Text("UI.RoundEditor.SpecialCards.Header")
-          } footer: {
-            Text("UI.RoundEditor.SpecialCards.Footer")
+          VStack(alignment: .leading, spacing: 10) {
+            SectionTitle("UI.GameSession.Header.Trump")
+            TrumpPicker(trump: $trump)
           }
-        }
-
-        Section {
-          sumRow(labelKey: "UI.RoundEditor.BetSum.Label", total: betSum, target: handSize, isValid: isBetSumValid)
-          sumRow(labelKey: "UI.RoundEditor.WonSum.Label", total: wonTricksSum, target: expectedWonTricksSum, isValid: isWonTricksSumValid)
-          ForEach(validationMessages, id: \.self) { message in
-            Text(message)
-              .font(.footnote.weight(.semibold))
-              .foregroundStyle(.red)
+          .wizardCard(padding: 14)
+          if hasBomb || hasCloud {
+            specialCards
           }
-          if let saveErrorText {
-            Text(saveErrorText)
-              .font(.footnote.weight(.semibold))
-              .foregroundStyle(.red)
-          }
-        } footer: {
+          sums
           Text("UI.RoundEditor.Footer")
+            .font(.footnote)
+            .foregroundStyle(WizardColor.muted)
         }
+        .padding(16)
       }
-#if os(iOS)
-      .scrollContentBackground(.hidden)
-#endif
-      .navigationTitle(titleText)
-#if os(iOS)
-      .navigationBarTitleDisplayMode(.inline)
-#endif
+      .wizardBackground()
+      .navigationTitle(AppText.format("UI.RoundEditor.Title", fallback: "Round %lld", roundIndex + 1))
+      .inlineNavigationTitle()
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button("UI.Common.Cancel") { dismiss() }
@@ -101,74 +77,75 @@ struct RoundEditorView: View {
         }
       }
     }
-    .wizardBackground()
     .onChange(of: bombPlayed) { _, _ in saveErrorText = nil }
     .onChange(of: cloudCardPlayed) { _, _ in saveErrorText = nil }
   }
 
-  // MARK: - Rows
+  // MARK: - Cards
 
-  private func playerRow(_ player: Player) -> some View {
+  private func playerCard(_ player: Player) -> some View {
     VStack(alignment: .leading, spacing: 8) {
-      HStack(spacing: 8) {
-        Text(player.name)
+      HStack(spacing: 12) {
+        PlayerBadge(player: player, players: game.players, size: 36, isDealer: player.id == round?.dealer)
+        Text(verbatim: player.name)
           .font(.headline)
+          .foregroundStyle(WizardColor.text)
           .lineLimit(1)
-          .truncationMode(.tail)
-        if player.id == round?.dealer {
-          Text("UI.GameSession.Header.Dealer")
-            .font(.caption2.weight(.semibold))
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(.thinMaterial, in: Capsule())
-        }
       }
-
-      HStack {
-        Text("UI.GameSession.Entry.Bet")
-          .foregroundStyle(.secondary)
-        Spacer()
-        ValueStepperControl(value: betBinding(for: player.id), range: valueRange, style: .compact)
-      }
-
-      HStack {
-        Text("UI.GameSession.Entry.Won")
-          .foregroundStyle(.secondary)
-        Spacer()
-        ValueStepperControl(value: wonTricksBinding(for: player.id), range: valueRange, style: .compact)
-      }
+      WizardStepper("UI.GameSession.Entry.Bet", value: binding($bets, player.id), in: 0...handSize)
+      WizardStepper("UI.GameSession.Entry.Won", value: binding($wonTricks, player.id), in: 0...handSize)
     }
-    .padding(.vertical, 4)
+    .wizardCard(padding: 14)
   }
 
-  private func sumRow(labelKey: String, total: Int, target: Int, isValid: Bool) -> some View {
+  private var specialCards: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      SectionTitle("UI.RoundEditor.SpecialCards.Header")
+      if hasBomb {
+        Toggle("UI.RoundEditor.BombPlayed.Toggle", isOn: $bombPlayed)
+      }
+      if hasCloud {
+        Toggle("UI.RoundEditor.CloudCardPlayed.Toggle", isOn: $cloudCardPlayed)
+      }
+    }
+    .font(.subheadline)
+    .foregroundStyle(WizardColor.text)
+    .tint(WizardColor.accent)
+    .wizardCard(padding: 14)
+  }
+
+  private var sums: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      sumRow("UI.RoundEditor.BetSum.Label", total: betSum, isValid: violatedBetRule == nil)
+      sumRow("UI.RoundEditor.WonSum.Label", total: wonTricksSum, isValid: isWonTricksSumValid)
+      ForEach(validationMessages, id: \.self) { message in
+        Text(verbatim: message)
+          .font(.footnote.weight(.semibold))
+          .foregroundStyle(WizardColor.ember)
+      }
+    }
+    .wizardCard(padding: 14, fill: WizardColor.raised)
+  }
+
+  private func sumRow(_ titleKey: LocalizedStringKey, total: Int, isValid: Bool) -> some View {
     HStack {
-      Text(LocalizedStringKey(labelKey))
-      Spacer()
-      Text(verbatim: "\(total)/\(target)")
-        .monospacedDigit()
-        .foregroundStyle(isValid ? Color.green : Color.red)
+      Text(titleKey)
+        .font(.subheadline)
+        .foregroundStyle(WizardColor.muted)
+      Spacer(minLength: 8)
+      Text(verbatim: GameSessionScoreboardMetrics.progressText(total, of: handSize))
+        .font(WizardFont.section)
+        .foregroundStyle(isValid ? WizardColor.text : WizardColor.ember)
     }
-    .font(.subheadline.weight(.semibold))
+    .accessibilityElement(children: .combine)
   }
 
-  private func betBinding(for playerId: UUID) -> Binding<Int> {
+  private func binding(_ values: Binding<[UUID: Int]>, _ playerId: UUID) -> Binding<Int> {
     Binding(
-      get: { bets[playerId, default: 0] },
+      get: { values.wrappedValue[playerId, default: 0] },
       set: { newValue in
         saveErrorText = nil
-        bets[playerId] = newValue
-      }
-    )
-  }
-
-  private func wonTricksBinding(for playerId: UUID) -> Binding<Int> {
-    Binding(
-      get: { wonTricks[playerId, default: 0] },
-      set: { newValue in
-        saveErrorText = nil
-        wonTricks[playerId] = newValue
+        values.wrappedValue[playerId] = newValue
       }
     )
   }
@@ -180,27 +157,27 @@ struct RoundEditorView: View {
   }
 
   private var handSize: Int {
-    round?.handSize ?? 0
+    max(0, round?.handSize ?? 0)
   }
 
-  private var valueRange: ClosedRange<Int> {
-    0...max(0, handSize)
-  }
-
-  /// Same seat order as the bet / won-tricks sheets (dealer last).
+  /// Same order as when the values were entered (dealer last).
   private var orderedPlayers: [Player] {
     guard let round else { return game.players }
     return game.playersInBettingOrder(for: round)
   }
 
+  private var hasBomb: Bool { game.specialCards.contains(.bomb) }
+  private var hasCloud: Bool { game.specialCards.contains(.cloud) }
+
   // MARK: - Live validation (mirrors `GameCommand.editFinalizedRound`)
 
-  private var effectiveBombPlayed: Bool {
-    game.playWithSpecialCards && bombPlayed
-  }
+  private var isBombPlayed: Bool { hasBomb && bombPlayed }
+  private var isCloudCardPlayed: Bool { hasCloud && cloudCardPlayed }
 
-  private var effectiveCloudCardPlayed: Bool {
-    game.playWithSpecialCards && cloudCardPlayed
+  private var entries: [UUID: RoundEntry] {
+    Dictionary(uniqueKeysWithValues: game.players.map { player in
+      (player.id, RoundEntry(bet: bets[player.id, default: 0], got: wonTricks[player.id, default: 0]))
+    })
   }
 
   private var betSum: Int {
@@ -211,38 +188,46 @@ struct RoundEditorView: View {
     game.players.reduce(0) { $0 + wonTricks[$1.id, default: 0] }
   }
 
-  private var expectedWonTricksSum: Int {
-    effectiveBombPlayed ? max(0, handSize - 1) : handSize
-  }
-
   private var wonTricksConstraint: Constraint.RoundConstraint {
-    effectiveBombPlayed ? .gotSumEqualsHandSizeMinusOne : .gotSumEqualsHandSize
-  }
-
-  private var isBetSumRuleActive: Bool {
-    game.gameConstraints(forRoundAt: roundIndex).contains(.betSumNotEqualHandSize) && !effectiveCloudCardPlayed
-  }
-
-  private var isBetSumValid: Bool {
-    !isBetSumRuleActive || betSum != handSize
+    isBombPlayed ? .gotSumEqualsHandSizeMinusOne : .gotSumEqualsHandSize
   }
 
   private var isWonTricksSumValid: Bool {
-    wonTricksSum == expectedWonTricksSum
+    wonTricksSum == (isBombPlayed ? max(0, handSize - 1) : handSize)
+  }
+
+  /// The bet rule these bets break. The Cloud changes a bet afterwards, so with it any total can be right.
+  private var violatedBetRule: Constraint? {
+    guard !isCloudCardPlayed, var edited = round else { return nil }
+    edited.entries = entries
+    do {
+      try edited.validateConstraints(
+        players: game.players,
+        gameConstraints: game.gameConstraints(forRoundAt: roundIndex),
+        roundConstraints: []
+      )
+      return nil
+    } catch DomainError.constraintNotSatisfied(let constraint) {
+      return constraint
+    } catch {
+      return nil
+    }
   }
 
   private var isValid: Bool {
-    round?.isFinalized == true && isBetSumValid && isWonTricksSumValid
+    round?.isFinalized == true && violatedBetRule == nil && isWonTricksSumValid
   }
 
   private var validationMessages: [String] {
     var messages: [String] = []
-    if !isBetSumValid {
-      let constraint = Constraint.GameConstraint.betSumNotEqualHandSize
-      messages.append(localized(constraint.showOnFailureKey, fallback: constraint.showOnFailure))
+    if let violatedBetRule {
+      messages.append(RuleTexts.failure(of: violatedBetRule))
     }
     if !isWonTricksSumValid {
-      messages.append(localized(wonTricksConstraint.showOnFailureKey, fallback: wonTricksConstraint.showOnFailure))
+      messages.append(RuleTexts.failure(of: .round(wonTricksConstraint)))
+    }
+    if let saveErrorText {
+      messages.append(saveErrorText)
     }
     return messages
   }
@@ -251,59 +236,28 @@ struct RoundEditorView: View {
 
   private func save() {
     saveErrorText = nil
-    let entries = Dictionary(uniqueKeysWithValues: game.players.map { player in
-      (player.id, RoundEntry(bet: bets[player.id, default: 0], got: wonTricks[player.id, default: 0]))
-    })
-    let command = GameCommand.editFinalizedRound(
-      roundIndex: roundIndex,
-      entries: entries,
-      bombPlayed: effectiveBombPlayed,
-      cloudCardPlayed: effectiveCloudCardPlayed
-    )
-    if let error = onSave(command) {
-      saveErrorText = message(for: error)
+    var commands = [
+      GameCommand.editFinalizedRound(
+        roundIndex: roundIndex,
+        entries: entries,
+        bombPlayed: isBombPlayed,
+        cloudCardPlayed: isCloudCardPlayed
+      )
+    ]
+    if trump != round?.trump {
+      commands.append(.setTrump(roundIndex: roundIndex, trump: trump))
+    }
+    guard let error = onSave(commands) else {
+      dismiss()
       return
     }
-    dismiss()
-  }
-
-  private func message(for error: Error) -> String {
-    if let domainError = error as? DomainError,
-       case .constraintNotSatisfied(let constraint) = domainError {
-      switch constraint {
-      case .game(let gameConstraint):
-        return localized(gameConstraint.showOnFailureKey, fallback: gameConstraint.showOnFailure)
-      case .round(let roundConstraint):
-        return localized(roundConstraint.showOnFailureKey, fallback: roundConstraint.showOnFailure)
-      }
+    if case DomainError.constraintNotSatisfied(let constraint) = error {
+      saveErrorText = RuleTexts.failure(of: constraint)
+    } else {
+      saveErrorText = AppErrorMessage.presentableMessage(
+        for: error,
+        languageCode: AppLanguage.catalogLookupLanguageCode
+      )
     }
-    return AppErrorMessage.presentableMessage(for: error, languageCode: currentLanguageCode)
-  }
-
-  // MARK: - Localization
-
-  private var titleText: String {
-    String(
-      format: AppLocalization.string("UI.RoundEditor.Title", languageCode: currentLanguageCode, fallback: "Edit round %lld"),
-      locale: locale,
-      Int64(roundIndex + 1)
-    )
-  }
-
-  private var handSizeText: String {
-    String(
-      format: AppLocalization.string("UI.RoundEditor.HandSize", languageCode: currentLanguageCode, fallback: "Hand size: %lld"),
-      locale: locale,
-      Int64(handSize)
-    )
-  }
-
-  private func localized(_ key: String, fallback: String) -> String {
-    AppLocalization.string(key, languageCode: currentLanguageCode, fallback: fallback)
-  }
-
-  private var currentLanguageCode: String? {
-    let selectedLanguage = AppLanguage(rawValue: appLanguageRaw) ?? .system
-    return selectedLanguage == .system ? nil : selectedLanguage.rawValue
   }
 }

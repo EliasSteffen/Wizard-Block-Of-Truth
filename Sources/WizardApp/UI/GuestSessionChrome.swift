@@ -48,12 +48,11 @@ struct GuestConnectionBannerView: View {
       transportFailure: store.lastTransportFailure
     ) {
       content(for: banner)
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .foregroundStyle(WizardColor.text)
+        .wizardCard(padding: 14, fill: WizardColor.raised)
         .overlay {
-          RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .strokeBorder(tint(for: banner).opacity(0.55), lineWidth: 1)
+          RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .strokeBorder(tint(for: banner), lineWidth: 1.5)
         }
         .accessibilityElement(children: .contain)
     }
@@ -74,7 +73,7 @@ struct GuestConnectionBannerView: View {
         HStack(spacing: 10) {
           ProgressView()
           Text(
-            verbatim: GuestText.format(
+            verbatim: AppText.format(
               "UI.GuestSession.Banner.Reconnecting",
               fallback: "Connection lost – reconnecting… (attempt %lld)",
               attempt
@@ -90,11 +89,11 @@ struct GuestConnectionBannerView: View {
             )
           )
           .font(.footnote)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(WizardColor.muted)
         } else {
           Text("UI.GuestSession.Banner.Reconnecting.Hint")
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(WizardColor.muted)
         }
         HStack(spacing: 12) {
           Button {
@@ -121,7 +120,7 @@ struct GuestConnectionBannerView: View {
           .font(.subheadline.weight(.semibold))
         } icon: {
           Image(systemName: "exclamationmark.octagon.fill")
-            .foregroundStyle(.red)
+            .foregroundStyle(WizardColor.ember)
         }
         HStack(spacing: 12) {
           Button {
@@ -156,11 +155,11 @@ struct GuestConnectionBannerView: View {
   private func tint(for banner: GuestConnectionBanner) -> Color {
     switch banner {
     case .connecting:
-      return .blue
+      return WizardColor.accent
     case .reconnecting:
-      return .orange
+      return WizardColor.amber
     case .ended:
-      return .red
+      return WizardColor.ember
     }
   }
 }
@@ -198,64 +197,63 @@ struct GuestSpecialCardsIndicator: View {
       VStack(alignment: .leading, spacing: 6) {
         if summary.bombThisRound {
           row(
-            text: GuestText.string(
+            text: AppText.string(
               "UI.GuestSession.SpecialCards.BombThisRound",
               fallback: "Bomb played this round – the won tricks add up to one less."
             ),
-            systemImage: "burst.fill",
-            tint: .orange
+            glyph: "bomb",
+            tint: WizardColor.amber
           )
         }
         if summary.cloudThisRound {
           row(
-            text: GuestText.string(
+            text: AppText.string(
               "UI.GuestSession.SpecialCards.CloudThisRound",
               fallback: "Cloud played this round – one bet was changed by 1."
             ),
-            systemImage: "cloud.fill",
-            tint: .blue
+            glyph: "cloud",
+            tint: WizardColor.accent
           )
         }
         if let roundNumber = summary.previousRoundNumber {
           if summary.bombPreviousRound {
             row(
-              text: GuestText.format(
+              text: AppText.format(
                 "UI.GuestSession.SpecialCards.BombPreviousRound",
                 fallback: "Round %lld: the Bomb was played.",
                 roundNumber
               ),
-              systemImage: "burst",
-              tint: .secondary
+              glyph: "bomb",
+              tint: WizardColor.muted
             )
           }
           if summary.cloudPreviousRound {
             row(
-              text: GuestText.format(
+              text: AppText.format(
                 "UI.GuestSession.SpecialCards.CloudPreviousRound",
                 fallback: "Round %lld: the Cloud was played.",
                 roundNumber
               ),
-              systemImage: "cloud",
-              tint: .secondary
+              glyph: "cloud",
+              tint: WizardColor.muted
             )
           }
         }
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(.horizontal, 14)
-      .padding(.vertical, 10)
-      .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+      .wizardCard(padding: 14, fill: WizardColor.raised)
     }
   }
 
-  private func row(text: String, systemImage: String, tint: Color) -> some View {
-    Label {
+  private func row(text: String, glyph: String, tint: Color) -> some View {
+    HStack(spacing: 10) {
+      Glyph(glyph)
+        .foregroundStyle(tint)
       Text(verbatim: text)
         .font(.footnote.weight(.semibold))
-    } icon: {
-      Image(systemName: systemImage)
-        .foregroundStyle(tint)
+        .foregroundStyle(WizardColor.text)
+        .fixedSize(horizontal: false, vertical: true)
     }
+    .accessibilityElement(children: .combine)
   }
 }
 

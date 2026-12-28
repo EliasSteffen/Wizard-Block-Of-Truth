@@ -22,7 +22,10 @@ The modern score sheet for Wizard nights. Replace paper chaos with a fast, trans
 ## ✨ Features
 
 - **🃏 Track every trick** — Every game is saved on device with searchable history, timestamps, and quick resume.
-- **⚡ Set up in seconds** — Create a game for 2–6 players, pick single-phone or multi-phone mode, and configure house rules before the first deal.
+- **⚡ Set up in seconds** — Tap the profiles of 2–6 players in seating order, pick one phone or several, and choose a rule set before the first deal.
+- **📜 Your rules** — Classic, tournament, anniversary or Maximus, plus single rules: ±1 or Canadian rule, secret bets, foresight, length, and the nine special cards.
+- **🧙 Player profiles** — Avatars and statistics across all games: hit rate, wins, streaks, best hand size, head-to-head.
+- **🔮 The crystal ball** — Learns from all your games and quietly guesses who bets what, who misses, and how the game ends.
 - **📊 Live scores, zero math** — Bids, tricks, round totals, and per-player trends on a scoreboard that updates as you play.
 - **🛡 Keep every round honest** — Validation catches impossible totals early, like when the sum of bids must not equal the hand size.
 - **📶 LAN multiplayer** — One device per player on the same Wi-Fi, with the host staying authoritative.
@@ -33,14 +36,14 @@ The modern score sheet for Wizard nights. Replace paper chaos with a fast, trans
 
 | Game list | Create game | Scoreboard | Enter bids |
 | :---: | :---: | :---: | :---: |
-| ![Game list](screenshots/5D0CF4F2-C581-4544-B487-A0B57A61464D.png) | ![Create game](screenshots/69DD92D0-2115-4A64-A85D-32EAF508D52C.png) | ![Scoreboard](screenshots/B28EFE42-2EFA-425C-997A-D25A9556D14C.png) | ![Enter bids](screenshots/BFCBE7C6-6C8E-4777-A8FE-008FE2036A14.png) |
+| ![Game list](screenshots/game-list.png) | ![Create game](screenshots/create-game.png) | ![Scoreboard](screenshots/scoreboard.png) | ![Enter bids](screenshots/enter-bets.png) |
 
 ---
 
 ## 🕹️ How it works
 
-1. **Create a game** — Choose players, dealer, special cards, and house rules. Switch to multi-phone mode when everyone has their own iPhone.
-2. **Enter bids and tricks** — Step through each round with guided entry. The app validates sums and keeps the host authoritative in multiplayer.
+1. **Create a game** — Seat the players, pick the first dealer and the rules. Choose several phones when everyone has their own iPhone.
+2. **Enter bids and tricks** — Step through each round with guided entry, and note the trump if you like. Dealer and seating order can change at any time. The app validates sums and keeps the host authoritative in multiplayer.
 3. **Review and continue** — Inspect round history, spot corrections, and pick up saved games whenever you return to the table.
 
 ---
@@ -72,8 +75,8 @@ Assets/             App assets
 app-release.json    Settings for the release pipeline
 version.json        App version
 release-notes.json  Release notes for the App Store and the website
-fastlane/           App Store texts per locale
-screenshots/        App Store screenshots
+fastlane/           App Store texts and screenshots per locale
+screenshots/        Screenshots for this README
 site/               Marketing website (Astro, GitHub Pages)
 ```
 

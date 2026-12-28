@@ -203,15 +203,17 @@ public final class HostSessionService {
     guard !boundGuestPlayerIDs.contains(playerId) else { return false }
     let name = String(trimmed.prefix(SeatNameRules.maxLength))
     var updated = game
+    var movedProfileId: UUID?
     if let previous = hostReservedPlayerId, previous != playerId,
        let previousIndex = updated.players.firstIndex(where: { $0.id == previous }),
        updated.players[previousIndex].name == name {
-      updated.players[previousIndex].name = PlayerNaming.placeholderName(
-        playerNumber: previousIndex + 1,
-        languageCode: placeholderLanguageCode
-      )
+      movedProfileId = updated.players[previousIndex].profileId
+      resetSeat(at: previousIndex, in: &updated)
     }
-    updated.players[index].name = name
+    rename(seatAt: index, to: name, in: &updated)
+    if let movedProfileId {
+      updated.players[index].profileId = movedProfileId
+    }
     hostReservedPlayerId = playerId
     if updated != game {
       commit(updated)
@@ -221,19 +223,29 @@ public final class HostSessionService {
     return true
   }
 
+  /// Convenience for the classic rules (`playWithSpecialCards`: the seven cards of the 25-year edition).
   public func startGame(
     startingDealer: UUID,
     gameConstraints: [Constraint.GameConstraint],
     playWithSpecialCards: Bool,
     firstRoundBetSumMayEqualHandSize: Bool = false
   ) throws {
+    try startGame(
+      startingDealer: startingDealer,
+      rules: GameRules(
+        gameConstraints: gameConstraints,
+        firstRoundBetSumMayEqualHandSize: firstRoundBetSumMayEqualHandSize,
+        specialCards: playWithSpecialCards ? SpecialCard.edition25 : []
+      )
+    )
+  }
+
+  public func startGame(startingDealer: UUID, rules: GameRules) throws {
     guard isInSetup else { throw HostSessionError.gameAlreadyStarted }
     guard game.players.contains(where: { $0.id == startingDealer }) else {
       throw DomainError.unknownPlayerId(startingDealer)
     }
-    try game.setGameConstraints(gameConstraints)
-    try game.setFirstRoundBetSumMayEqualHandSize(firstRoundBetSumMayEqualHandSize)
-    game.playWithSpecialCards = playWithSpecialCards
+    try game.setRules(rules)
     try game.apply(.startNewGame(startingDealer: startingDealer))
     revision += 1
 
@@ -267,7 +279,8 @@ public final class HostSessionService {
 
   // MARK: - Seats (host lobby)
 
-  /// Renames a seat (any time; the host is the authority). Names follow `SeatNameRules`.
+  /// Renames a seat (any time; the host is the authority). Names follow `SeatNameRules`. A linked player profile is
+  /// dropped, because the new name may be another person (`assignProfile` links again).
   public func renameSeat(playerId: UUID, to rawName: String) throws {
     guard endReason == nil else { throw HostSessionError.sessionEnded }
     guard let index = game.players.firstIndex(where: { $0.id == playerId }) else {
@@ -278,12 +291,51 @@ public final class HostSessionService {
       throw HostSessionError.nameTaken
     }
     var updated = game
-    updated.players[index].name = name
+    rename(seatAt: index, to: name, in: &updated)
     guard updated != game else { return }
     for (token, registered) in guestRegistry where registered.playerId == playerId {
       guestRegistry[token]?.playerName = name
     }
     commit(updated)
+  }
+
+  /// Puts a known person on a seat: takes over the profile's name and links the seat to it. The profile leaves any
+  /// other seat it was linked to.
+  public func assignProfile(_ profileId: UUID, name rawName: String, toSeat playerId: UUID) throws {
+    try renameSeat(playerId: playerId, to: rawName)
+    linkProfiles([playerId: profileId])
+  }
+
+  /// Links seats to player profiles without touching names (any time).
+  public func linkProfiles(_ profileIdsBySeat: [UUID: UUID]) {
+    guard endReason == nil, !profileIdsBySeat.isEmpty else { return }
+    var updated = game
+    let assigned = Set(profileIdsBySeat.values)
+    for player in updated.players {
+      if let profileId = profileIdsBySeat[player.id] {
+        updated.linkPlayer(player.id, toProfile: profileId)
+      } else if let current = player.profileId, assigned.contains(current) {
+        updated.linkPlayer(player.id, toProfile: nil)
+      }
+    }
+    guard updated != game else { return }
+    commit(updated)
+  }
+
+  /// A profile link follows the name: another name may be another person.
+  private func rename(seatAt index: Int, to name: String, in game: inout Game) {
+    if game.players[index].name.caseInsensitiveCompare(name) != .orderedSame {
+      game.players[index].profileId = nil
+    }
+    game.players[index].name = name
+  }
+
+  private func resetSeat(at index: Int, in game: inout Game) {
+    rename(
+      seatAt: index,
+      to: PlayerNaming.placeholderName(playerNumber: index + 1, languageCode: placeholderLanguageCode),
+      in: &game
+    )
   }
 
   /// Reorders seats before the start (`game.players` order drives dealer rotation and betting order).
@@ -334,22 +386,21 @@ public final class HostSessionService {
   public var lobbySlots: [LobbyPlayerSlot] {
     let bound = boundGuestPlayerIDs
     let connected = connectedGuestPlayerIDs
-    return game.players.enumerated().map { index, player in
+    return game.players.map { player in
       LobbyPlayerSlot(
         playerId: player.id,
         name: player.name,
         isHost: player.id == hostReservedPlayerId,
         isBoundToDevice: bound.contains(player.id),
         isConnected: connected.contains(player.id),
-        isPlaceholderName: PlayerNaming.isPlaceholderName(player.name, playerNumber: index + 1)
+        isPlaceholderName: PlayerNaming.isPlaceholderName(player.name)
       )
     }
   }
 
   /// The final round of the game is finalized.
   public nonisolated static func isGameFinished(_ game: Game) -> Bool {
-    guard let lastRound = game.rounds.last, lastRound.isFinalized else { return false }
-    return game.rounds.count >= game.totalRoundsPlanned
+    game.isFinished
   }
 
   // MARK: - Heartbeat
@@ -581,13 +632,10 @@ public final class HostSessionService {
     if let previousSeat, previousSeat != seatId,
        let previousIndex = updated.players.firstIndex(where: { $0.id == previousSeat }) {
       // Switching seats before the start: the old seat goes back to its default name.
-      updated.players[previousIndex].name = PlayerNaming.placeholderName(
-        playerNumber: previousIndex + 1,
-        languageCode: placeholderLanguageCode
-      )
+      resetSeat(at: previousIndex, in: &updated)
     }
     if let index = updated.players.firstIndex(where: { $0.id == seatId }) {
-      updated.players[index].name = name
+      rename(seatAt: index, to: name, in: &updated)
     }
     let nameChanged = updated != game
     if nameChanged {
@@ -820,11 +868,8 @@ public final class HostSessionService {
 
   /// First seat a guest may take: placeholder-named seats first, then any other open seat.
   private func firstClaimableSeat(byToken token: String?) -> UUID? {
-    let open = game.players.enumerated().filter { isSeatClaimable($0.element.id, byToken: token) }
-    if let placeholder = open.first(where: { PlayerNaming.isPlaceholderName($0.element.name, playerNumber: $0.offset + 1) }) {
-      return placeholder.element.id
-    }
-    return open.first?.element.id
+    let open = game.players.filter { isSeatClaimable($0.id, byToken: token) }
+    return (open.first { PlayerNaming.isPlaceholderName($0.name) } ?? open.first)?.id
   }
 
   private func currentName(of playerId: UUID) -> String? {

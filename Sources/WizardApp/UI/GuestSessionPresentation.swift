@@ -11,20 +11,6 @@ import WizardNet
 
 // MARK: - Localized text helpers
 
-/// Catalog lookups in the language chosen in Settings (like `AppErrorMessage`).
-enum GuestText {
-  static func string(_ key: String, fallback: String) -> String {
-    AppLocalization.string(key, languageCode: AppLanguage.catalogLookupLanguageCode, fallback: fallback)
-  }
-
-  static func format(_ key: String, fallback: String, _ arguments: CVarArg...) -> String {
-    let languageCode = AppLanguage.catalogLookupLanguageCode
-    let template = AppLocalization.string(key, languageCode: languageCode, fallback: fallback)
-    let locale = languageCode.map { Locale(identifier: $0) } ?? .current
-    return String(format: template, locale: locale, arguments: arguments)
-  }
-}
-
 // MARK: - Join target
 
 /// A host session the join screen should connect to: a tapped discovery result, a saved session ("Rejoin") or
@@ -194,7 +180,7 @@ enum GuestCommandFeedback {
   static func rejectionMessage(for code: MultiplayerReasonCode) -> String {
     switch code {
     case .betSumEqualsHandSize(let handSize):
-      return GuestText.format(
+      return AppText.format(
         "UI.GuestSession.Rejection.BetSum",
         fallback: "The bets may not add up to %lld – choose another number.",
         handSize
@@ -299,22 +285,22 @@ enum ActiveSessionStatus: Equatable {
   var localizedText: String {
     switch self {
     case .connecting:
-      return GuestText.string("UI.GameList.ActiveSession.Status.Connecting", fallback: "Connecting…")
+      return AppText.string("UI.GameList.ActiveSession.Status.Connecting", fallback: "Connecting…")
     case .lobby:
-      return GuestText.string("UI.GameList.ActiveSession.Status.Lobby", fallback: "Lobby – waiting for the start")
+      return AppText.string("UI.GameList.ActiveSession.Status.Lobby", fallback: "Lobby – waiting for the start")
     case .playing(let round, let totalRounds):
-      return GuestText.format(
+      return AppText.format(
         "UI.GameList.ActiveSession.Status.Round",
         fallback: "Round %1$lld of %2$lld",
         round,
         totalRounds
       )
     case .reconnecting:
-      return GuestText.string("UI.GameList.ActiveSession.Status.Reconnecting", fallback: "Reconnecting…")
+      return AppText.string("UI.GameList.ActiveSession.Status.Reconnecting", fallback: "Reconnecting…")
     case .finished:
-      return GuestText.string("UI.GameList.ActiveSession.Status.Finished", fallback: "Game over")
+      return AppText.string("UI.GameList.ActiveSession.Status.Finished", fallback: "Game over")
     case .ended:
-      return GuestText.string("UI.GameList.ActiveSession.Status.Ended", fallback: "Session ended")
+      return AppText.string("UI.GameList.ActiveSession.Status.Ended", fallback: "Session ended")
     }
   }
 }

@@ -160,7 +160,7 @@ final class MultiplayerCoordinator: ObservableObject {
     var game = storedGame
     game.mode = .multiPhone
     if let index = game.players.firstIndex(where: { $0.id == hostPlayerId }),
-       PlayerNaming.isPlaceholderName(game.players[index].name, playerNumber: index + 1) {
+       PlayerNaming.isPlaceholderName(game.players[index].name) {
       game.players[index].name = String(resolvedHostName.prefix(SeatNameRules.maxLength))
     }
     if game != storedGame {
@@ -272,16 +272,51 @@ final class MultiplayerCoordinator: ObservableObject {
     playWithSpecialCards: Bool,
     firstRoundBetSumMayEqualHandSize: Bool = false
   ) throws {
+    try startHostedGame(
+      gameID: gameID,
+      startingDealerId: startingDealerId,
+      rules: GameRules(
+        gameConstraints: gameConstraints,
+        firstRoundBetSumMayEqualHandSize: firstRoundBetSumMayEqualHandSize,
+        specialCards: playWithSpecialCards ? SpecialCard.edition25 : []
+      )
+    )
+  }
+
+  /// Starts the hosted game. Seats named like one of `profiles` are linked to it first, so guests who typed their own
+  /// name in the lobby count for the statistics too.
+  func startHostedGame(
+    gameID: UUID,
+    startingDealerId: UUID,
+    rules: GameRules,
+    profiles: [ProfileIdentity] = []
+  ) throws {
     guard let hostSession = activeHostSession(for: gameID) else {
       throw MultiplayerCoordinatorError.noActiveHostSession
     }
-    try hostSession.startGame(
-      startingDealer: startingDealerId,
-      gameConstraints: gameConstraints,
-      playWithSpecialCards: playWithSpecialCards,
-      firstRoundBetSumMayEqualHandSize: firstRoundBetSumMayEqualHandSize
-    )
+    hostSession.linkProfiles(ProfileLinking.automaticLinks(for: hostSession.game.players, profiles: profiles))
+    try hostSession.startGame(startingDealer: startingDealerId, rules: rules)
     hostSessionDidChange(gameID: gameID)
+  }
+
+  /// Host lobby: put a known person on a seat (name and link; same errors as `renameSeat`).
+  func assignProfile(gameID: UUID, playerId: UUID, profile: ProfileIdentity) throws {
+    guard let hostSession = activeHostSession(for: gameID) else {
+      throw MultiplayerCoordinatorError.noActiveHostSession
+    }
+    try hostSession.assignProfile(profile.id, name: profile.name, toSeat: playerId)
+  }
+
+  /// The profile library changed `profile`: `ProfileLibrary` updates the stored games, this updates the hosted one.
+  func profileDidChange(_ profile: ProfileIdentity, profiles: [ProfileIdentity]) {
+    guard let session = hostContext?.session else { return }
+    if let seat = session.game.players.first(where: { $0.profileId == profile.id }) {
+      if seat.name != profile.name {
+        try? session.assignProfile(profile.id, name: profile.name, toSeat: seat.id)
+      }
+    } else {
+      session.linkProfiles(ProfileLinking.automaticLinks(for: session.game.players, profiles: profiles))
+    }
   }
 
   /// Host lobby: rename a seat (`SeatNameRules`; throws `HostSessionError.nameInvalid` / `.nameTaken`).
@@ -492,11 +527,13 @@ final class MultiplayerCoordinator: ObservableObject {
     objectWillChange.send()
   }
 
-  /// Local read-only copy of a finished game (ids in `GuestFinishedGames`).
+  /// Local read-only copy of a finished game (ids in `GuestFinishedGames`). The host's profiles are unknown here, so
+  /// the seats are linked to this phone's profiles by name.
   private func saveFinishedGuestGame(_ game: Game, modelContext: ModelContext?) {
     guard let modelContext else { return }
+    let profiles = (try? ProfileLibrary(modelContext: modelContext).identities()) ?? []
     let store = GameStore(modelContext: modelContext)
-    store.replaceCurrentGame(game)
+    store.replaceCurrentGame(ProfileLinking.relinked(game, profiles: profiles))
     if let error = store.lastError {
       coordinatorLog.error("Saving the finished guest game failed: \(String(describing: error), privacy: .public)")
       return
