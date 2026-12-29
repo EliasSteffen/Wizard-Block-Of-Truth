@@ -33,5 +33,10 @@ enum AppLanguage: String, CaseIterable, Codable, Hashable {
     let selected = AppLanguage(rawValue: raw) ?? .system
     return selected == .system ? nil : selected.rawValue
   }
+
+  /// The language the app is shown in: picked in Settings, otherwise chosen by the system.
+  static var displayedLanguageCode: String? {
+    catalogLookupLanguageCode ?? Bundle.main.preferredLocalizations.first
+  }
 }
 
