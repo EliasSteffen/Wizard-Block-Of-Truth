@@ -34,10 +34,18 @@ private enum LookupFixture {
   static let trackViewURL = "https://apps.apple.com/de/app/wizard-block-of-truth/id6761933762?uo=4"
   static let empty = Data(#"{"resultCount":0,"results":[]}"#.utf8)
 
-  static func release(_ version: String, trackViewUrl: String? = LookupFixture.trackViewURL) -> Data {
+  /// `releaseNotes` is put into the JSON as it is, so line breaks have to be written as `\n` in a raw string.
+  static func release(
+    _ version: String,
+    trackViewUrl: String? = LookupFixture.trackViewURL,
+    releaseNotes: String? = nil
+  ) -> Data {
     var fields = [#""version":"\#(version)""#, #""trackName":"Wizard Block of Truth""#]
     if let trackViewUrl {
       fields.append(#""trackViewUrl":"\#(trackViewUrl)""#)
+    }
+    if let releaseNotes {
+      fields.append(#""releaseNotes":"\#(releaseNotes)""#)
     }
     let result = fields.joined(separator: ",")
     return Data(#"{"resultCount":1,"results":[{\#(result)}]}"#.utf8)
@@ -65,6 +73,7 @@ final class AppUpdateCheckerTests: XCTestCase {
     defaults: UserDefaults,
     currentVersion: String? = "1.2",
     regionCode: String? = nil,
+    languageCode: String? = nil,
     clock: TestClock,
     lookup: FakeAppStoreLookup
   ) -> AppUpdateChecker {
@@ -72,6 +81,7 @@ final class AppUpdateCheckerTests: XCTestCase {
       defaults: defaults,
       currentVersion: currentVersion,
       regionCode: regionCode,
+      languageCode: { languageCode },
       now: { clock.now },
       fetchData: { url in try await lookup.fetch(url) }
     )
@@ -329,6 +339,68 @@ final class AppUpdateCheckerTests: XCTestCase {
 
     XCTAssertEqual(checker.availableUpdate, AvailableAppUpdate(version: "2.0", storeURL: AppStoreInfo.appStoreURL))
     XCTAssertEqual(AppStoreInfo.appStoreURL.absoluteString, "https://apps.apple.com/app/id6761933762")
+  }
+
+  func testOffersReleaseNotesFromTheStore() async {
+    let data = LookupFixture.release("1.4", releaseNotes: #"Neu in 1.4\n\n• Erstens\n• Zweitens\n"#)
+    let checker = makeChecker(
+      defaults: makeDefaults(),
+      clock: TestClock(start),
+      lookup: FakeAppStoreLookup { _ in data }
+    )
+
+    await checker.checkIfNeeded()
+
+    XCTAssertEqual(checker.availableUpdate?.releaseNotes, "Neu in 1.4\n\n• Erstens\n• Zweitens")
+    XCTAssertEqual(
+      checker.availableUpdate?.releaseNoteLines,
+      [
+        ReleaseNoteLine(text: "Neu in 1.4", isBullet: false),
+        ReleaseNoteLine(text: "Erstens", isBullet: true),
+        ReleaseNoteLine(text: "Zweitens", isBullet: true),
+      ]
+    )
+  }
+
+  func testUpdateWithoutReleaseNotesHasNoLines() throws {
+    let blank = try AppStoreLookup.parseRelease(from: LookupFixture.release("1.4", releaseNotes: #" \n "#))
+    XCTAssertNotNil(blank)
+    XCTAssertNil(blank?.releaseNotes)
+    XCTAssertEqual(AvailableAppUpdate(version: "1.4", storeURL: AppStoreInfo.appStoreURL).releaseNoteLines, [])
+  }
+
+  func testAsksForReleaseNotesInTheLanguageOfTheApp() async {
+    let empty = LookupFixture.empty
+    let lookup = FakeAppStoreLookup { _ in empty }
+    let german = makeChecker(
+      defaults: makeDefaults(),
+      regionCode: "US",
+      languageCode: "de",
+      clock: TestClock(start),
+      lookup: lookup
+    )
+    await german.checkIfNeeded()
+
+    let english = makeChecker(
+      defaults: makeDefaults(),
+      regionCode: "DE",
+      languageCode: "en",
+      clock: TestClock(start),
+      lookup: lookup
+    )
+    await english.checkIfNeeded()
+
+    let requested = await lookup.requestedURLs.map(\.absoluteString)
+    XCTAssertEqual(
+      requested,
+      [
+        "https://itunes.apple.com/lookup?id=6761933762&country=us&lang=de_de",
+        "https://itunes.apple.com/lookup?id=6761933762&lang=de_de",
+        "https://itunes.apple.com/lookup?id=6761933762&country=de&lang=en_us",
+        "https://itunes.apple.com/lookup?id=6761933762&lang=en_us",
+      ]
+    )
+    XCTAssertNil(AppStoreLookup.language(forLanguageCode: "fr"))
   }
 
   func testParseReleaseReadsFirstResult() throws {
