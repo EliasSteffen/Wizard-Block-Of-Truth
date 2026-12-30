@@ -1,4 +1,5 @@
 import XCTest
+import WizardCardPlay
 @testable import WizardNet
 @testable import WizardDomain
 
@@ -114,6 +115,8 @@ final class WireProtocolTests: XCTestCase {
     case .joinRejected: return "joinRejected"
     case .gameSnapshot: return "gameSnapshot"
     case .guestCommand: return "guestCommand"
+    case .seatAction: return "seatAction"
+    case .tableSnapshot: return "tableSnapshot"
     case .commandResult: return "commandResult"
     case .sessionEnded: return "sessionEnded"
     case .leaveSession: return "leaveSession"
@@ -134,6 +137,9 @@ final class WireProtocolTests: XCTestCase {
       isConnected: false,
       isPlaceholderName: false
     )
+    var cards = try CardTable(game: game)
+    try cards.apply(.deal, by: players[0].id, shuffler: SystemShuffler())
+    let table = TableSnapshot(view: cards.view(for: players[1].id), presence: [players[0].id: .present])
     let commandID = UUID()
     let payloads: [WirePayload] = [
       .hello(HelloMessage(sessionCode: "ABCD12")),
@@ -156,6 +162,17 @@ final class WireProtocolTests: XCTestCase {
       .guestCommand(
         GuestCommandMessage(guestToken: "token", command: .submitGot(playerId: players[1].id, roundIndex: 0, got: 0))
       ),
+      .hello(HelloMessage(sessionCode: "ABCD12", capabilities: [.cardPlay])),
+      .joinAccepted(
+        JoinAcceptedMessage(guestToken: "token", playerId: players[1].id, revision: 4, game: game, table: table)
+      ),
+      .seatAction(
+        SeatActionMessage(
+          guestToken: "token", action: .exchange(give: .number(.red, 7), take: .special(.dragon)),
+          moment: TableMoment(round: 2, trick: 1), commandID: commandID
+        )
+      ),
+      .tableSnapshot(TableSnapshotMessage(revision: 7, table: table)),
       .commandResult(CommandResultMessage(commandID: commandID, accepted: true, revision: 6)),
       .commandResult(
         CommandResultMessage(commandID: commandID, accepted: false, code: .betSumEqualsHandSize(handSize: 3), detail: "x")
@@ -175,7 +192,7 @@ final class WireProtocolTests: XCTestCase {
       decoder.append(try FrameCodec.encode(envelope))
       XCTAssertEqual(try decoder.nextEnvelope(), envelope, "round trip failed for \(caseName(payload))")
     }
-    XCTAssertEqual(covered.count, 13, "every WirePayload case needs a round-trip sample")
+    XCTAssertEqual(covered.count, 15, "every WirePayload case needs a round-trip sample")
   }
 
   func testReasonCodesRoundTrip() throws {
@@ -183,6 +200,7 @@ final class WireProtocolTests: XCTestCase {
       .versionMismatch, .sessionNotFound, .seatTaken, .seatNotFound, .nameInvalid, .nameTaken, .tokenInvalid,
       .notYourSeat, .notCurrentRound, .roundFinalized, .betsComplete, .betsIncomplete,
       .betSumEqualsHandSize(handSize: 3), .invalidValue, .gameNotStarted, .notAuthorized,
+      .notYourTurn, .mustFollowSuit, .cardNotInHand, .outdatedAction,
       .sessionEnded(.hostEnded), .sessionEnded(.gameFinished), .kicked, .internalError, .unknown("futureCode"),
     ]
     for code in codes {

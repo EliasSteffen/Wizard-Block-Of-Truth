@@ -44,6 +44,13 @@ public enum MultiplayerReasonCode: Sendable, Equatable, Hashable {
   /// Host-only command, or the connection has not joined a seat.
   case notAuthorized
 
+  // MARK: Card table
+  case notYourTurn
+  case mustFollowSuit
+  case cardNotInHand
+  /// The trick or round this move was meant for is over.
+  case outdatedAction
+
   // MARK: Session lifetime
   case sessionEnded(SessionEndReason)
   /// The host unassigned this guest's seat.
@@ -82,6 +89,10 @@ public enum MultiplayerReasonCode: Sendable, Equatable, Hashable {
     case .invalidValue: return "invalidValue"
     case .gameNotStarted: return "gameNotStarted"
     case .notAuthorized: return "notAuthorized"
+    case .notYourTurn: return "notYourTurn"
+    case .mustFollowSuit: return "mustFollowSuit"
+    case .cardNotInHand: return "cardNotInHand"
+    case .outdatedAction: return "outdatedAction"
     case .sessionEnded: return "sessionEnded"
     case .kicked: return "kicked"
     case .internalError: return "internalError"
@@ -118,6 +129,10 @@ extension MultiplayerReasonCode: Codable {
     case "invalidValue": self = .invalidValue
     case "gameNotStarted": self = .gameNotStarted
     case "notAuthorized": self = .notAuthorized
+    case "notYourTurn": self = .notYourTurn
+    case "mustFollowSuit": self = .mustFollowSuit
+    case "cardNotInHand": self = .cardNotInHand
+    case "outdatedAction": self = .outdatedAction
     case "sessionEnded":
       let raw = try container.decodeIfPresent(String.self, forKey: .endReason)
       self = .sessionEnded(raw.flatMap(SessionEndReason.init(rawValue:)) ?? .hostEnded)

@@ -1,8 +1,7 @@
 import Foundation
 import os
-#if canImport(WizardDomain)
+import WizardCardPlay
 import WizardDomain
-#endif
 
 private let guestLog = Logger(subsystem: "WizardBlockOfTruth", category: "GuestSession")
 
@@ -74,12 +73,12 @@ public enum GuestCommandOutcome: Equatable, Sendable {
 
 public struct PendingGuestCommand: Equatable, Sendable {
   public let id: UUID
-  public let command: GameCommand
+  public let request: SeatRequest
   public let sentAt: Date
 
-  public init(id: UUID, command: GameCommand, sentAt: Date) {
+  public init(id: UUID, request: SeatRequest, sentAt: Date) {
     self.id = id
-    self.command = command
+    self.request = request
     self.sentAt = sentAt
   }
 }
@@ -93,6 +92,8 @@ public final class GuestSessionService {
   public private(set) var playerId: UUID?
   public private(set) var playerName: String?
   public private(set) var game: Game?
+  /// Card tables only: the cards as this player sees them (`game` is their score sheet).
+  public private(set) var table: TableSnapshot?
   public private(set) var revision: Int = -1
   public private(set) var guestToken: String?
   public private(set) var setupPlayers: [Player] = []
@@ -100,6 +101,8 @@ public final class GuestSessionService {
   public private(set) var lobbySlots: [LobbyPlayerSlot] = []
   public private(set) var lobbyGameID: UUID?
   public private(set) var lobbyGameName: String?
+  /// `.cardPlay` for card tables, otherwise `nil`.
+  public private(set) var lobbyMode: GameMode?
   public private(set) var connectionState: GuestConnectionState = .idle
   /// Why the transport is stuck right now (e.g. `.localNetworkDenied` while connecting/reconnecting).
   public private(set) var lastTransportFailure: TransportFailure?
@@ -114,6 +117,8 @@ public final class GuestSessionService {
   public var onSlotClaimed: (() -> Void)?
   public var onJoinAccepted: (() -> Void)?
   public var onGameSnapshot: ((Game, Int) -> Void)?
+  /// Card tables only, right before `onGameSnapshot`.
+  public var onTableSnapshot: ((TableSnapshot) -> Void)?
   public var onCommandResult: ((CommandResultMessage) -> Void)?
   public var onCommandOutcome: ((UUID, GuestCommandOutcome) -> Void)?
   public var onConnectionStateChanged: ((GuestConnectionState) -> Void)?
@@ -177,6 +182,12 @@ public final class GuestSessionService {
   /// Sends a bet/got for the own seat. The outcome arrives via `onCommandOutcome` (accepted / rejected / timed out).
   @discardableResult
   public func submitGuestCommand(_ command: GameCommand) throws -> UUID {
+    try submit(.command(command))
+  }
+
+  /// Sends a score sheet value or a move at the card table. The outcome arrives via `onCommandOutcome`.
+  @discardableResult
+  public func submit(_ request: SeatRequest) throws -> UUID {
     guard let guestToken, playerId != nil else {
       throw GuestSessionError.notJoined
     }
@@ -184,9 +195,17 @@ public final class GuestSessionService {
       throw GuestSessionError.notConnected
     }
     let commandID = UUID()
-    let message = GuestCommandMessage(guestToken: guestToken, command: command, commandID: commandID)
-    try transport.send(WireEnvelope(payload: .guestCommand(message)))
-    pendingCommands[commandID] = PendingGuestCommand(id: commandID, command: command, sentAt: clock())
+    let payload: WirePayload
+    switch request {
+    case .command(let command):
+      payload = .guestCommand(GuestCommandMessage(guestToken: guestToken, command: command, commandID: commandID))
+    case .action(let action, let moment):
+      payload = .seatAction(
+        SeatActionMessage(guestToken: guestToken, action: action, moment: moment, commandID: commandID)
+      )
+    }
+    try transport.send(WireEnvelope(payload: payload))
+    pendingCommands[commandID] = PendingGuestCommand(id: commandID, request: request, sentAt: clock())
     let timeout = timing.commandTimeout
     commandTimeoutTasks[commandID] = Task { @MainActor [weak self] in
       try? await Task.sleep(nanoseconds: SessionTiming.nanoseconds(timeout))
@@ -449,7 +468,9 @@ public final class GuestSessionService {
     guard !hasSentHello else { return }
     hasSentHello = true
     guestLog.info("Sending hello for session code \(self.sessionCode, privacy: .public)")
-    let hello = HelloMessage(sessionCode: sessionCode, guestToken: guestToken)
+    let hello = HelloMessage(
+      sessionCode: sessionCode, guestToken: guestToken, capabilities: SessionCapability.allCases
+    )
     do {
       try transport.send(WireEnvelope(payload: .hello(hello)))
     } catch {
@@ -486,19 +507,17 @@ public final class GuestSessionService {
       playerName = accepted.game.players.first(where: { $0.id == accepted.playerId })?.name ?? playerName
       revision = accepted.revision
       game = accepted.game
+      table = accepted.table
       markHandshakeComplete()
       onJoinAccepted?()
+      if let table = accepted.table { onTableSnapshot?(table) }
       onGameSnapshot?(accepted.game, accepted.revision)
     case .joinRejected(let rejected):
       handleJoinRejected(rejected)
     case .gameSnapshot(let snapshot):
-      guard snapshot.revision >= revision else { return }
-      revision = snapshot.revision
-      game = snapshot.game
-      if let playerId, let name = snapshot.game.players.first(where: { $0.id == playerId })?.name {
-        playerName = name
-      }
-      onGameSnapshot?(snapshot.game, snapshot.revision)
+      receive(snapshot.game, table: nil, revision: snapshot.revision)
+    case .tableSnapshot(let snapshot):
+      receive(snapshot.table.view.game, table: snapshot.table, revision: snapshot.revision)
     case .commandResult(let result):
       handleCommandResult(result)
     case .sessionEnded(let ended):
@@ -507,15 +526,28 @@ public final class GuestSessionService {
       try? transport.send(WireEnvelope(payload: .pong(PongMessage(nonce: ping.nonce))))
     case .pong:
       break
-    case .hello, .claimPlayer, .guestCommand, .leaveSession:
+    case .hello, .claimPlayer, .guestCommand, .seatAction, .leaveSession:
       break
     }
+  }
+
+  private func receive(_ game: Game, table: TableSnapshot?, revision: Int) {
+    guard revision >= self.revision else { return }
+    self.revision = revision
+    self.game = game
+    self.table = table
+    if let playerId, let name = game.players.first(where: { $0.id == playerId })?.name {
+      playerName = name
+    }
+    if let table { onTableSnapshot?(table) }
+    onGameSnapshot?(game, revision)
   }
 
   private func handleLobby(_ lobby: JoinLobbyMessage) {
     lobbySlots = lobby.slots
     lobbyGameID = lobby.gameID
     lobbyGameName = lobby.gameName
+    lobbyMode = lobby.mode
     setupPlayers = lobby.slots.map { Player(id: $0.playerId, name: $0.name) }
     if let playerId, let mine = lobby.slots.first(where: { $0.playerId == playerId }) {
       playerName = mine.name

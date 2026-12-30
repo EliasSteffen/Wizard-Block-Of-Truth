@@ -1,12 +1,12 @@
 import Foundation
-#if canImport(WizardDomain)
+import WizardCardPlay
 import WizardDomain
-#endif
 
 public enum WireProtocolVersion {
   /// v2: typed reason codes, claiming a seat by id + name, heartbeat, leave/kick, snapshots only to joined guests.
   /// v3 (app 1.3): the `Game` in snapshots carries rule variants (length, bidding style, Canadian rule, single special
   /// cards). A v2 guest would show wrong rounds or fail to decode, so both sides need the same version.
+  /// App 1.4 added card tables within v3: `hello.capabilities` keeps older guests out of those sessions only.
   public static let current = 3
   /// App 1.1. Only used to answer a v1 `hello` with a v1-decodable `joinRejected` ("please update").
   public static let legacyV1 = 1
@@ -94,6 +94,10 @@ public enum WirePayload: Sendable, Equatable {
   /// Host → joined guests after every accepted change.
   case gameSnapshot(GameSnapshotMessage)
   case guestCommand(GuestCommandMessage)
+  /// Guest → host: a move at a card table. Answered with `commandResult`.
+  case seatAction(SeatActionMessage)
+  /// Host → joined guests of a card table after every change, for each their own.
+  case tableSnapshot(TableSnapshotMessage)
   case commandResult(CommandResultMessage)
   /// Host → guests: session over (`hostEnded`, `gameFinished`) or this guest was removed (`kicked`).
   case sessionEnded(SessionEndedMessage)
@@ -114,6 +118,8 @@ extension WirePayload: Codable {
     case joinRejected
     case gameSnapshot
     case guestCommand
+    case seatAction
+    case tableSnapshot
     case commandResult
     case sessionEnded
     case leaveSession
@@ -130,6 +136,8 @@ extension WirePayload: Codable {
     case joinRejected
     case gameSnapshot
     case guestCommand
+    case seatAction
+    case tableSnapshot
     case commandResult
     case sessionEnded
     case leaveSession
@@ -157,6 +165,10 @@ extension WirePayload: Codable {
       self = .gameSnapshot(try container.decode(GameSnapshotMessage.self, forKey: .gameSnapshot))
     case .guestCommand:
       self = .guestCommand(try container.decode(GuestCommandMessage.self, forKey: .guestCommand))
+    case .seatAction:
+      self = .seatAction(try container.decode(SeatActionMessage.self, forKey: .seatAction))
+    case .tableSnapshot:
+      self = .tableSnapshot(try container.decode(TableSnapshotMessage.self, forKey: .tableSnapshot))
     case .commandResult:
       self = .commandResult(try container.decode(CommandResultMessage.self, forKey: .commandResult))
     case .sessionEnded:
@@ -197,6 +209,12 @@ extension WirePayload: Codable {
     case .guestCommand(let message):
       try container.encode(PayloadType.guestCommand, forKey: .type)
       try container.encode(message, forKey: .guestCommand)
+    case .seatAction(let message):
+      try container.encode(PayloadType.seatAction, forKey: .type)
+      try container.encode(message, forKey: .seatAction)
+    case .tableSnapshot(let message):
+      try container.encode(PayloadType.tableSnapshot, forKey: .type)
+      try container.encode(message, forKey: .tableSnapshot)
     case .commandResult(let message):
       try container.encode(PayloadType.commandResult, forKey: .type)
       try container.encode(message, forKey: .commandResult)
@@ -220,10 +238,17 @@ public struct HelloMessage: Codable, Sendable, Equatable {
   public var sessionCode: String
   /// Rejoin token from an earlier `claimAccepted` / `joinAccepted`.
   public var guestToken: String?
+  /// `SessionCapability` raw values; `nil` from apps before 1.4.
+  public var capabilities: [String]?
 
-  public init(sessionCode: String, guestToken: String? = nil) {
+  public init(sessionCode: String, guestToken: String? = nil, capabilities: [SessionCapability]? = nil) {
     self.sessionCode = sessionCode
     self.guestToken = guestToken
+    self.capabilities = capabilities.map { $0.map(\.rawValue) }
+  }
+
+  func supports(_ capability: SessionCapability) -> Bool {
+    capabilities?.contains(capability.rawValue) == true
   }
 }
 
@@ -239,6 +264,8 @@ public struct LobbyPlayerSlot: Codable, Sendable, Equatable, Hashable {
   public var isConnected: Bool
   /// The name is still the default "Player N" / "Spieler N".
   public var isPlaceholderName: Bool
+  /// The computer plays this seat (card tables only); `nil` = no.
+  public var isComputer: Bool?
 
   public init(
     playerId: UUID,
@@ -246,7 +273,8 @@ public struct LobbyPlayerSlot: Codable, Sendable, Equatable, Hashable {
     isHost: Bool,
     isBoundToDevice: Bool,
     isConnected: Bool,
-    isPlaceholderName: Bool
+    isPlaceholderName: Bool,
+    isComputer: Bool? = nil
   ) {
     self.playerId = playerId
     self.name = name
@@ -254,11 +282,12 @@ public struct LobbyPlayerSlot: Codable, Sendable, Equatable, Hashable {
     self.isBoundToDevice = isBoundToDevice
     self.isConnected = isConnected
     self.isPlaceholderName = isPlaceholderName
+    self.isComputer = isComputer
   }
 
   /// A guest may claim this seat (incl. host-named phone-less seats).
-  public var isClaimable: Bool { !isHost && !isBoundToDevice }
-  /// Not claimable (host seat or bound to a guest device).
+  public var isClaimable: Bool { !isHost && !isBoundToDevice && isComputer != true }
+  /// Not claimable (host seat, bound to a guest device or played by the computer).
   public var isClaimed: Bool { !isClaimable }
 }
 
@@ -268,12 +297,15 @@ public struct JoinLobbyMessage: Codable, Sendable, Equatable {
   public var hasStarted: Bool
   /// Seats in table order (drives dealer rotation and betting order).
   public var slots: [LobbyPlayerSlot]
+  /// Set for card tables, so guests can tell them from a score sheet while they wait.
+  public var mode: GameMode?
 
-  public init(gameID: UUID, gameName: String, hasStarted: Bool, slots: [LobbyPlayerSlot]) {
+  public init(gameID: UUID, gameName: String, hasStarted: Bool, slots: [LobbyPlayerSlot], mode: GameMode? = nil) {
     self.gameID = gameID
     self.gameName = gameName
     self.hasStarted = hasStarted
     self.slots = slots
+    self.mode = mode
   }
 }
 
@@ -306,12 +338,15 @@ public struct JoinAcceptedMessage: Codable, Sendable, Equatable {
   public var playerId: UUID
   public var revision: Int
   public var game: Game
+  /// Card tables only: the cards as this guest sees them.
+  public var table: TableSnapshot?
 
-  public init(guestToken: String, playerId: UUID, revision: Int, game: Game) {
+  public init(guestToken: String, playerId: UUID, revision: Int, game: Game, table: TableSnapshot? = nil) {
     self.guestToken = guestToken
     self.playerId = playerId
     self.revision = revision
     self.game = game
+    self.table = table
   }
 }
 
@@ -346,6 +381,32 @@ public struct GuestCommandMessage: Codable, Sendable, Equatable {
     self.guestToken = guestToken
     self.command = command
     self.commandID = commandID
+  }
+}
+
+public struct SeatActionMessage: Codable, Sendable, Equatable {
+  public var guestToken: String
+  /// Echoed in `CommandResultMessage.commandID`.
+  public var commandID: UUID
+  public var action: SeatAction
+  /// The decision the guest saw (`SeatView.moment`); a late action must not hit the next trick.
+  public var moment: TableMoment
+
+  public init(guestToken: String, action: SeatAction, moment: TableMoment, commandID: UUID = UUID()) {
+    self.guestToken = guestToken
+    self.action = action
+    self.moment = moment
+    self.commandID = commandID
+  }
+}
+
+public struct TableSnapshotMessage: Codable, Sendable, Equatable {
+  public var revision: Int
+  public var table: TableSnapshot
+
+  public init(revision: Int, table: TableSnapshot) {
+    self.revision = revision
+    self.table = table
   }
 }
 

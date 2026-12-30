@@ -2,6 +2,7 @@ import Foundation
 
 /// What the table is waiting for.
 public enum TableStage: Hashable, Codable, Sendable {
+  case notStarted
   case readyToDeal(dealer: UUID)
   case choosingTrump(UUID)
   /// Open bidding: the one player whose turn it is. Secret bidding: everyone without a bet.
@@ -20,7 +21,7 @@ public enum TableStage: Hashable, Codable, Sendable {
       return [seat]
     case .bidding(let seats), .passing(let seats):
       return seats
-    case .finished:
+    case .notStarted, .finished:
       return []
     }
   }

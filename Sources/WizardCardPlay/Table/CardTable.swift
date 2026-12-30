@@ -31,7 +31,8 @@ public struct CardTable: Hashable, Sendable {
   // MARK: - State
 
   public var stage: TableStage {
-    guard let round = game.currentRound, !round.isFinalized else { return .finished }
+    guard let round = game.currentRound else { return .notStarted }
+    guard !round.isFinalized else { return .finished }
     guard let deal = openDeal else { return .readyToDeal(dealer: round.dealer) }
     if let choice = deal.trumpChoice { return .choosingTrump(choice.seat) }
     if let trick = deal.trick {
@@ -77,13 +78,19 @@ public struct CardTable: Hashable, Sendable {
       // Nobody takes back the Witch itself, and a Vampire that copied her counts as her.
       let plays = deal?.completedTricks.last?.trick.plays ?? []
       return .exchange(give: hand, take: plays.filter { $0.effect != .witch }.map(\.card))
-    case .finished:
+    case .notStarted, .finished:
       return .nothing
     }
   }
 
   public var moment: TableMoment {
     TableMoment(round: game.currentRoundIndex, trick: openDeal?.completedTricks.count ?? 0)
+  }
+
+  /// The last trick is over and nobody has played to the next one.
+  public var isBetweenTricks: Bool {
+    guard let deal = openDeal, !deal.completedTricks.isEmpty else { return false }
+    return deal.trick?.plays.isEmpty ?? true
   }
 
   /// The deal of the round being played; `nil` between rounds.
@@ -93,6 +100,28 @@ public struct CardTable: Hashable, Sendable {
   }
 
   // MARK: - Actions
+
+  public mutating func start(dealer: UUID, rules: GameRules) throws {
+    var next = game
+    try next.setRules(rules)
+    try next.apply(.startNewGame(startingDealer: dealer))
+    game = next
+  }
+
+  /// Names and profile links, and the order before the start. Ignored for other seats or a new order later on.
+  public mutating func setPlayers(_ players: [Player]) {
+    let ids = players.map(\.id)
+    guard game.hasStarted ? ids == seatOrder : Set(ids) == Set(seatOrder) else { return }
+    game.players = players
+  }
+
+  /// `moment` says which decision the player had in front of them (`SeatView.moment`).
+  public mutating func apply(
+    _ action: SeatAction, by seat: UUID, at moment: TableMoment, shuffler: some DeckShuffling
+  ) throws {
+    guard moment == self.moment else { throw CardPlayError.outdated }
+    try apply(action, by: seat, shuffler: shuffler)
+  }
 
   public mutating func apply(_ action: SeatAction, by seat: UUID, shuffler: some DeckShuffling) throws {
     try check(action, by: seat)

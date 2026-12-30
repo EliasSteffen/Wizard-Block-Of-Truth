@@ -1,8 +1,7 @@
 import Foundation
 import os
-#if canImport(WizardDomain)
+import WizardCardPlay
 import WizardDomain
-#endif
 
 private let hostLog = Logger(subsystem: "WizardBlockOfTruth", category: "HostSession")
 
@@ -19,6 +18,8 @@ public enum HostSessionError: Error, Equatable, Sendable {
   case seatBoundToDevice
   /// `reorderSeats` must list every seat exactly once.
   case invalidSeatOrder
+  /// A card table needs a phone or the computer on every seat.
+  case openSeats
   case sessionEnded
 }
 
@@ -49,12 +50,13 @@ public struct RegisteredGuest: Codable, Sendable, Equatable {
 
 /// The host's authoritative multi-phone session.
 ///
-/// `game` is the single source of truth while hosting: host commands (`applyHostCommands`) and guest commands are
-/// applied here atomically, reported synchronously through `onGameSnapshot` (the app persists there) and sent to
-/// joined guests once. All callbacks run synchronously on the main actor.
+/// The `authority` holds the game and is the single source of truth while hosting. This service lets host and guests
+/// at it, reports every accepted change synchronously through `onGameSnapshot` (the app persists there) and sends it
+/// to joined guests once. All callbacks run synchronously on the main actor.
 @MainActor
 public final class HostSessionService {
-  public private(set) var game: Game
+  public let authority: any SessionAuthority
+  public var game: Game { authority.game }
   public private(set) var revision: Int
   /// Joined guests that are connected right now.
   public private(set) var guestsByConnection: [UUID: ConnectedGuest] = [:]
@@ -114,7 +116,8 @@ public final class HostSessionService {
   public var boundGuestPlayerIDs: Set<UUID> { Set(guestRegistry.values.map(\.playerId)) }
   public var connectedGuestPlayerIDs: Set<UUID> { Set(guestsByConnection.values.map(\.playerId)) }
 
-  public init(
+  /// Hosts a score sheet.
+  public convenience init(
     initialGame: Game,
     sessionCode: String,
     transport: any HostSessionTransport,
@@ -124,7 +127,29 @@ public final class HostSessionService {
     timing: SessionTiming = .standard,
     clock: @escaping () -> Date = { Date() }
   ) {
-    self.game = initialGame
+    self.init(
+      authority: ScoreSheetAuthority(game: initialGame),
+      sessionCode: sessionCode,
+      transport: transport,
+      initialRevision: initialRevision,
+      hostReservedPlayerId: hostReservedPlayerId,
+      guestRegistry: guestRegistry,
+      timing: timing,
+      clock: clock
+    )
+  }
+
+  public init(
+    authority: any SessionAuthority,
+    sessionCode: String,
+    transport: any HostSessionTransport,
+    initialRevision: Int = 0,
+    hostReservedPlayerId: UUID? = nil,
+    guestRegistry: [String: RegisteredGuest] = [:],
+    timing: SessionTiming = .standard,
+    clock: @escaping () -> Date = { Date() }
+  ) {
+    self.authority = authority
     self.sessionCode = sessionCode
     self.transport = transport
     self.revision = initialRevision
@@ -132,7 +157,7 @@ public final class HostSessionService {
     self.timing = timing
     self.clock = clock
     // Keep only registrations whose seat still exists and is not the host's.
-    let seatIDs = Set(initialGame.players.map(\.id))
+    let seatIDs = Set(authority.game.players.map(\.id))
     self.guestRegistry = guestRegistry.filter { entry in
       seatIDs.contains(entry.value.playerId) && entry.value.playerId != hostReservedPlayerId
     }
@@ -142,6 +167,7 @@ public final class HostSessionService {
     transport.onEvent = { event in
       inbox.post(event)
     }
+    _ = authority.connectedSeatsDidChange(connectedSeats)
   }
 
   public func start() throws {
@@ -200,7 +226,7 @@ public final class HostSessionService {
   public func reserveHostSlot(playerId: UUID, displayName: String) -> Bool {
     let trimmed = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty, let index = game.players.firstIndex(where: { $0.id == playerId }) else { return false }
-    guard !boundGuestPlayerIDs.contains(playerId) else { return false }
+    guard !boundGuestPlayerIDs.contains(playerId), !authority.computerSeats.contains(playerId) else { return false }
     let name = String(trimmed.prefix(SeatNameRules.maxLength))
     var updated = game
     var movedProfileId: UUID?
@@ -215,6 +241,7 @@ public final class HostSessionService {
       updated.players[index].profileId = movedProfileId
     }
     hostReservedPlayerId = playerId
+    _ = authority.connectedSeatsDidChange(connectedSeats)
     if updated != game {
       commit(updated)
     } else {
@@ -245,8 +272,10 @@ public final class HostSessionService {
     guard game.players.contains(where: { $0.id == startingDealer }) else {
       throw DomainError.unknownPlayerId(startingDealer)
     }
-    try game.setRules(rules)
-    try game.apply(.startNewGame(startingDealer: startingDealer))
+    if authority.needsEverySeatTaken, lobbySlots.contains(where: \.isClaimable) {
+      throw HostSessionError.openSeats
+    }
+    try authority.start(dealer: startingDealer, rules: rules)
     revision += 1
 
     didCommitGameChange(wasStarted: false)
@@ -258,23 +287,67 @@ public final class HostSessionService {
   @discardableResult
   public func applyHostCommands(_ commands: [GameCommand], validate: ((Game) throws -> Void)? = nil) -> Error? {
     guard endReason == nil else { return HostSessionError.sessionEnded }
-    var updated = game
+    let previous = game
     do {
-      for command in commands {
-        try updated.apply(command)
-      }
-      try validate?(updated)
+      try authority.apply(commands, validate: validate)
     } catch {
       return error
     }
-    guard updated != game else { return nil }
-    commit(updated)
+    guard previous != game else { return nil }
+    revision += 1
+    didCommitGameChange(wasStarted: previous.hasStarted)
     return nil
   }
 
   @discardableResult
   public func applyHostCommand(_ command: GameCommand) -> Error? {
     applyHostCommands([command])
+  }
+
+  // MARK: - Card table
+
+  /// A move from a seat on this phone: the host's own, or one the computer plays. Guests' moves take the same way.
+  /// Returns why it was refused.
+  @discardableResult
+  public func submit(_ request: SeatRequest, from seat: UUID) -> MultiplayerReasonCode? {
+    guard endReason == nil else { return .sessionEnded(.hostEnded) }
+    do {
+      try authority.handle(request, from: seat)
+    } catch {
+      hostLog.info("Refused request on this phone: \(error.code.rawCode, privacy: .public)")
+      return error.code
+    }
+    revision += 1
+    didCommitGameChange(wasStarted: true)
+    return nil
+  }
+
+  /// Before the start: the computer takes a seat (with a name of its own) or frees it again.
+  public func setComputerSeat(_ playerId: UUID, name: String?) throws {
+    guard endReason == nil else { throw HostSessionError.sessionEnded }
+    guard let table = authority as? CardTableAuthority, isInSetup else { throw HostSessionError.gameNotInSetup }
+    guard let index = game.players.firstIndex(where: { $0.id == playerId }) else { throw HostSessionError.seatNotFound }
+    guard !boundGuestPlayerIDs.contains(playerId), playerId != hostReservedPlayerId else {
+      throw HostSessionError.seatBoundToDevice
+    }
+    var updated = game
+    if let name {
+      guard let name = SeatNameRules.normalized(name) else { throw HostSessionError.nameInvalid }
+      guard !SeatNameRules.isTaken(name, in: game.players, excluding: [playerId]) else { throw HostSessionError.nameTaken }
+      rename(seatAt: index, to: name, in: &updated)
+    } else {
+      resetSeat(at: index, in: &updated)
+    }
+    table.setComputerSeat(playerId, name != nil)
+    commit(updated)
+  }
+
+  /// During the game: the computer plays for a player whose phone is gone, until it is back.
+  public func setStandIn(for playerId: UUID, _ isPlaying: Bool) {
+    guard isActive, let table = authority as? CardTableAuthority else { return }
+    table.setStandIn(playerId, isPlaying)
+    revision += 1
+    didCommitGameChange(wasStarted: true)
   }
 
   // MARK: - Seats (host lobby)
@@ -373,8 +446,7 @@ public final class HostSessionService {
       transport.close(connectionID: id)
     }
     onRegistryChanged?(guestRegistry)
-    refreshGuests()
-    broadcastLobbyUpdate()
+    guestConnectionDidChange()
     return true
   }
 
@@ -393,7 +465,8 @@ public final class HostSessionService {
         isHost: player.id == hostReservedPlayerId,
         isBoundToDevice: bound.contains(player.id),
         isConnected: connected.contains(player.id),
-        isPlaceholderName: PlayerNaming.isPlaceholderName(player.name)
+        isPlaceholderName: PlayerNaming.isPlaceholderName(player.name),
+        isComputer: authority.computerSeats.contains(player.id) ? true : nil
       )
     }
   }
@@ -510,15 +583,23 @@ public final class HostSessionService {
       handleHello(hello, connectionID: connectionID)
     case .claimPlayer(let claim):
       handleClaimPlayer(claim, connectionID: connectionID)
-    case .guestCommand(let guestCommand):
-      handleGuestCommand(guestCommand, connectionID: connectionID)
+    case .guestCommand(let message):
+      handleRequest(
+        .command(message.command), commandID: message.commandID, token: message.guestToken, connectionID: connectionID
+      )
+    case .seatAction(let message):
+      handleRequest(
+        .action(message.action, at: message.moment), commandID: message.commandID, token: message.guestToken,
+        connectionID: connectionID
+      )
     case .leaveSession(let leave):
       handleLeave(leave, connectionID: connectionID)
     case .ping(let ping):
       send(.pong(PongMessage(nonce: ping.nonce)), to: [connectionID])
     case .pong:
       break
-    case .joinLobby, .claimAccepted, .joinAccepted, .joinRejected, .gameSnapshot, .commandResult, .sessionEnded:
+    case .joinLobby, .claimAccepted, .joinAccepted, .joinRejected, .gameSnapshot, .tableSnapshot, .commandResult,
+      .sessionEnded:
       break
     }
   }
@@ -536,6 +617,11 @@ public final class HostSessionService {
     guard connections[connectionID]?.phase == .awaitingHello else { return }
     guard Self.codesMatch(hello.sessionCode, sessionCode) else {
       sendJoinRejected(.sessionNotFound, detail: "Invalid session code.", to: connectionID)
+      dropConnection(connectionID)
+      return
+    }
+    if let capability = authority.requiredCapability, !hello.supports(capability) {
+      sendJoinRejected(.versionMismatch, detail: "This session needs \(capability.rawValue).", to: connectionID)
       dropConnection(connectionID)
       return
     }
@@ -639,7 +725,7 @@ public final class HostSessionService {
     }
     let nameChanged = updated != game
     if nameChanged {
-      game = updated
+      authority.setPlayers(updated.players)
       revision += 1
       onGameSnapshot?(game, revision)
     }
@@ -667,77 +753,47 @@ public final class HostSessionService {
     guestConnectionDidChange()
   }
 
-  private func handleGuestCommand(_ message: GuestCommandMessage, connectionID: UUID) {
-    guard case .authenticated(let token)? = connections[connectionID]?.phase,
-          token == message.guestToken,
-          let registered = guestRegistry[token]
-    else {
+  private func handleRequest(_ request: SeatRequest, commandID: UUID, token: String, connectionID: UUID) {
+    func answer(_ rejection: SeatRequestRejection?) {
       let result = CommandResultMessage(
-        commandID: message.commandID,
-        accepted: false,
-        code: .notAuthorized,
-        detail: "Guest not joined.",
+        commandID: commandID,
+        accepted: rejection == nil,
+        code: rejection?.code,
+        detail: rejection?.detail,
         revision: revision
       )
       send(.commandResult(result), to: [connectionID])
-      return
-    }
-    let guest = ConnectedGuest(
-      connectionID: connectionID,
-      playerId: registered.playerId,
-      playerName: currentName(of: registered.playerId) ?? registered.playerName,
-      guestToken: token
-    )
-
-    if let code = CommandAuthorizer.guestCommandRejection(message.command, guestPlayerId: registered.playerId, game: game) {
-      rejectGuestCommand(message, guest: guest, code: code, detail: "Command not permitted.")
-      return
     }
 
-    var updated = game
+    guard connections[connectionID]?.phase == .authenticated(token: token), let registered = guestRegistry[token] else {
+      answer(SeatRequestRejection(.notAuthorized, detail: "Guest not joined."))
+      return
+    }
     do {
-      try updated.apply(message.command)
+      try authority.handle(request, from: registered.playerId)
     } catch {
-      rejectGuestCommand(message, guest: guest, code: CommandAuthorizer.reasonCode(for: error), detail: String(describing: error))
+      let guest = ConnectedGuest(
+        connectionID: connectionID,
+        playerId: registered.playerId,
+        playerName: currentName(of: registered.playerId) ?? registered.playerName,
+        guestToken: token
+      )
+      hostLog.info("Refused request from \(guest.playerName, privacy: .public): \(error.code.rawCode, privacy: .public)")
+      answer(error)
+      onGuestCommandRejected?(guest, error.code)
       return
     }
-    if case .submitBet(_, let roundIndex, _) = message.command,
-       let violation = CommandAuthorizer.betSumViolation(in: updated, roundIndex: roundIndex) {
-      // Rolled back: `updated` is discarded, `game` was never touched.
-      rejectGuestCommand(message, guest: guest, code: violation, detail: "Bets may not add up to the hand size.")
-      return
-    }
-
-    game = updated
     revision += 1
     didCommitGameChange(wasStarted: true)
-    let result = CommandResultMessage(commandID: message.commandID, accepted: true, revision: revision)
-    send(.commandResult(result), to: [connectionID])
-  }
-
-  private func rejectGuestCommand(
-    _ message: GuestCommandMessage,
-    guest: ConnectedGuest,
-    code: MultiplayerReasonCode,
-    detail: String
-  ) {
-    hostLog.info("Rejected guest command from \(guest.playerName, privacy: .public): \(code.rawCode, privacy: .public)")
-    let result = CommandResultMessage(
-      commandID: message.commandID,
-      accepted: false,
-      code: code,
-      detail: detail,
-      revision: revision
-    )
-    send(.commandResult(result), to: [guest.connectionID])
-    onGuestCommandRejected?(guest, code)
+    answer(nil)
   }
 
   // MARK: - Commit & broadcast
 
+  /// Changed names, links or order.
   private func commit(_ updated: Game) {
     let wasStarted = game.hasStarted
-    game = updated
+    authority.setPlayers(updated.players)
     revision += 1
     didCommitGameChange(wasStarted: wasStarted)
   }
@@ -766,7 +822,14 @@ public final class HostSessionService {
 
   private func guestConnectionDidChange() {
     refreshGuests()
+    if authority.connectedSeatsDidChange(connectedSeats) {
+      broadcastSnapshot()
+    }
     broadcastLobbyUpdate()
+  }
+
+  private var connectedSeats: Set<UUID> {
+    connectedGuestPlayerIDs.union(hostReservedPlayerId.map { [$0] } ?? [])
   }
 
   private func refreshGuests() {
@@ -785,13 +848,6 @@ public final class HostSessionService {
     onGuestsChanged?(guests.values.sorted(by: { $0.playerName < $1.playerName }))
   }
 
-  private var authenticatedConnectionIDs: [UUID] {
-    connectionIDs { phase in
-      if case .authenticated = phase { return true }
-      return false
-    }
-  }
-
   private func connectionIDs(where predicate: (ConnectionPhase) -> Bool) -> [UUID] {
     connections.compactMap { entry in
       predicate(entry.value.phase) ? entry.key : nil
@@ -799,7 +855,18 @@ public final class HostSessionService {
   }
 
   private func broadcastSnapshot() {
-    send(.gameSnapshot(GameSnapshotMessage(revision: revision, game: game)), to: authenticatedConnectionIDs)
+    var recipients: [SessionSnapshot: [UUID]] = [:]
+    for (connectionID, guest) in guestsByConnection {
+      recipients[authority.snapshot(for: guest.playerId), default: []].append(connectionID)
+    }
+    for (snapshot, connectionIDs) in recipients {
+      switch snapshot {
+      case .scoreSheet(let game):
+        send(.gameSnapshot(GameSnapshotMessage(revision: revision, game: game)), to: connectionIDs)
+      case .table(let table):
+        send(.tableSnapshot(TableSnapshotMessage(revision: revision, table: table)), to: connectionIDs)
+      }
+    }
   }
 
   /// Lobby goes to guests still picking a seat, and before the start also to every joined guest.
@@ -825,11 +892,21 @@ public final class HostSessionService {
   }
 
   private func lobbyMessage(slots: [LobbyPlayerSlot]) -> JoinLobbyMessage {
-    JoinLobbyMessage(gameID: game.id, gameName: game.name, hasStarted: game.hasStarted, slots: slots)
+    JoinLobbyMessage(
+      gameID: game.id,
+      gameName: game.name,
+      hasStarted: game.hasStarted,
+      slots: slots,
+      mode: game.mode == .cardPlay ? .cardPlay : nil
+    )
   }
 
   private func sendJoinAccepted(to connectionID: UUID, token: String, playerId: UUID) {
-    let accepted = JoinAcceptedMessage(guestToken: token, playerId: playerId, revision: revision, game: game)
+    let snapshot = authority.snapshot(for: playerId)
+    let table: TableSnapshot? = if case .table(let table) = snapshot { table } else { nil }
+    let accepted = JoinAcceptedMessage(
+      guestToken: token, playerId: playerId, revision: revision, game: snapshot.game, table: table
+    )
     send(.joinAccepted(accepted), to: [connectionID])
   }
 
@@ -862,7 +939,7 @@ public final class HostSessionService {
   // MARK: - Helpers
 
   private func isSeatClaimable(_ playerId: UUID, byToken token: String?) -> Bool {
-    if playerId == hostReservedPlayerId { return false }
+    if playerId == hostReservedPlayerId || authority.computerSeats.contains(playerId) { return false }
     return !guestRegistry.contains { entry in entry.value.playerId == playerId && entry.key != token }
   }
 

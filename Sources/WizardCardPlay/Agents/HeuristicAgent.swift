@@ -69,8 +69,13 @@ public struct HeuristicAgent: SeatAgent {
     strength(of: card, trump: view.trump?.suit, playerCount: view.game.players.count)
   }
 
+  /// An average hand wins its share of the tricks; a better one more.
   private func expectedTricks(of cards: [PlayingCard], in view: SeatView) -> Double {
-    cards.reduce(0) { $0 + strength(of: $1, in: view) }
+    guard !cards.isEmpty else { return 0 }
+    let deck = Deck.cards(with: view.game.specialCards)
+    let average = deck.reduce(0) { $0 + strength(of: $1, in: view) } / Double(deck.count)
+    let share = Double(cards.count) / Double(view.game.players.count)
+    return cards.reduce(share) { $0 + strength(of: $1, in: view) - average }
   }
 
   /// "Foresight": the own card is unknown, so only the others' cards say something.

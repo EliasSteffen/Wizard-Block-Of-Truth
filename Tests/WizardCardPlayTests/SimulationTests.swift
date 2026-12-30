@@ -145,8 +145,7 @@ final class SimulationTests: XCTestCase {
       made += entries.count { $0.bet == $0.got }
     }
     let rate = Double(made) / Double(bets)
-    print("Computer player keeps \(Int(rate * 100)) % of its bets")
-    XCTAssertGreaterThan(rate, 0.35)
+    XCTAssertGreaterThan(rate, 0.4)
   }
 
   func testTheComputerPlayerWaitsForItsTurn() throws {
