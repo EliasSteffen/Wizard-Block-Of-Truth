@@ -50,6 +50,53 @@ final class GameFlowTests: XCTestCase {
     XCTAssertTrue(game.rounds[0].cloudCardResolved)
   }
 
+  func testRestartRoundForgetsBetsAndTrump() throws {
+    let players = TestSupport.makePlayers(3)
+    var game = try Game(id: UUID(), name: "Test", mode: .cardPlay, players: players)
+    try game.apply(.startNewGame(startingDealer: players[1].id))
+    try game.apply(.submitBet(playerId: players[0].id, roundIndex: 0, bet: 1))
+    try game.apply(.setTrump(roundIndex: 0, trump: .red))
+    try game.apply(.restartRound(roundIndex: 0))
+    XCTAssertEqual(game.rounds, [
+      Round(
+        handSize: 1,
+        dealer: players[1].id,
+        entries: Dictionary(uniqueKeysWithValues: players.map { ($0.id, RoundEntry()) })
+      )
+    ])
+    XCTAssertThrowsError(try game.apply(.restartRound(roundIndex: 1))) { error in
+      XCTAssertEqual(error as? DomainError, .invalidRoundIndex(1))
+    }
+  }
+
+  func testAFinalizedRoundCannotRestart() throws {
+    let players = TestSupport.makePlayers(3)
+    var game = try Game(id: UUID(), name: "Test", mode: .cardPlay, players: players)
+    try game.apply(.startNewGame(startingDealer: players[0].id))
+    for (index, player) in players.enumerated() {
+      try game.apply(.submitBet(playerId: player.id, roundIndex: 0, bet: 0))
+      try game.apply(.submitGot(playerId: player.id, roundIndex: 0, got: index == 0 ? 1 : 0))
+    }
+    try game.apply(.finalizeCurrentRound())
+    XCTAssertThrowsError(try game.apply(.restartRound(roundIndex: 0))) { error in
+      XCTAssertEqual(error as? DomainError, .roundAlreadyFinalized)
+    }
+  }
+
+  func testComputerPlayersAreStoredAndMissingInOlderGames() throws {
+    let person = Player(id: UUID(), name: "Nora")
+    let computer = Player(id: UUID(), name: "Merlin", isComputer: true)
+    let game = try Game(id: UUID(), name: "Test", mode: .cardPlay, players: [person, computer])
+    let decoded = try JSONDecoder().decode(Game.self, from: JSONEncoder().encode(game))
+    XCTAssertEqual(decoded, game)
+    XCTAssertEqual(decoded.mode, .cardPlay)
+
+    let personJSON = String(decoding: try JSONEncoder().encode(person), as: UTF8.self)
+    XCTAssertFalse(personJSON.contains("isComputer"), "older apps read people as before")
+    let legacy = #"{"id":"00000000-0000-0000-0000-000000000001","name":"Nora"}"#
+    XCTAssertFalse(try JSONDecoder().decode(Player.self, from: Data(legacy.utf8)).isComputer)
+  }
+
   func testRoundDecodesLegacyJSONWithoutCloudCardResolved() throws {
     let players = TestSupport.makePlayers(1)
     let pid = players[0].id

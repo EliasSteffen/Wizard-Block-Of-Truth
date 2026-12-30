@@ -256,7 +256,7 @@ struct GameSessionView: View {
       GameOverView(game: game, history: history) { sheet = .playerHistory($0) }
       if isReadOnlyGuestCopy {
         footnote("UI.GameSession.GuestCopy.Note")
-      } else if game.mode == .multiPhone {
+      } else if game.mode == .multiPhone || game.mode == .cardPlay && game.players.count(where: { !$0.isComputer }) > 1 {
         // The engine ends the session with the last round; guests keep a read-only copy.
         footnote("UI.GameSession.SessionEnded.Note")
       }
