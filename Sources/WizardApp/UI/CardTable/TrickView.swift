@@ -25,18 +25,21 @@ struct TrickView: View {
 
   private var cardWidth: CGFloat {
     let count = CGFloat(max(1, players.count))
-    // Rounded down: a row that is wider than measured by a rounding error would be measured again and again.
     return min(76, ((width - Self.spacing * (count - 1)) / count).rounded(.down))
   }
 
   var body: some View {
-    HStack(alignment: .top, spacing: Self.spacing) {
-      ForEach(order, id: \.id) { player in
-        place(of: player)
+    VStack(spacing: 0) {
+      // Measures the room there is, not the cards: their size depends on it.
+      Color.clear
+        .frame(height: 0)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+      HStack(alignment: .top, spacing: Self.spacing) {
+        ForEach(order, id: \.id) { player in
+          place(of: player)
+        }
       }
     }
-    .frame(maxWidth: .infinity)
-    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     .animation(.snappy, value: trick)
   }
 
