@@ -31,7 +31,8 @@ final class MultiPhoneHostRulesTests: XCTestCase {
     isHost: Bool = false,
     bound: Bool = false,
     connected: Bool = false,
-    placeholder: Bool = false
+    placeholder: Bool = false,
+    computer: Bool = false
   ) -> LobbyPlayerSlot {
     LobbyPlayerSlot(
       playerId: player.id,
@@ -39,7 +40,8 @@ final class MultiPhoneHostRulesTests: XCTestCase {
       isHost: isHost,
       isBoundToDevice: bound,
       isConnected: connected,
-      isPlaceholderName: placeholder
+      isPlaceholderName: placeholder,
+      isComputer: computer ? true : nil
     )
   }
 
@@ -181,6 +183,7 @@ final class MultiPhoneHostRulesTests: XCTestCase {
     XCTAssertEqual(MultiPhoneHostRules.deviceStatus(of: slot(anna, bound: true, connected: true)), .phoneConnected)
     XCTAssertEqual(MultiPhoneHostRules.deviceStatus(of: slot(ben, bound: true)), .phoneOffline)
     XCTAssertEqual(MultiPhoneHostRules.deviceStatus(of: slot(cid)), .noPhone)
+    XCTAssertEqual(MultiPhoneHostRules.deviceStatus(of: slot(cid, computer: true)), .computer)
   }
 
   func testHostRenamesOnlyPhonelessSeatsAndTheirOwn() {
@@ -279,6 +282,27 @@ final class MultiPhoneHostRulesTests: XCTestCase {
   func testConnectedDeviceCountIncludesTheHost() {
     let slots = [slot(hanna, isHost: true), slot(anna, bound: true, connected: true), slot(ben, bound: true), slot(cid)]
     XCTAssertEqual(MultiPhoneHostRules.connectedDeviceCount(slots), 2)
+  }
+
+  // MARK: - Cards on the phones
+
+  func testACardGameNeedsAPhoneOrTheComputerOnEverySeat() {
+    let open = [slot(hanna, isHost: true), slot(anna, bound: true, connected: true), slot(ben)]
+    XCTAssertFalse(MultiPhoneHostRules.canStart(mode: .cardPlay, slots: open))
+    XCTAssertTrue(MultiPhoneHostRules.canStart(mode: .multiPhone, slots: open), "the host enters Ben's values")
+    let filled = [slot(hanna, isHost: true), slot(anna, bound: true), slot(ben, computer: true)]
+    XCTAssertTrue(MultiPhoneHostRules.canStart(mode: .cardPlay, slots: filled))
+  }
+
+  func testTheComputerKeepsItsNameAndSeat() {
+    let slots = [slot(hanna, isHost: true), slot(anna, computer: true), slot(ben)]
+    XCTAssertFalse(MultiPhoneHostRules.isNameEditableByHost(slots[1]))
+    XCTAssertEqual(MultiPhoneHostRules.hostSeatOptions(slots).map(\.playerId), [hanna.id, ben.id])
+
+    var players = [hanna, anna]
+    players[0].isComputer = true
+    XCTAssertEqual(MultiPhoneHostRules.defaultHostSeat(in: players, preferredName: ""), anna.id)
+    XCTAssertEqual(MultiPhoneHostRules.defaultHostSeat(in: players, preferredName: hanna.name), anna.id)
   }
 
   // MARK: - Session health

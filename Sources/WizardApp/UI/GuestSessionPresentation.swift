@@ -109,8 +109,8 @@ enum JoinFailureKind: Equatable {
       case .seatTaken, .seatNotFound:
         return .seat
       case .sessionNotFound, .notYourSeat, .notCurrentRound, .roundFinalized, .betsComplete, .betsIncomplete,
-           .betSumEqualsHandSize, .invalidValue, .gameNotStarted, .notAuthorized, .sessionEnded, .kicked,
-           .internalError:
+           .betSumEqualsHandSize, .invalidValue, .notYourTurn, .mustFollowSuit, .cardNotInHand, .outdatedAction,
+           .gameNotStarted, .notAuthorized, .sessionEnded, .kicked, .internalError:
         return .general
       }
     case .notConnected, .notJoined, .hostUnreachable, .connectionLost, .commandTimedOut:

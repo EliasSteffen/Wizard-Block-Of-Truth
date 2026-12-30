@@ -36,6 +36,12 @@ final class ProfileLinkingTests: XCTestCase {
     XCTAssertEqual(ProfileLinking.automaticLinks(for: players, profiles: [nora, max]), [players[2].id: max.id])
   }
 
+  func testTheComputerIsNobodyKnown() throws {
+    let players = [Player(id: UUID(), name: "Nora", isComputer: true), Player(id: UUID(), name: "Max")]
+    XCTAssertEqual(ProfileLinking.automaticLinks(for: players, profiles: [nora, max]), [players[1].id: max.id])
+    XCTAssertNil(ProfileLinking.linking(nora, in: try game(players), knownProfileIds: [nora.id]))
+  }
+
   func testGamesFromAnotherPhoneGetThisPhonesProfiles() throws {
     let foreign = try game([
       Player(id: UUID(), name: "Nora", profileId: UUID()),
@@ -92,6 +98,39 @@ final class TableDraftTests: XCTestCase {
 
     table.add(max)
     XCTAssertEqual(table.seats.map(\.profileId), [nora.id, max.id], "the guest Max becomes the profile Max")
+  }
+
+  func testTheComputerFillsOpenSeatsAndMakesRoomAgain() throws {
+    var table = TableDraft()
+    table.addComputer()
+    table.addComputer()
+    XCTAssertFalse(table.isPlayable, "somebody has to play")
+    table.add(nora)
+    XCTAssertTrue(table.isPlayable)
+    XCTAssertTrue(table.isSolo)
+    XCTAssertTrue(table.isAgainstComputer)
+    XCTAssertEqual(Set(table.seats.map(\.name)).count, 3)
+
+    table.openComputerSeats()
+    XCTAssertEqual(table.openSeatIDs.count, 2)
+    XCTAssertFalse(table.isSolo)
+    XCTAssertFalse(table.seats.contains(where: \.isComputer))
+    table.giveOpenSeatsToComputer()
+    XCTAssertTrue(table.isSolo)
+    XCTAssertEqual(table.seats.map(\.isComputer), [true, true, false])
+
+    table.add(max)
+    XCTAssertFalse(table.isSolo, "two people need two phones")
+    table.removeComputers()
+    XCTAssertEqual(table.seats.map(\.name), ["Nora", "Max"])
+  }
+
+  func testRepeatingATableKeepsTheComputer() throws {
+    var table = TableDraft()
+    table.add(nora)
+    table.addComputer()
+    let game = try Game(id: UUID(), name: "Solo", mode: .cardPlay, players: table.seats)
+    XCTAssertEqual(TableDraft(repeating: game).seats.map(\.isComputer), [false, true])
   }
 
   func testAtMostSixSeats() {

@@ -144,10 +144,7 @@ struct GameSessionContainerView: View {
   private func cardTableScreen(_ table: any CardTablePlaying) -> some View {
     if let guestStore {
       CardTableView(table: table, onShowFinalStandings: { showsFinalStandings = true }) {
-        // "The game is over" would only cover the last trick.
-        if guestStore.connectionState != .ended(.gameFinished) {
-          GuestConnectionBannerView(store: guestStore, onClose: { dismiss() })
-        }
+        GuestConnectionBannerView(store: guestStore, onClose: { dismiss() })
       }
       .guestSessionLeaveControls(store: guestStore)
     } else {

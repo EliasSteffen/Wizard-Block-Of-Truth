@@ -75,6 +75,7 @@ final class MultiplayerCoordinator: ObservableObject {
   private let defaults: UserDefaults
   private let transportFactory: MultiplayerTransportFactory
   private let timing: SessionTiming
+  private let computerPace: SeatAutopilot.Pace
   private let makeSessionCode: () -> String
   private var browserCancellable: AnyCancellable?
 
@@ -82,11 +83,13 @@ final class MultiplayerCoordinator: ObservableObject {
     defaults: UserDefaults = .standard,
     transportFactory: MultiplayerTransportFactory = .network,
     timing: SessionTiming = .standard,
+    computerPace: @escaping SeatAutopilot.Pace = SeatAutopilot.comfortablePace,
     makeSessionCode: @escaping () -> String = { SessionCode.random() }
   ) {
     self.defaults = defaults
     self.transportFactory = transportFactory
     self.timing = timing
+    self.computerPace = computerPace
     self.makeSessionCode = makeSessionCode
     self.browser = BonjourBrowser()
     browserCancellable = browser.objectWillChange.sink { [weak self] _ in
@@ -212,7 +215,12 @@ final class MultiplayerCoordinator: ObservableObject {
     wireHostSession(session, store: store, gameID: gameID)
     var cardTable: HostCardTableStore?
     if let cards, let tableAuthority {
-      cardTable = HostCardTableStore(session: session, authority: tableAuthority, storage: cards)
+      cardTable = HostCardTableStore(
+        session: session,
+        authority: tableAuthority,
+        storage: cards,
+        pace: computerPace
+      )
     }
     hostContext = HostContext(
       gameID: gameID,

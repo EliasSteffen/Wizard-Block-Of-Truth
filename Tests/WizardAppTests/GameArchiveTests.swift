@@ -1,8 +1,6 @@
 import Foundation
 import XCTest
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 @testable import WizardApp
 
 @MainActor
@@ -52,6 +50,17 @@ final class GameArchiveTests: XCTestCase {
 
     await archive.update(from: [first])
     XCTAssertEqual(archive.statistics(of: nora).rounds, 1)
+  }
+
+  func testGamesWithTheComputerDoNotCount() async throws {
+    var source = try source(name: "Solo", created: 100, bet: 1)
+    var game = try GameCodec.decode(source.json)
+    game.players[1].isComputer = true
+    source.json = try GameCodec.encode(game)
+    let archive = GameArchive()
+    await archive.update(from: [source])
+    XCTAssertEqual(archive.entries.map(\.name), ["Solo"])
+    XCTAssertEqual(archive.statistics(of: nora).rounds, 0)
   }
 
   func testAnUnreadableGameStaysInTheList() async throws {

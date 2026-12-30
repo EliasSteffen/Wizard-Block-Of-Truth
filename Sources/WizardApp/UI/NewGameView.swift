@@ -138,23 +138,27 @@ struct NewGameView: View {
         .fixedSize(horizontal: false, vertical: true)
       WizardSegments(
         "UI.NewGame.Opponents.Title",
-        selection: Binding(
-          get: { table.isAgainstComputer ? .computer : .phones },
-          set: { opponents in
-            switch opponents {
-            case .phones:
-              table.openComputerSeats()
-            case .computer:
-              table.giveOpenSeatsToComputer()
-            }
-          }
-        ),
+        selection: opponents,
         options: [
-          (Opponents.computer, "UI.NewGame.Opponents.Computer"),
-          (Opponents.phones, "UI.NewGame.Opponents.Phones"),
+          (.computer, "UI.NewGame.Opponents.Computer"),
+          (.phones, "UI.NewGame.Opponents.Phones"),
         ]
       )
     }
+  }
+
+  private var opponents: Binding<Opponents> {
+    Binding(
+      get: { table.isAgainstComputer ? .computer : .phones },
+      set: { opponents in
+        switch opponents {
+        case .phones:
+          table.openComputerSeats()
+        case .computer:
+          table.giveOpenSeatsToComputer()
+        }
+      }
+    )
   }
 
   /// The person with this phone, as in the last lobby.
