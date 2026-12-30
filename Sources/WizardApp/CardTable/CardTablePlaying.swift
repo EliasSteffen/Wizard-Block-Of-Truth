@@ -10,7 +10,7 @@ protocol CardTablePlaying: AnyObject, Observable {
   var snapshot: TableSnapshot { get }
   /// Moves arrive right now: connected, and no other move is waiting for its answer.
   var isReady: Bool { get }
-  /// Why the last move did not count, as a text for the player.
+  /// Why the last move did not count, as a text for the player. Gone once the table moves on.
   var refusal: String? { get }
   /// What only the host may do; `nil` for guests.
   var hosting: (any CardTableHosting)? { get }

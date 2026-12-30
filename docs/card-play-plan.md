@@ -1,6 +1,21 @@
 # Card play on the phones: implementation plan
 
-Status: proposal, nothing is built yet.
+Status: built in version 1.4, sections 1 to 9 including the special cards. Internet play (section 10) is open. Not
+done yet: the manual test on three real iPhones (section 11). How the code works today is described in the project skill
+`wizard-card-play`; this document keeps the reasons.
+
+**What turned out different from the plan**
+
+| Plan | Built |
+| :--- | :--- |
+| Special cards in a later release | in the same release |
+| Rules marked "check" | settled with the publisher's rules: left of the dealer bids first and leads the first trick, the first Wizard wins, the first Jester wins among Jesters, the dealer picks after a turned-up Wizard |
+| `SeatView.others`, `previousTrick` | `seats` (everyone, the own seat included) and `lastTrick` |
+| `CardDealEntity`, `CardTableRepository` | `CardTableEntity` and the struct `CardTableStorage`; there is only one implementation, so no protocol |
+| `CardTablePlaying` with connection state and reason codes | it has `snapshot`, `isReady` and `refusal`; what only the host may do is in `CardTableHosting` |
+| `PreviewCardTableStore` | not needed, the parts of the screen have their own previews |
+| Host may let the computer step in after 30 seconds | right away, the host sees best whether somebody comes back |
+| Bots only for drop-outs and solo practice | also for open seats in the lobby (`Player.isComputer`) |
 
 **Goal:** play a whole game without physical cards. Every player holds their hand on their own iPhone, the app deals,
 keeps the turn order, enforces the rules, decides the tricks and writes the score sheet. First on the local network,

@@ -65,6 +65,7 @@ final class HostCardTableStore: CardTablePlaying, CardTableHosting {
     let next = Self.snapshot(of: authority, seat: session.hostReservedPlayerId)
     if next != snapshot {
       snapshot = next
+      refusal = nil
     }
     autopilot.tableDidChange()
   }

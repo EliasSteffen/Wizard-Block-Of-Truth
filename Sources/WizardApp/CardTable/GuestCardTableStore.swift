@@ -38,6 +38,7 @@ final class GuestCardTableStore: CardTablePlaying {
 
   func receive(_ snapshot: TableSnapshot) {
     self.snapshot = snapshot
+    refusal = nil
   }
 
   func moveDidFinish(_ id: UUID, outcome: GuestCommandOutcome) {
