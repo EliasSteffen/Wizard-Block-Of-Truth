@@ -18,7 +18,7 @@ decisions: `docs/card-play-plan.md`.
    Never add cards to `Game`, never compute points in the engine.
 2. **A phone only gets what its player may see.** `CardTable.view(for:)` is the only way to look at the table. Everything
    that leaves the host, and everything the host's own screen shows, is a `SeatView`. New secret → leave it out there and
-   extend `testAViewNeverChangesWithCardsTheSeatCannotSee` in `SimulationTests`.
+   extend `testAViewDoesNotDependOnUnseenCards` in `SimulationTests`.
 3. **`CardTable` is not `Codable`**, so it can't be sent by mistake. `Deal` is, for storing on the host.
 4. **Rules are decided once.** Screens and computer players read `SeatView.options`; they never work out what is allowed.
 5. **The engine has no clock, no randomness and no network.** The deck comes in through `DeckShuffling`. Pauses belong to
