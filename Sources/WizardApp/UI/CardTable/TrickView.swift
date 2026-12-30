@@ -25,7 +25,8 @@ struct TrickView: View {
 
   private var cardWidth: CGFloat {
     let count = CGFloat(max(1, players.count))
-    return min(76, (width - Self.spacing * (count - 1)) / count)
+    // Rounded down: a row that is wider than measured by a rounding error would be measured again and again.
+    return min(76, ((width - Self.spacing * (count - 1)) / count).rounded(.down))
   }
 
   var body: some View {
