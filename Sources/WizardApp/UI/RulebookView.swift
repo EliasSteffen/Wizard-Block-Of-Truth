@@ -13,6 +13,29 @@ struct RulebookView: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 24) {
           scoring
+          section("UI.Rulebook.Tricks.Title") {
+            entry(
+              title: AppText.string("UI.Rulebook.Tricks.Follow.Title", fallback: "Following suit"),
+              text: AppText.string(
+                "UI.Rulebook.Tricks.Follow",
+                fallback: "If you have the suit that was led, you have to play it. Wizards, Jesters and special cards are always allowed."
+              )
+            )
+            entry(
+              title: AppText.string("UI.Rulebook.Tricks.Winner.Title", fallback: "Who wins the trick"),
+              text: AppText.string(
+                "UI.Rulebook.Tricks.Winner",
+                fallback: "The first Wizard, otherwise the highest trump, otherwise the highest card of the suit led."
+              )
+            )
+            entry(
+              title: AppText.string("UI.Rulebook.Tricks.Trump.Title", fallback: "Trump"),
+              text: AppText.string(
+                "UI.Rulebook.Tricks.Trump",
+                fallback: "The suit of the card turned up after dealing. A Wizard lets the dealer pick, a Jester means no trump."
+              )
+            )
+          }
           section("UI.Rules.SpecialCards.Title") {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
               ForEach(SpecialCard.allCases, id: \.self) { card in

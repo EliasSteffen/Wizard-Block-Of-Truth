@@ -1,5 +1,32 @@
 [
   {
+    "version": "1.4.0",
+    "date": "2027-01",
+    "title": { "de": "Neu in 1.4", "en": "What's new in 1.4" },
+    "highlights": [
+      {
+        "de": "Karten in der App: Spielt eine ganze Partie ohne Kartenspiel. Alle halten ihre Karten auf dem eigenen iPhone im selben WLAN. Die App gibt, achtet auf die Regeln und zählt die Punkte.",
+        "en": "Cards in the app: play a whole game without a deck. Everyone holds their cards on their own iPhone on the same Wi-Fi. The app deals, checks the rules and keeps the score."
+      },
+      {
+        "de": "Allein üben: Spiel gegen den Computer oder besetze freie Plätze mit ihm. Ist ein Handy weg, kann er einspringen, bis es wieder da ist.",
+        "en": "Practice on your own: play against the computer or let it take open seats. When a phone drops out, it can step in until the phone is back."
+      },
+      {
+        "de": "Alle neun Sonderkarten, geheime Ansagen, Hellsehen und die anderen Hausregeln gibt es auch mit Karten in der App.",
+        "en": "All nine special cards, secret bets, foresight and the other house rules also work with cards in the app."
+      },
+      {
+        "de": "Jederzeit unterbrechen: Das Spiel geht mit denselben Karten weiter, auch mitten im Stich.",
+        "en": "Stop whenever you like: the game goes on with the same cards, even in the middle of a trick."
+      },
+      {
+        "de": "Mehrere iPhones: Für Karten in der App brauchen alle am Tisch Version 1.4. Der Wertungsblock läuft weiter auch mit 1.3.",
+        "en": "Several iPhones: for cards in the app, everyone at the table needs version 1.4. The score sheet still works with 1.3."
+      }
+    ]
+  },
+  {
     "version": "1.3.0",
     "date": "2026-12",
     "title": { "de": "Neu in 1.3", "en": "What's new in 1.3" },

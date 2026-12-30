@@ -7,14 +7,16 @@
 
 | Payload | Direction | Purpose |
 |---------|-----------|---------|
-| `hello(sessionCode, guestToken?)` | guest → host | First message on every connection (also each reconnect) |
-| `joinLobby(gameID, gameName, hasStarted, slots)` | host → guests | Seats; to guests without a seat, and before the start to all joined guests |
+| `hello(sessionCode, guestToken?, capabilities?)` | guest → host | First message on every connection (also each reconnect) |
+| `joinLobby(gameID, gameName, hasStarted, slots, mode?)` | host → guests | Seats; to guests without a seat, and before the start to all joined guests |
 | `claimPlayer(playerId?, displayName)` | guest → host | Take a seat (`nil` = first open seat) with a name |
 | `claimAccepted(guestToken, playerId, playerName)` | host → guest | Seat taken before the start — persist the token now |
 | `joinAccepted(guestToken, playerId, revision, game)` | host → guest | Seat taken / rejoined in a started game, or game start |
 | `joinRejected(code, detail?)` | host → guest | Join/claim refused; fatal codes (`versionMismatch`, `sessionNotFound`) close the socket |
-| `gameSnapshot(revision, game)` | host → joined guests | After every accepted change |
+| `gameSnapshot(revision, game)` | host → joined guests | After every accepted change (score sheet) |
+| `tableSnapshot(revision, table)` | host → one guest | After every change at a card table: the `SeatView` of that seat and who is there |
 | `guestCommand(guestToken, commandID, command)` | guest → host | Proposed bet/got |
+| `seatAction(guestToken, commandID, action, moment)` | guest → host | A move at a card table |
 | `commandResult(commandID?, accepted, code?, detail?, revision?)` | host → guest | Answer (sent after the snapshot) |
 | `sessionEnded(code, detail?)` | host → guests | `sessionEnded(hostEnded)`, `sessionEnded(gameFinished)` or `kicked` |
 | `leaveSession(guestToken)` | guest → host | Guest leaves for good; host releases the seat |
@@ -25,7 +27,7 @@
 ### LobbyPlayerSlot
 
 `playerId`, `name`, `isHost`, `isBoundToDevice` (token registered, connected or not), `isConnected`,
-`isPlaceholderName`; computed `isClaimable` (`!isHost && !isBoundToDevice`).
+`isPlaceholderName`, `isComputer?`; computed `isClaimable` (nobody has the seat, the computer neither).
 
 ## Reason codes (`MultiplayerReasonCode`)
 
@@ -39,6 +41,7 @@
 | `notYourSeat`, `notCurrentRound`, `roundFinalized` | commandResult | Wrong seat / round |
 | `betsComplete` / `betsIncomplete` | commandResult | Bet after all bets (or Cloud) / got before all bets |
 | `betSumEqualsHandSize(handSize)` | commandResult | Bet-sum house rule (rolled back) |
+| `notYourTurn`, `mustFollowSuit`, `cardNotInHand`, `outdatedAction` | commandResult | Card table: move refused |
 | `invalidValue`, `gameNotStarted`, `notAuthorized` | commandResult | Range error / lobby / host-only or not joined |
 | `sessionEnded(hostEnded \| gameFinished)`, `kicked` | sessionEnded | Session over / seat unassigned |
 | `internalError`, `unknown(raw)` | any | Fallbacks (unknown codes from newer peers don't break decoding) |

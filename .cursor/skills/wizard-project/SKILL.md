@@ -18,34 +18,27 @@ Defined in `Package.swift`:
 | Module | Path | Responsibility |
 |--------|------|----------------|
 | **WizardDomain** | `Sources/WizardDomain/` | Pure game logic: models, rules, `GameCommand`, scoring, constraints. No UI, network, or persistence. |
-| **WizardNet** | `Sources/WizardNet/` | Local multiplayer: TCP transport, Bonjour, wire protocol, host/guest session services. Depends on WizardDomain only. |
-| **WizardApp** | `Sources/WizardApp/` | SwiftUI app, SwiftData persistence, coordinators, UI. Depends on WizardDomain and WizardNet. |
+| **WizardCardPlay** | `Sources/WizardCardPlay/` | Cards on the phones: deck, tricks, turn order, what each seat sees, computer players. Foundation and WizardDomain only. |
+| **WizardNet** | `Sources/WizardNet/` | Local multiplayer: TCP transport, Bonjour, wire protocol, host/guest session services. Depends on WizardDomain and WizardCardPlay. |
+| **WizardApp** | `Sources/WizardApp/` | SwiftUI app, SwiftData persistence, coordinators, UI. Depends on all others. |
 
 **Dependency rules (do not violate):**
 
-- WizardDomain imports nothing from App or Net.
+- WizardDomain imports none of the others; WizardCardPlay only WizardDomain.
 - WizardNet must not import WizardApp.
-- Game rules belong in WizardDomain, not in views or network layers.
+- Game rules belong in WizardDomain (score sheet) and WizardCardPlay (cards), not in views or network layers.
 
 ## Dual build layout
 
 - **Swift sources:** `Sources/<Module>/` — single source of truth for code.
-- **Xcode app target:** `Wizard-Block-Of-Truth.xcodeproj` references those paths via `SOURCE_ROOT` (not a duplicate tree).
+- **Xcode app target:** `Wizard-Block-Of-Truth.xcodeproj` links the package's modules and has `Sources/WizardApp` as a folder, so new files join by themselves.
 - **App bundle assets:** `Wizard-Block-Of-Truth/` — `Assets.xcassets`, `Localizable.xcstrings`, `Info.plist`.
 
 **Platforms:** iOS 18+, macOS 15+, Swift 6.
 
 ## Import pattern
 
-Many App/Net files use conditional imports:
-
-```swift
-#if canImport(WizardDomain)
-import WizardDomain
-#endif
-```
-
-Preserve this when adding cross-module imports so both SPM and Xcode targets keep building.
+Plain imports (`import WizardDomain`) in every file that uses another module. What other modules need has to be `public`.
 
 ## Which skill to use next
 
@@ -53,6 +46,7 @@ Preserve this when adding cross-module imports so both SPM and Xcode targets kee
 |------|--------|
 | Rounds, bets, scoring, `GameCommand`, constraints | `wizard-domain` |
 | Host/guest, lobby, join code, snapshots | `wizard-multiplayer` |
+| Cards on the phones: engine, table screen, computer players | `wizard-card-play` |
 | SwiftUI screens, strings, theming | `wizard-ui-localization` |
 | Unit tests, `swift test` | `wizard-testing` |
 
@@ -64,7 +58,6 @@ Preserve this when adding cross-module imports so both SPM and Xcode targets kee
 ## Conventions
 
 - Minimize scope: change only what the task requires.
-- A new or deleted Swift file also has to be added to / removed from the app target in `project.pbxproj`.
 - Match existing naming and patterns in the touched module.
 - Product roadmap notes live in `todos.md`; multiplayer product rules are summarized in `wizard-multiplayer`.
 

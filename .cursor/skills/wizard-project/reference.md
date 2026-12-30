@@ -14,7 +14,15 @@ Sources/WizardDomain/
   Rules/Rules.swift         — Validation helpers
   Support/Errors.swift      — DomainError
 
+Sources/WizardCardPlay/
+  Cards/                    — Suit, PlayingCard, Deck
+  Tricks/                   — Trick (lead suit, winner, playable cards), PlayedCard
+  Table/                    — CardTable (rules and turn order), Deal, TableStage, SeatAction/SeatOptions
+  View/SeatView.swift       — All a phone ever gets of the table
+  Agents/                   — SeatAgent, HeuristicAgent (computer players)
+
 Sources/WizardNet/
+  Authority/                — What a session is about: score sheet or card table; SeatAutopilot
   WireProtocol.swift        — WireEnvelope, WirePayload
   HostSessionService.swift  — Host session + snapshots
   GuestSessionService.swift — Guest client
@@ -28,10 +36,12 @@ Sources/WizardApp/
   App/GameCodec.swift       — Game JSON encode/decode for SwiftData
   App/GameArchive.swift     — All stored games decoded once (list, statistics, forecasts)
   Profiles/                 — Player profiles: library, directory, linking, table draft
+  CardTable/                — Stores of the card table (host, guest), storage, TrickPresenter, texts
   Multiplayer/              — Coordinator, MultiplayerGameStore, lobby
   UI/                       — SwiftUI views (RootView: three tabs)
+  UI/CardTable/             — Table, hand, cards
   UI/Theme/                 — Colors, fonts, shapes, controls, avatars
-  Persistence/              — GameSnapshotEntity, PlayerProfileEntity
+  Persistence/              — GameSnapshotEntity, PlayerProfileEntity (CardTableEntity is in CardTable/)
 
 Wizard-Block-Of-Truth/
   Localizable.xcstrings     — String catalog (en + de)
@@ -41,6 +51,7 @@ Wizard-Block-Of-Truth/
 
 Tests/
   WizardDomainTests/
+  WizardCardPlayTests/
   WizardNetTests/
   WizardAppTests/
 ```

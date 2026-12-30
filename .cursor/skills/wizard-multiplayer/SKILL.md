@@ -13,6 +13,9 @@ disable-model-invocation: true
 Multi-phone mode (`.multiPhone`) uses **local network only** (Bonjour `_wizardbot._tcp` + TCP). The **host device is
 the source of truth** for `Game` state. Wire protocol **v3** (`WireProtocolVersion.current == 3`): snapshots carry `GameRules`, so all phones need app 1.3 or newer; other versions are told to update.
 
+Games with cards on the phones (`.cardPlay`) use the same session, lobby and transports; what differs is in the skill
+**`wizard-card-play`**. The rules below are those of the score sheet (`.multiPhone`).
+
 ## Product rules (must not violate)
 
 ### Host
@@ -65,7 +68,8 @@ Any new guest capability **must** update `CommandAuthorizer` and add tests in `T
 
 ```
 MultiplayerCoordinator (App, @MainActor) — one hosted session + guest sessions, persistence, scene phase
-  ├── Host: HostSessionService (game = source of truth) + TCPHostTransport (NWListener + NWConnections)
+  ├── Host: HostSessionService (seats, connections, revisions, heartbeat) + TCPHostTransport (NWListener + NWConnections)
+  │         SessionAuthority = what is played: ScoreSheetAuthority (game = source of truth) or CardTableAuthority
   │         MultiplayerGameStore(.host): apply/applyBatch → HostSessionService.applyHostCommands (atomic)
   │         every commit → onGameSnapshot → GameStore.replaceCurrentGame (SwiftData, synchronous) → broadcast once
   └── Guest: GuestSessionService + TCPGuestTransport (connects by Bonjour service *name*)
@@ -108,7 +112,8 @@ after a relaunch (UserDefaults, `HostSessionPersistence`). `handleScenePhase(.ac
 | `SavedGuestSession.swift` | Guest rejoin data (token-keyed clearing) |
 | `HostSessionService.swift` | Authoritative session, seats, heartbeat, auto-end |
 | `GuestSessionService.swift` | Join, claim, snapshots, commands, watchdog, reconnect |
-| `CommandAuthorizer.swift` | Guest permissions |
+| `Authority/` | `SessionAuthority` with the score sheet and the card table; `SeatAutopilot` |
+| `CommandAuthorizer.swift` | Guest permissions on the score sheet |
 | `WireProtocol.swift` / `MultiplayerReasonCode.swift` | Messages, reason codes, v1 compatibility |
 | `TCPNetworkTransport.swift` / `MockTransport.swift` | Network.framework / in-memory transports |
 

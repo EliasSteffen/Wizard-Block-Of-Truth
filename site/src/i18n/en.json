@@ -96,7 +96,7 @@
     "steps": [
       {
         "title": "Create a game",
-        "body": "Choose players, dealer, special cards, and house rules. Switch to multi-phone mode when everyone has their own iPhone."
+        "body": "Choose players, dealer, special cards, and house rules. Switch to multi-phone mode when everyone has their own iPhone, or let the app deal the cards when you have no deck."
       },
       {
         "title": "Enter bids and tricks",
@@ -142,6 +142,10 @@
       {
         "q": "Can each player use their own phone?",
         "a": "Yes, on the same local Wi‑Fi. The host device keeps the authoritative score; guests enter their own bids and tricks."
+      },
+      {
+        "q": "Can we play without a deck of cards?",
+        "a": "Yes. With “Cards in the app”, everyone holds their cards on their own iPhone on the same Wi‑Fi. You can also play alone against the computer."
       },
       {
         "q": "Is Wizard Block of Truth official?",

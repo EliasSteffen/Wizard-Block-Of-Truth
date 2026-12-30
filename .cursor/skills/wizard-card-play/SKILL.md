@@ -1,0 +1,77 @@
+---
+name: wizard-card-play
+description: >-
+  Explains games with cards on the phones (`GameMode.cardPlay`): the engine in WizardCardPlay, what each seat may see,
+  CardTableAuthority, computer players, storing and resuming, and the table screen. Use when changing cards, tricks,
+  special cards, turn order, SeatView, CardTableView, HandView or the computer players.
+disable-model-invocation: true
+---
+
+# Cards on the phones
+
+The app deals, keeps the turn order, enforces the rules, decides the tricks and writes the score sheet. Background and
+decisions: `docs/card-play-plan.md`.
+
+## Rules (must not violate)
+
+1. **The score sheet stays the score sheet.** `CardTable` owns the cards and changes `Game` only through `GameCommand`s.
+   Never add cards to `Game`, never compute points in the engine.
+2. **A phone only gets what its player may see.** `CardTable.view(for:)` is the only way to look at the table. Everything
+   that leaves the host, and everything the host's own screen shows, is a `SeatView`. New secret → leave it out there and
+   extend `testAViewNeverChangesWithCardsTheSeatCannotSee` in `SimulationTests`.
+3. **`CardTable` is not `Codable`**, so it can't be sent by mistake. `Deal` is, for storing on the host.
+4. **Rules are decided once.** Screens and computer players read `SeatView.options`; they never work out what is allowed.
+5. **The engine has no clock, no randomness and no network.** The deck comes in through `DeckShuffling`. Pauses belong to
+   `TrickPresenter` (screen) and `SeatAutopilot` (computer players).
+
+## The way of a move
+
+```
+CardTableView → CardTablePlaying.send(SeatAction)
+  host:  HostCardTableStore → HostSessionService.submit(.action, from: seat)
+  guest: GuestCardTableStore → seatAction message → HostSessionService
+→ CardTableAuthority.handle → CardTable.apply (all or nothing) → GameCommands on Game
+→ stored on the host (GameSnapshotEntity + CardTableEntity) → every seat gets its own TableSnapshot
+```
+
+An action never names a player: the seat comes from the connection. `TableMoment` (round, trick) tells which decision it
+was meant for, so a double tap can't play into the next trick (`outdatedAction`).
+
+## Stages
+
+`TableStage` is derived from `Game` and `Deal`, never stored: `readyToDeal → choosingTrump? → bidding → playing …`, and
+after a trick `changingBet` (Cloud), `passing` (Juggler), `exchanging` (Witch). `declaring` asks what a card that was just
+played stands for (Changeling, Cloud, Juggler).
+
+A new special card or decision: `CardRole` / `PlayedCard` → `Trick` → a stage with its `SeatAction` and `SeatOptions` →
+`HeuristicAgent` → `TableActionPanel` and `TableTexts` → `GameRules`/rulebook texts. The switches are exhaustive, the
+compiler leads through it. Tests: the rule in `SpecialCardTests`; `SimulationTests` plays it in random games.
+
+## Computer players
+
+- `Player.isComputer`: the seat belongs to the computer for the whole game (chosen in New Game or in the lobby).
+- Stand-in (`CardTableAuthority.standIns`): the host lets the computer play for someone whose phone is gone; ends by
+  itself when the phone is back. Not stored.
+- Both are played by `SeatAutopilot` through the session like everyone's moves. It never deals: people decide when they
+  have seen enough of the result, the host deals for a computer dealer.
+- One person and computers (`isSolo`): `SoloHostTransport`, nothing is announced in the network, no lobby.
+- Games with computer players don't count for statistics and forecasts (`GameArchive.gamesByAge`).
+
+## App layer
+
+| File | Role |
+|------|------|
+| `CardTable/CardTablePlaying.swift` | What the screen talks to; the host adds `CardTableHosting` |
+| `CardTable/HostCardTableStore.swift`, `GuestCardTableStore.swift` | The two implementations |
+| `CardTable/CardTableStorage.swift` | Cards of the running game, host only. Cards that don't fit the score sheet → the open round is dealt again |
+| `CardTable/TrickPresenter.swift` | Keeps a finished trick on the table for a moment |
+| `CardTable/TableTexts.swift` | All texts of the table |
+| `UI/CardTable/` | `CardTableView` (whole screen), `HandView`, `TrickView`, `TableSeatsView`, `TableActionPanel`, `RoundResultView`, `CardFaceView` |
+| `UI/GameSessionContainerView.swift` | Opens the table; an unfinished card game always needs its session |
+
+## Several phones
+
+Seats, lobby, reconnects and session end are those of `wizard-multiplayer`. Differences: guests need the capability
+`cardPlay` in `hello` (app 1.4; older apps are told to update), every seat needs a phone or the computer before the start
+(`HostSessionError.openSeats`), nobody enters or corrects values, and `GameCommand`s from guests or the host's score sheet
+are refused.

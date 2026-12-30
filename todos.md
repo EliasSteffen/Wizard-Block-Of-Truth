@@ -4,6 +4,9 @@
 - [x] Add Game rules for each card (rulebook tab, special cards)
 - [x] Add Gamemode, which hides what the other players have bet until all bets are in or the round is finished (hidden / secret bets)
 - [x] Player profiles with statistics across games
+- [x] Cards on the phones: whole games without a deck, in the local network or against the computer (`docs/card-play-plan.md`)
+- [ ] Cards on the phones over the internet (plan section 10)
+- [ ] App Store screenshots of the card table
 - [x] New App Store screenshots of the redesign (`fastlane/screenshots/`, README, website)
 
 - reihenfolge ist anders, wenn es ein multi phone game ist.
@@ -41,3 +44,14 @@
 - Cannot: create/select games, change players, change dealer, edit other players' inputs, run host-only commands
 - If disconnected, reconnects automatically with the saved token and receives the latest `currentGame` snapshot
 - Keeps a read-only copy of the final scoreboard when the game finishes
+
+## Cards on the phones
+
+- Same local network and lobby as Multi-Phone, but every seat needs a phone (app 1.4) or the computer
+- The app deals, keeps the turn order, enforces the rules and writes the score sheet; nobody enters or corrects values
+- Every phone, the host's included, only gets what its player may see
+- The dealer deals; the host may do it for them (always for the computer)
+- When a phone is gone, the host may let the computer play that seat until the phone is back
+- The cards are stored on the host after every move: the table can be closed and opened again in the middle of a trick
+- One person and computers: no lobby and no network
+- Games with the computer don't count for statistics and forecasts

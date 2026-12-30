@@ -2,7 +2,7 @@
 name: wizard-testing
 description: >-
   Explains how to run and write tests for Wizard Block of Truth: WizardDomainTests,
-  WizardNetTests, WizardAppTests, swift test commands, and common XCTest patterns.
+  WizardCardPlayTests, WizardNetTests, WizardAppTests, swift test commands, and common XCTest patterns.
   Use when adding tests, fixing regressions, or verifying rule/net/UI helper changes.
 disable-model-invocation: true
 ---
@@ -14,6 +14,7 @@ disable-model-invocation: true
 | Change type | Test target | Path |
 |-------------|-------------|------|
 | `Game`, `GameCommand`, constraints, scoring | `WizardDomainTests` | `Tests/WizardDomainTests/` |
+| Cards, tricks, `CardTable`, `SeatView`, computer players | `WizardCardPlayTests` | `Tests/WizardCardPlayTests/` |
 | `CommandAuthorizer`, wire/session sync, session codes | `WizardNetTests` | `Tests/WizardNetTests/` |
 | `GameStore`, `GameArchive`, profiles, entry flow, localization catalog, cloud card UI rules | `WizardAppTests` | `Tests/WizardAppTests/` |
 
@@ -81,7 +82,7 @@ On every pull request (except those to `release`, whose code is already in TestF
      -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
    ```
 
-Step 2 compiles only the files listed in `project.pbxproj`, not the SPM targets: if a new Swift file under `Sources/` is used by other code but not added to the app target, `swift test` passes and this build fails ("cannot find … in scope"). Add new files to the Xcode target too. Pushes to `develop` and `hotfix/*` run `swift test` and then upload to TestFlight – see README → Release pipeline.
+Step 2 builds the app for iOS; `swift test` compiles the same modules for macOS, so iOS-only code is only checked here. Pushes to `develop` and `hotfix/*` run `swift test` and then upload to TestFlight – see README → Release pipeline.
 
 ## Multiplayer manual E2E (iOS Simulator)
 

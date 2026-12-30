@@ -22,6 +22,8 @@ The modern score sheet for Wizard nights. Replace paper chaos with a fast, trans
 ## ✨ Features
 
 - **🃏 Track every trick** — Every game is saved on device with searchable history, timestamps, and quick resume.
+- **🎴 Cards in the app** — Play without a deck: everyone holds their hand on their own iPhone, the app deals, checks the rules and keeps the score. Special cards included.
+- **🤖 Against the computer** — Practice alone or give open seats to computer players.
 - **⚡ Set up in seconds** — Tap the profiles of 2–6 players in seating order, pick one phone or several, and choose a rule set before the first deal.
 - **📜 Your rules** — Classic, tournament, anniversary or Maximus, plus single rules: ±1 or Canadian rule, secret bets, foresight, length, and the nine special cards.
 - **🧙 Player profiles** — Avatars and statistics across all games: hit rate, wins, streaks, best hand size, head-to-head.
@@ -42,7 +44,7 @@ The modern score sheet for Wizard nights. Replace paper chaos with a fast, trans
 
 ## 🕹️ How it works
 
-1. **Create a game** — Seat the players, pick the first dealer and the rules. Choose several phones when everyone has their own iPhone.
+1. **Create a game** — Seat the players, pick the first dealer and the rules. Choose several phones when everyone has their own iPhone, or cards in the app when you have no deck.
 2. **Enter bids and tricks** — Step through each round with guided entry, and note the trump if you like. Dealer and seating order can change at any time. The app validates sums and keeps the host authoritative in multiplayer.
 3. **Review and continue** — Inspect round history, spot corrections, and pick up saved games whenever you return to the table.
 

@@ -8333,6 +8333,118 @@
         }
       }
     },
+    "UI.Rulebook.Tricks.Follow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer die angespielte Farbe hat, muss sie bedienen. Zauberer, Narren und Sonderkarten sind immer erlaubt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you have the suit that was led, you have to play it. Wizards, Jesters and special cards are always allowed."
+          }
+        }
+      }
+    },
+    "UI.Rulebook.Tricks.Follow.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbe bedienen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Following suit"
+          }
+        }
+      }
+    },
+    "UI.Rulebook.Tricks.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stiche und Trumpf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tricks and trump"
+          }
+        }
+      }
+    },
+    "UI.Rulebook.Tricks.Trump" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Farbe der Karte, die nach dem Geben aufgedeckt wird. Bei einem Zauberer bestimmt der Geber die Farbe, bei einem Narren gibt es keinen Trumpf. In der letzten Runde eines vollen Spiels bleibt keine Karte übrig, dann gibt es auch keinen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The suit of the card turned up after dealing. A Wizard lets the dealer pick, a Jester means no trump. In the last round of a full-length game no card is left, so there is no trump either."
+          }
+        }
+      }
+    },
+    "UI.Rulebook.Tricks.Trump.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trumpf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trump"
+          }
+        }
+      }
+    },
+    "UI.Rulebook.Tricks.Winner" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der erste Zauberer, sonst der höchste Trumpf, sonst die höchste Karte der angespielten Farbe. Liegen nur Narren, gewinnt der erste."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first Wizard, otherwise the highest trump, otherwise the highest card of the suit led. If there are only Jesters, the first one wins."
+          }
+        }
+      }
+    },
+    "UI.Rulebook.Tricks.Winner.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer den Stich bekommt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who wins the trick"
+          }
+        }
+      }
+    },
     "UI.Rules.Adjust" : {
       "localizations" : {
         "de" : {
