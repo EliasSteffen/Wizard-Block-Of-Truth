@@ -282,6 +282,13 @@ final class MultiPhoneHostRulesTests: XCTestCase {
   func testConnectedDeviceCountIncludesTheHost() {
     let slots = [slot(hanna, isHost: true), slot(anna, bound: true, connected: true), slot(ben, bound: true), slot(cid)]
     XCTAssertEqual(MultiPhoneHostRules.connectedDeviceCount(slots), 2)
+    XCTAssertEqual(MultiPhoneHostRules.expectedDeviceCount(slots), 4)
+  }
+
+  func testAComputerIsNoExpectedDevice() {
+    let slots = [slot(hanna, isHost: true), slot(anna, bound: true), slot(ben, computer: true)]
+    XCTAssertEqual(MultiPhoneHostRules.connectedDeviceCount(slots), 1)
+    XCTAssertEqual(MultiPhoneHostRules.expectedDeviceCount(slots), 2)
   }
 
   // MARK: - Cards on the phones

@@ -295,6 +295,11 @@ enum MultiPhoneHostRules {
     1 + slots.filter { !$0.isHost && $0.isConnected }.count
   }
 
+  /// Devices the session is for: one per seat, except where the computer plays.
+  static func expectedDeviceCount(_ slots: [LobbyPlayerSlot]) -> Int {
+    slots.filter { $0.isComputer != true }.count
+  }
+
   // MARK: - Session health
 
   enum SessionHealth: Equatable, Sendable {

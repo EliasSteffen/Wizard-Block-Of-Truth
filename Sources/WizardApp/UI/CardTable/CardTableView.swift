@@ -29,6 +29,9 @@ struct CardTableView<Banner: View>: View {
   @State private var presenter = TrickPresenter()
   @State private var selection = TableSelection()
   @State private var sheet: SheetItem?
+  /// Small phones: everything above the hand is drawn smaller, so that the trick stays in sight.
+  @State private var isCompact = false
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.locale) private var locale
 
   private var view: SeatView { table.view }
@@ -51,13 +54,13 @@ struct CardTableView<Banner: View>: View {
 
   var body: some View {
     ScrollView {
-      VStack(spacing: 14) {
+      VStack(spacing: isCompact ? 8 : 14) {
         banner()
         ForEach(awayPlayers, id: \.id) { awayNotice($0) }
         if isRoundOver, !isPaused {
           RoundResultView(view: view)
         } else {
-          TableSeatsView(snapshot: table.snapshot) { sheet = .player($0) }
+          TableSeatsView(snapshot: table.snapshot, isCompact: isCompact) { sheet = .player($0) }
           if view.trump != nil || view.turnedUp != nil {
             roundFacts
           }
@@ -71,6 +74,7 @@ struct CardTableView<Banner: View>: View {
     }
     .scrollBounceBehavior(.basedOnSize)
     .safeAreaInset(edge: .bottom) { ownSide }
+    .onGeometryChange(for: Bool.self) { $0.size.height < 700 } action: { isCompact = $0 }
     .wizardBackground()
     .navigationTitle(TableTexts.title(for: view))
     .inlineNavigationTitle()
@@ -110,7 +114,7 @@ struct CardTableView<Banner: View>: View {
   private var roundFacts: some View {
     HStack(spacing: 12) {
       if let card = view.turnedUp {
-        CardFaceView(card: card, width: 40)
+        CardFaceView(card: card, width: isCompact ? 28 : 40)
       }
       if let trump = view.trump {
         HStack(spacing: 8) {
@@ -137,7 +141,7 @@ struct CardTableView<Banner: View>: View {
         )
       }
     }
-    .wizardCard(padding: 10)
+    .wizardCard(padding: isCompact ? 6 : 10)
   }
 
   private func fact(_ value: String, title: LocalizedStringKey) -> some View {
@@ -165,6 +169,9 @@ struct CardTableView<Banner: View>: View {
       } else if !view.options.trickCards.isEmpty || isAfterTrick, let last = view.lastTrick {
         // Cloud, Juggler or Witch: the trick is over, but not everything it does.
         trick(last.trick, winner: last.nextLeader, choices: view.options.trickCards)
+      } else if case .readyToDeal = view.stage {
+        Illustration(name: "scene.emptyGames", width: 260, height: 168)
+          .padding(.top, isCompact ? 0 : 40)
       }
       if let note = TableTexts.swapNote(for: view) {
         WizardNote(text: note)
@@ -195,6 +202,7 @@ struct CardTableView<Banner: View>: View {
       players: view.game.players,
       winner: winner,
       choices: choices,
+      maxCardWidth: isCompact ? 60 : 76,
       selection: $selection.trickCard
     )
   }
@@ -207,7 +215,10 @@ struct CardTableView<Banner: View>: View {
   }
 
   private func awayNotice(_ player: Player) -> some View {
-    VStack(alignment: .leading, spacing: 10) {
+    let layout = dynamicTypeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+      : AnyLayout(HStackLayout(spacing: 10))
+    return layout {
       Label {
         Text(verbatim: AppText.format("UI.CardTable.Away", fallback: "%@’s phone is not connected.", player.name))
           .font(.subheadline)
@@ -216,15 +227,14 @@ struct CardTableView<Banner: View>: View {
         Image(systemName: "iphone.slash")
           .foregroundStyle(WizardColor.ember)
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
       if let hosting = table.hosting {
         Button("UI.CardTable.Away.LetComputerPlay") { hosting.setStandIn(for: player.id, true) }
           .buttonStyle(.wizardCompact)
-        Text("UI.CardTable.Away.Hint")
-          .font(.footnote)
-          .foregroundStyle(WizardColor.muted)
+          .accessibilityHint(Text("UI.CardTable.Away.Hint"))
       }
     }
-    .wizardCard(padding: 14, fill: WizardColor.raised)
+    .wizardCard(padding: 12)
   }
 
   // MARK: - Own side

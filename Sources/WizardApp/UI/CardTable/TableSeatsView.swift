@@ -6,6 +6,8 @@ import WizardNet
 /// The other players in the order they follow, with bet, tricks and how many cards they still have.
 struct TableSeatsView: View {
   let snapshot: TableSnapshot
+  /// Smaller and without the number of cards.
+  var isCompact = false
   let onTap: (UUID) -> Void
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -41,11 +43,11 @@ struct TableSeatsView: View {
   private func seat(_ player: Player) -> some View {
     let seat = view.seats[player.id]
     let isWaitedFor = view.stage.waitingFor.contains(player.id)
-    return VStack(spacing: 4) {
+    return VStack(spacing: isCompact ? 1 : 4) {
       PlayerBadge(
         player: player,
         players: view.game.players,
-        size: 38,
+        size: isCompact ? 28 : 38,
         isDealer: view.round?.dealer == player.id
       )
       .overlay(alignment: .topTrailing) { presenceMark(of: player) }
@@ -56,8 +58,8 @@ struct TableSeatsView: View {
         .minimumScaleFactor(0.7)
       TricksOfBetLabel(view: view, seat: player.id)
       if let open = seat?.openCards.first {
-        CardFaceView(card: open, width: 40)
-      } else if let count = seat?.cardCount, count > 0 {
+        CardFaceView(card: open, width: isCompact ? 32 : 40)
+      } else if !isCompact, let count = seat?.cardCount, count > 0 {
         Label {
           Text(verbatim: "\(count)")
         } icon: {
@@ -70,7 +72,7 @@ struct TableSeatsView: View {
         )
       }
     }
-    .padding(.vertical, 8)
+    .padding(.vertical, isCompact ? 5 : 8)
     .padding(.horizontal, 2)
     .frame(maxWidth: .infinity)
     .background(

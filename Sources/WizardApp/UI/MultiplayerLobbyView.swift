@@ -397,7 +397,7 @@ struct MultiplayerLobbyView: View {
           "UI.MultiplayerLobby.DevicesConnected.Footer",
           fallback: "%lld of %lld devices connected",
           MultiPhoneHostRules.connectedDeviceCount(lobby.slots),
-          lobby.slots.count
+          MultiPhoneHostRules.expectedDeviceCount(lobby.slots)
         )
       )
     }

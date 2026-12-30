@@ -10,6 +10,7 @@ struct TrickView: View {
   var winner: UUID?
   /// Cards the Witch may take.
   var choices: [PlayingCard] = []
+  var maxCardWidth: CGFloat = 76
   @Binding var selection: PlayingCard?
 
   @State private var width: CGFloat = 343
@@ -25,7 +26,7 @@ struct TrickView: View {
 
   private var cardWidth: CGFloat {
     let count = CGFloat(max(1, players.count))
-    return min(76, ((width - Self.spacing * (count - 1)) / count).rounded(.down))
+    return min(maxCardWidth, ((width - Self.spacing * (count - 1)) / count).rounded(.down))
   }
 
   var body: some View {
