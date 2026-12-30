@@ -3,6 +3,8 @@ import Foundation
 public enum GameMode: String, Codable, Sendable {
   case singlePhone
   case multiPhone
+  /// Played with cards on the phones, without a real deck.
+  case cardPlay
 }
 
 public struct Player: Hashable, Codable, Sendable {

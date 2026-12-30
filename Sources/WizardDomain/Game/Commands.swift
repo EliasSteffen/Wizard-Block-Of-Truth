@@ -18,6 +18,8 @@ public enum GameCommand: Hashable, Codable, Sendable {
   case arrangeTable(playerOrder: [UUID], dealer: UUID)
   /// Notes the trump of any round, or removes it with `nil` (host / single-phone only).
   case setTrump(roundIndex: Int, trump: Trump?)
+  /// Clears everything entered in the round that is still open (host only): its cards are dealt again.
+  case restartRound(roundIndex: Int)
 }
 
 extension GameCommand {
@@ -90,6 +92,20 @@ extension GameCommand {
       }
       game.rounds[roundIndex].trump = trump
 
+    case .restartRound(let roundIndex):
+      guard game.rounds.indices.contains(roundIndex) else {
+        throw DomainError.invalidRoundIndex(roundIndex)
+      }
+      let round = game.rounds[roundIndex]
+      guard !round.isFinalized else {
+        throw DomainError.roundAlreadyFinalized
+      }
+      game.rounds[roundIndex] = Round(
+        handSize: round.handSize,
+        dealer: round.dealer,
+        entries: round.entries.mapValues { _ in RoundEntry() }
+      )
+
     case .arrangeTable(let playerOrder, let dealer):
       try applyArrangeTable(game: &game, playerOrder: playerOrder, dealer: dealer)
 
@@ -120,7 +136,10 @@ extension GameCommand {
         throw DomainError.missingInputs
       }
 
-      game.rounds[roundIndex].bombPlayed = roundConstraintsToUse.contains(.gotSumEqualsHandSizeMinusOne)
+      // Without any won-tricks rule the declared Bomb stays as it is.
+      if !roundConstraintsToUse.isEmpty {
+        game.rounds[roundIndex].bombPlayed = roundConstraintsToUse.contains(.gotSumEqualsHandSizeMinusOne)
+      }
       game.rounds[roundIndex].isFinalized = true
 
       // Append the next planned round, if there is one.

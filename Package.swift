@@ -9,6 +9,7 @@ let package = Package(
   ],
   products: [
     .library(name: "WizardDomain", targets: ["WizardDomain"]),
+    .library(name: "WizardCardPlay", targets: ["WizardCardPlay"]),
     .library(name: "WizardNet", targets: ["WizardNet"]),
     .executable(name: "WizardApp", targets: ["WizardApp"]),
   ],
@@ -18,13 +19,18 @@ let package = Package(
       path: "Sources/WizardDomain"
     ),
     .target(
-      name: "WizardNet",
+      name: "WizardCardPlay",
       dependencies: ["WizardDomain"],
+      path: "Sources/WizardCardPlay"
+    ),
+    .target(
+      name: "WizardNet",
+      dependencies: ["WizardDomain", "WizardCardPlay"],
       path: "Sources/WizardNet"
     ),
     .executableTarget(
       name: "WizardApp",
-      dependencies: ["WizardDomain", "WizardNet"],
+      dependencies: ["WizardDomain", "WizardCardPlay", "WizardNet"],
       path: "Sources/WizardApp"
     ),
     .testTarget(
@@ -33,13 +39,18 @@ let package = Package(
       path: "Tests/WizardDomainTests"
     ),
     .testTarget(
+      name: "WizardCardPlayTests",
+      dependencies: ["WizardCardPlay", "WizardDomain"],
+      path: "Tests/WizardCardPlayTests"
+    ),
+    .testTarget(
       name: "WizardAppTests",
       dependencies: ["WizardApp"],
       path: "Tests/WizardAppTests"
     ),
     .testTarget(
       name: "WizardNetTests",
-      dependencies: ["WizardNet", "WizardDomain"],
+      dependencies: ["WizardNet", "WizardCardPlay", "WizardDomain"],
       path: "Tests/WizardNetTests"
     ),
   ]
