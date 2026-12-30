@@ -1,7 +1,5 @@
 import Foundation
-#if canImport(WizardNet)
 import WizardNet
-#endif
 
 /// A host's rejection as an `Error` (e.g. in `lastError`); its description is the localized reason.
 struct MultiplayerReasonError: LocalizedError, Equatable {

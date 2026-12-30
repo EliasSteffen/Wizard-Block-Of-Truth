@@ -1,10 +1,6 @@
 import Foundation
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
-#if canImport(WizardNet)
 import WizardNet
-#endif
 
 /// Pure decisions behind the multi-phone host screens: which rows the bulk entry sheets show, whom the host waits
 /// for, the finalize error text, lobby seat edits and session health. No SwiftUI, so `WizardAppTests` cover them.

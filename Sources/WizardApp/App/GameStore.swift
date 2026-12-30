@@ -1,9 +1,7 @@
 import Combine
 import Foundation
 import SwiftData
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 @MainActor
 final class GameStore: ObservableObject, GameStoring {

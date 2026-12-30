@@ -1,10 +1,6 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
-#if canImport(WizardNet)
 import WizardNet
-#endif
 
 /// Guest's game screen: read-only scoreboard, own bet / won tricks entry (with corrections while allowed), connection
 /// banner, Bomb/Cloud indicator, leave controls, and the final result when the game is over.

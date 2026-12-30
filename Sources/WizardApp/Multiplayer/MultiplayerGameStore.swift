@@ -1,12 +1,8 @@
 import Foundation
 import Combine
 import os
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
-#if canImport(WizardNet)
 import WizardNet
-#endif
 
 private let storeLog = Logger(subsystem: "WizardBlockOfTruth", category: "MultiplayerStore")
 

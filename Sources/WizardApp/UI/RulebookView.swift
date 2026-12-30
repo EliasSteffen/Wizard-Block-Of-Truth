@@ -1,7 +1,5 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// The rules the block knows, to look something up at the table.
 struct RulebookView: View {

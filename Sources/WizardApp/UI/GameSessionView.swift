@@ -3,9 +3,7 @@ import SwiftData
 #if canImport(Combine)
 import Combine
 #endif
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// Game screen for single-phone games and the multi-phone host.
 ///

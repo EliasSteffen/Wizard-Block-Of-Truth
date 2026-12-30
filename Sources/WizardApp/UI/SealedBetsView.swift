@@ -1,7 +1,5 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// Hidden and secret bets on one phone: it goes around, and only the person holding it sees their number.
 struct SealedBetsView: View {

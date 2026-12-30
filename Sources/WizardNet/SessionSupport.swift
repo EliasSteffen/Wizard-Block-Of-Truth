@@ -1,7 +1,5 @@
 import Foundation
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// Timing knobs of a multi-phone session. Tests use short intervals; the app uses `.standard`.
 public struct SessionTiming: Sendable, Equatable {

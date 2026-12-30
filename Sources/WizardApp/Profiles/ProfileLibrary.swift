@@ -1,8 +1,6 @@
 import Foundation
 import SwiftData
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 extension Notification.Name {
   /// Stored games were changed without the `GameStore` that may have them open (names or profile links of players).

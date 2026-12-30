@@ -1,7 +1,5 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// The whole block on one page: every round with bet, won tricks and running score of every player.
 struct ScoreSheetView: View {

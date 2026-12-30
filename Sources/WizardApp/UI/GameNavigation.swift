@@ -1,7 +1,5 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// What a game screen can ask the list of games to do.
 struct GameNavigation {

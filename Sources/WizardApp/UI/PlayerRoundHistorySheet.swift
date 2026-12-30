@@ -1,7 +1,5 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// One player's game: place, score curve against the others and every round.
 struct PlayerRoundHistorySheet: View {

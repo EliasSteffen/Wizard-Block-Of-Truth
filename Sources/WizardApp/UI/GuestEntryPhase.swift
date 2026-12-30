@@ -1,10 +1,6 @@
 import Foundation
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
-#if canImport(WizardNet)
 import WizardNet
-#endif
 
 /// The value a guest enters for their own seat.
 enum GuestEntryKind: Equatable, Sendable {

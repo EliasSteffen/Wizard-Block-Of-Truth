@@ -1,8 +1,6 @@
 import SwiftUI
 import SwiftData
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// Creates a player profile or changes one.
 struct ProfileEditorView: View {

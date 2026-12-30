@@ -1,7 +1,5 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// Bets or won tricks, one player after another: tap a number, the next player is up. Saving the last won tricks also
 /// ends the round.

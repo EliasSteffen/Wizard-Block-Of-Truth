@@ -3,12 +3,8 @@ import Combine
 import SwiftData
 import SwiftUI
 import os
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
-#if canImport(WizardNet)
 import WizardNet
-#endif
 
 private let coordinatorLog = Logger(subsystem: "WizardBlockOfTruth", category: "Multiplayer")
 

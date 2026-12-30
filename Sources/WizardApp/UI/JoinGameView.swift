@@ -1,10 +1,6 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
-#if canImport(WizardNet)
 import WizardNet
-#endif
 
 /// Join a multi-phone game: tap a host on the same Wi-Fi (no code typing), pick a seat, enter a name. Right after the
 /// host accepts the seat the session is handed to a `MultiplayerGameStore` and the game screen opens (waiting room

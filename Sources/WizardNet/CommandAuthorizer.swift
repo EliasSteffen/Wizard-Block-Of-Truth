@@ -1,7 +1,5 @@
 import Foundation
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// Guest permissions (decision 4: guests own their values, the host overrides).
 ///

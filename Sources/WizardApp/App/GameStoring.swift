@@ -1,8 +1,6 @@
 import Foundation
 import Combine
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 @MainActor
 protocol GameStoring: AnyObject {

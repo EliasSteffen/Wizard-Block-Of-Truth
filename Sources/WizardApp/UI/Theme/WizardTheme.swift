@@ -4,9 +4,7 @@ import UIKit
 #elseif canImport(AppKit)
 import AppKit
 #endif
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// Colors of the app: violet glass, cyan and magenta runes and one amber core, like the cube in the app icon.
 enum WizardColor {

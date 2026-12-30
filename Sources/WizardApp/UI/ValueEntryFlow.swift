@@ -1,7 +1,5 @@
 import Foundation
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// Entering the bets or won tricks of the open round one player after another, before anything is saved.
 ///

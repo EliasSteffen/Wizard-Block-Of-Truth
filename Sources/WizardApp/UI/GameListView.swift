@@ -1,8 +1,6 @@
 import SwiftUI
 import SwiftData
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// Start screen: live sessions, the game in progress and finished games.
 struct GameListView: View {

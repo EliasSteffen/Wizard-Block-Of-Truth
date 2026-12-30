@@ -1,7 +1,5 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// The Cloud was played: whoever took that trick changes their bet by one.
 struct CloudCardView: View {

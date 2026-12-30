@@ -1,7 +1,5 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// Someone moved to another chair, or the wrong person was set to deal: changes the table of a running game from the
 /// open round on.

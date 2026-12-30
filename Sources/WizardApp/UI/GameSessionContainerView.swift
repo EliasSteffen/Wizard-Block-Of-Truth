@@ -1,11 +1,7 @@
 import SwiftUI
 import SwiftData
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
-#if canImport(WizardNet)
 import WizardNet
-#endif
 
 /// Routes a game id (or a guest session id) to the right screen:
 /// - guest session → waiting room / guest game,

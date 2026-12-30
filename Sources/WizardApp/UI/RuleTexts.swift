@@ -1,7 +1,5 @@
 import Foundation
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// Names and explanations of rules, shared by the rules editor, the rulebook and the game screens.
 enum RuleTexts {

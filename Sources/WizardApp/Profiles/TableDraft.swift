@@ -1,7 +1,5 @@
 import Foundation
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// Who sits where in a game that is being set up (or rearranged), and who deals. Seats are in table order.
 struct TableDraft: Equatable {

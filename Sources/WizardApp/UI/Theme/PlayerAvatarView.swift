@@ -1,7 +1,5 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// A player's hexagon: picture of the profile, or the initial of a guest. Decorative, the name is always next to it.
 struct PlayerAvatarView: View {

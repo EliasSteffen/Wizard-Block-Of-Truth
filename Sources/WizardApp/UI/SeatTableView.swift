@@ -1,7 +1,5 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 #if canImport(UIKit)
 import UIKit
 #endif

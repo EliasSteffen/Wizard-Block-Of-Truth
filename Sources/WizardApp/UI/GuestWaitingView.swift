@@ -1,10 +1,6 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
-#if canImport(WizardNet)
 import WizardNet
-#endif
 
 /// Guest after claiming a seat, until the host starts the game (`GameSessionContainerView` then switches to
 /// `GuestGameSessionView`). Shows the live lobby, the connection state and lets the guest leave.

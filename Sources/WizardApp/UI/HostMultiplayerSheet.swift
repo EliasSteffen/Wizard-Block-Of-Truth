@@ -1,11 +1,7 @@
 import SwiftUI
 import SwiftData
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
-#if canImport(WizardNet)
 import WizardNet
-#endif
 
 /// Enables multi-phone on an existing game, or shows the running session (code, seats with phone status) with
 /// "End session". An unstarted session shows the lobby content.

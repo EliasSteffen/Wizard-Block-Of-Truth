@@ -1,7 +1,5 @@
 import Foundation
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// The part of a player profile that decides which seats belong to it.
 struct ProfileIdentity: Hashable, Sendable, Identifiable {

@@ -1,8 +1,6 @@
 import SwiftUI
 import SwiftData
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// What the screen for a new game opens with.
 struct NewGameSetup: Identifiable {

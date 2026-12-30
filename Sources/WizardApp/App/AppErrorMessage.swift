@@ -1,7 +1,5 @@
 import Foundation
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// Resolves error text using the same language as Settings (`languageCode` = explicit `en`/`de`, or `nil` = system).
 enum AppErrorMessage {

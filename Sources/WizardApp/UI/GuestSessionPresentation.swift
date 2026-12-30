@@ -1,10 +1,6 @@
 import Foundation
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
-#if canImport(WizardNet)
 import WizardNet
-#endif
 
 // Pure presentation logic of the guest's multi-phone screens (join, waiting, game) and the game list's
 // "active session" row. Kept free of SwiftUI so it can be unit-tested.

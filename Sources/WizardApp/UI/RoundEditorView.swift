@@ -1,7 +1,5 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// Corrects an already finalized round: every player's bet and won tricks, the trump and the special cards played,
 /// so the sum checks match what really happened. Totals are derived from finalized rounds and recompute automatically.

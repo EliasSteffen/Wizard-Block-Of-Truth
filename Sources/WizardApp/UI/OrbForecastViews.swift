@@ -1,7 +1,5 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// Texts of the crystal ball: a joke with real numbers behind it (`GameForecast`).
 enum OrbTexts {

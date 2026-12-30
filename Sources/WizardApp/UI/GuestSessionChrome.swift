@@ -2,12 +2,8 @@ import SwiftUI
 #if canImport(UIKit)
 import UIKit
 #endif
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
-#if canImport(WizardNet)
 import WizardNet
-#endif
 
 // Shared building blocks of the guest's waiting and game screens: connection banner, leave controls,
 // Bomb/Cloud indicator and the navigation hook back into the game list.

@@ -1,7 +1,5 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// Everyone with a profile, ranked by what they did across all games.
 struct PlayersView: View {

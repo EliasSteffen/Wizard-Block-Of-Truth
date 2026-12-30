@@ -1,7 +1,5 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// The four ready-made rule sets. None is selected when single rules were changed.
 struct RulesPresetGrid: View {

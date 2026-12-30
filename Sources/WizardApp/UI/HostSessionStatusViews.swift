@@ -1,10 +1,6 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
-#if canImport(WizardNet)
 import WizardNet
-#endif
 
 /// Warning shown on the host's lobby / game screen while guests can't reach the session (listener down or
 /// restarting, Local Network permission off).

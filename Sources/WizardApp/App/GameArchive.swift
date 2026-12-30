@@ -1,8 +1,6 @@
 import Foundation
 import Observation
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// All stored games, decoded once for everything that looks across games: the list, statistics and forecasts.
 /// `RootView` keeps it in step with the stored snapshots.

@@ -1,10 +1,6 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
-#if canImport(WizardNet)
 import WizardNet
-#endif
 
 /// Host lobby content without its own `NavigationStack`: it lives in a pushed screen (`GameSessionContainerView`) or
 /// in a sheet's stack (`HostMultiplayerSheet`). The host arranges the seats (names of seats without a

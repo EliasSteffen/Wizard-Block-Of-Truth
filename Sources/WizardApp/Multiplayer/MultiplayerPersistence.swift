@@ -1,7 +1,5 @@
 import Foundation
-#if canImport(WizardNet)
 import WizardNet
-#endif
 
 /// What a host needs to resume a multi-phone session after an app relaunch (same code → same Bonjour name, so
 /// guests reconnect with their tokens). Stored per game in UserDefaults; the game itself lives in SwiftData.

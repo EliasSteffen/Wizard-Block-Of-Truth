@@ -1,7 +1,5 @@
 import SwiftUI
-#if canImport(WizardDomain)
 import WizardDomain
-#endif
 
 /// The end of a game: winner, podium and the moments worth remembering.
 struct GameOverView: View {
