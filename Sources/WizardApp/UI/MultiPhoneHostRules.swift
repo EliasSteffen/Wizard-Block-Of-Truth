@@ -176,22 +176,31 @@ enum MultiPhoneHostRules {
     case phoneConnected
     case phoneOffline
     case noPhone
+    case computer
   }
 
   static func deviceStatus(of slot: LobbyPlayerSlot) -> SeatDeviceStatus {
     if slot.isHost { return .host }
+    if slot.isComputer == true { return .computer }
     guard slot.isBoundToDevice else { return .noPhone }
     return slot.isConnected ? .phoneConnected : .phoneOffline
   }
 
-  /// The host may rename seats without a phone and their own seat; a guest's seat keeps the guest's name.
+  /// The host may rename seats without a phone and their own seat; a guest's seat keeps the guest's name and the
+  /// computer its own.
   static func isNameEditableByHost(_ slot: LobbyPlayerSlot) -> Bool {
-    slot.isHost || !slot.isBoundToDevice
+    slot.isHost || (!slot.isBoundToDevice && slot.isComputer != true)
   }
 
-  /// Seats the host may pick for themselves: their own and every seat not bound to a guest's phone.
+  /// Seats the host may pick for themselves: their own and every seat nobody else has.
   static func hostSeatOptions(_ slots: [LobbyPlayerSlot]) -> [LobbyPlayerSlot] {
-    slots.filter { $0.isHost || !$0.isBoundToDevice }
+    slots.filter { $0.isHost || (!$0.isBoundToDevice && $0.isComputer != true) }
+  }
+
+  /// Whether the lobby can start. The app can only deal to someone with a phone or to the computer; on a score sheet
+  /// the host enters the values of the others.
+  static func canStart(mode: GameMode, slots: [LobbyPlayerSlot]) -> Bool {
+    mode != .cardPlay || !slots.contains(where: \.isClaimable)
   }
 
   /// What committing a name field (on submit / focus loss) should do.
@@ -269,8 +278,9 @@ enum MultiPhoneHostRules {
   }
 
   /// Seat for the host when (re)opening a lobby without a saved session: the seat that already carries the host's
-  /// name, otherwise the first seat.
+  /// name, otherwise the first seat. Never the computer's.
   static func defaultHostSeat(in players: [Player], preferredName: String) -> UUID? {
+    let players = players.filter { !$0.isComputer }
     let name = preferredName.trimmingCharacters(in: .whitespacesAndNewlines)
     if !name.isEmpty, let match = players.first(where: {
       $0.name.trimmingCharacters(in: .whitespacesAndNewlines).caseInsensitiveCompare(name) == .orderedSame

@@ -19,11 +19,12 @@ final class CardTableSessionTests: XCTestCase {
     _ names: [String] = ["Ann", "Player 2", "Player 3"], computerSeats: Set<Int> = [],
     timing: SessionTiming = NetTestSupport.quietTiming, clock: @escaping () -> Date = { Date() }
   ) throws -> Phones {
-    let players = NetTestSupport.players(names)
+    var players = NetTestSupport.players(names)
+    for index in computerSeats {
+      players[index].isComputer = true
+    }
     let game = try Game(id: UUID(), name: "Cards", mode: .cardPlay, players: players, rules: GameRules())
-    let authority = CardTableAuthority(
-      table: try CardTable(game: game), computerSeats: Set(computerSeats.map { players[$0].id })
-    )
+    let authority = CardTableAuthority(table: try CardTable(game: game))
     let transport = MockHostTransport()
     let session = HostSessionService(
       authority: authority, sessionCode: NetTestSupport.sessionCode, transport: transport,

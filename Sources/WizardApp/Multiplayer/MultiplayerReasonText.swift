@@ -102,6 +102,30 @@ enum MultiplayerReasonText {
         languageCode: languageCode,
         fallback: "This value is not allowed."
       )
+    case .notYourTurn:
+      return AppLocalization.string(
+        "Error.Multiplayer.Reason.NotYourTurn",
+        languageCode: languageCode,
+        fallback: "It’s not your turn."
+      )
+    case .mustFollowSuit:
+      return AppLocalization.string(
+        "Error.Multiplayer.Reason.MustFollowSuit",
+        languageCode: languageCode,
+        fallback: "You have to follow the suit that was led."
+      )
+    case .cardNotInHand:
+      return AppLocalization.string(
+        "Error.Multiplayer.Reason.CardNotInHand",
+        languageCode: languageCode,
+        fallback: "You no longer have this card."
+      )
+    case .outdatedAction:
+      return AppLocalization.string(
+        "Error.Multiplayer.Reason.OutdatedAction",
+        languageCode: languageCode,
+        fallback: "The table has already moved on."
+      )
     case .gameNotStarted:
       return AppLocalization.string(
         "Error.Multiplayer.Reason.GameNotStarted",
@@ -267,6 +291,12 @@ enum MultiplayerReasonText {
         "Error.Multiplayer.Host.InvalidSeatOrder",
         languageCode: languageCode,
         fallback: "The seat order is invalid."
+      )
+    case .openSeats:
+      return AppLocalization.string(
+        "Error.Multiplayer.Host.OpenSeats",
+        languageCode: languageCode,
+        fallback: "Every seat needs a phone or the computer."
       )
     case .sessionEnded:
       return AppLocalization.string(

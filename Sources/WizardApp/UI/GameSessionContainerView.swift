@@ -9,6 +9,7 @@ import WizardNet
 ///   switches to the game (no pop),
 /// - read-only copy of a finished guest game → `GameSessionView` read-only, never hosted,
 /// - unstarted multi-phone game without a running session → its lobby is opened (never single-phone entry, M1),
+/// - game with cards on the phones → `CardTableView`; without a running session its table is opened again,
 /// - everything else → `GameSessionView` (host or single-phone). A started, unfinished game whose session was live when
 ///   the app quit resumes hosting; a finished game never does (its stale record is dropped).
 struct GameSessionContainerView: View {
@@ -23,6 +24,9 @@ struct GameSessionContainerView: View {
   @State private var didLoadStoredGame = false
   @State private var lobbyError: String?
   @State private var conflict: HostSessionConflict?
+  /// The card table stays on screen after the last trick, although its session is over by then.
+  @State private var lastCardTable: (any CardTablePlaying)?
+  @State private var showsFinalStandings = false
 
   private struct StoredGameSummary: Equatable {
     var name: String
@@ -52,14 +56,29 @@ struct GameSessionContainerView: View {
     return !lobby.hasStarted
   }
 
-  /// An unstarted multi-phone game without a running session belongs in the lobby.
-  private var needsLobby: Bool {
-    guard !isHosting, let storedGame else { return false }
-    return storedGame.mode == .multiPhone && !storedGame.hasStarted
+  /// Can't go on without a session: an unstarted multi-phone game belongs in the lobby, and cards are only dealt by
+  /// the host.
+  private var needsSession: Bool {
+    guard !isHosting, let storedGame, !storedGame.isFinished else { return false }
+    switch storedGame.mode {
+    case .singlePhone:
+      return false
+    case .multiPhone:
+      return !storedGame.hasStarted
+    case .cardPlay:
+      return true
+    }
   }
 
   private var showsHostControls: Bool {
-    guestStore == nil && !isReadOnlyGuestCopy && !showsHostLobby && !needsLobby
+    guard guestStore == nil, !isReadOnlyGuestCopy, !showsHostLobby, !needsSession else { return false }
+    return storedGame?.mode != .cardPlay || (isHosting && !multiplayerCoordinator.isSoloTable(gameID: gameId))
+  }
+
+  private var cardTable: (any CardTablePlaying)? {
+    guard !showsFinalStandings else { return nil }
+    if let live = multiplayerCoordinator.cardTable(for: gameId) { return live }
+    return lastCardTable?.view.stage == .finished ? lastCardTable : nil
   }
 
   var body: some View {
@@ -77,6 +96,9 @@ struct GameSessionContainerView: View {
       .task(id: gameId) {
         prepare()
       }
+      .onChange(of: cardTable.map(ObjectIdentifier.init), initial: true) {
+        if let cardTable { lastCardTable = cardTable }
+      }
       .onChange(of: multiplayerCoordinator.hostLobbyState?.hasStarted) { _, hasStarted in
         // Keep the routing summary current once the hosted lobby starts (so a later session end stays in the game).
         guard multiplayerCoordinator.hostLobbyState?.gameID == gameId,
@@ -91,7 +113,9 @@ struct GameSessionContainerView: View {
 
   @ViewBuilder
   private var sessionContent: some View {
-    if let guestStore {
+    if let cardTable {
+      cardTableScreen(cardTable)
+    } else if let guestStore {
       if guestStore.currentGame?.hasStarted == true {
         GuestGameSessionView(store: guestStore)
       } else {
@@ -109,19 +133,51 @@ struct GameSessionContainerView: View {
         .wizardBackground()
     } else if isReadOnlyGuestCopy {
       GameSessionView(gameId: gameId, isReadOnlyGuestCopy: true)
-    } else if needsLobby {
-      lobbyPlaceholder
+    } else if needsSession {
+      sessionPlaceholder
     } else {
       GameSessionView(gameId: gameId)
     }
   }
 
-  private var lobbyPlaceholder: some View {
+  @ViewBuilder
+  private func cardTableScreen(_ table: any CardTablePlaying) -> some View {
+    if let guestStore {
+      CardTableView(table: table, onShowFinalStandings: { showsFinalStandings = true }) {
+        // "The game is over" would only cover the last trick.
+        if guestStore.connectionState != .ended(.gameFinished) {
+          GuestConnectionBannerView(store: guestStore, onClose: { dismiss() })
+        }
+      }
+      .guestSessionLeaveControls(store: guestStore)
+    } else {
+      CardTableView(table: table, onShowFinalStandings: showHostedResult) {
+        if let state = multiplayerCoordinator.hostLobbyState, state.gameID == gameId,
+           let health = MultiPhoneHostRules.sessionHealth(for: state.listenerState) {
+          HostSessionHealthBanner(health: health) {
+            multiplayerCoordinator.handleScenePhase(.active)
+          }
+          .wizardCard(padding: 14, fill: WizardColor.raised)
+        }
+      }
+    }
+  }
+
+  private func showHostedResult() {
+    reloadStoredGame()
+    showsFinalStandings = true
+  }
+
+  private var sessionPlaceholder: some View {
     ScrollView {
       WizardEmptyState(
         illustration: "scene.join",
-        title: "UI.GameSession.Lobby.Unavailable.Title",
-        message: "UI.GameSession.Lobby.Unavailable.Message"
+        title: storedGame?.hasStarted == true
+          ? "UI.CardTable.Closed.Title"
+          : "UI.GameSession.Lobby.Unavailable.Title",
+        message: storedGame?.hasStarted == true
+          ? "UI.CardTable.Closed.Message"
+          : "UI.GameSession.Lobby.Unavailable.Message"
       ) {
         VStack(spacing: 12) {
           if let lobbyError {
@@ -129,8 +185,10 @@ struct GameSessionContainerView: View {
               .font(.footnote)
               .foregroundStyle(WizardColor.ember)
           }
-          Button("UI.MultiplayerLobby.Open") { openLobby() }
-            .buttonStyle(.wizardCompact)
+          Button(storedGame?.hasStarted == true ? "UI.CardTable.Closed.Open" : "UI.MultiplayerLobby.Open") {
+            openSession()
+          }
+          .buttonStyle(.wizardCompact)
         }
       }
       .padding(16)
@@ -153,8 +211,8 @@ struct GameSessionContainerView: View {
       return
     }
     guard !isHosting else { return }
-    if needsLobby {
-      openLobby()
+    if needsSession {
+      openSession()
     } else if multiplayerCoordinator.hasResumableHostSession(gameID: gameId) {
       resumeSession()
     }
@@ -175,9 +233,9 @@ struct GameSessionContainerView: View {
     didLoadStoredGame = true
   }
 
-  /// Opens the lobby of an unstarted multi-phone game: resumes its saved session (same code, guests keep their
-  /// seats) or starts a new one. Only a seat with a default name takes the host's name.
-  private func openLobby() {
+  /// Opens the lobby of an unstarted multi-phone game, or the table of a card game: resumes the saved session (same
+  /// code, guests keep their seats) or starts a new one. Only a seat with a default name takes the host's name.
+  private func openSession() {
     guard let storedGame else { return }
     lobbyError = nil
     do {
@@ -185,7 +243,8 @@ struct GameSessionContainerView: View {
         _ = try multiplayerCoordinator.resumeHosting(gameID: gameId, modelContext: modelContext)
       } else {
         let preferredName = GuestJoinPreferences.hostDisplayName
-        guard let hostSeat = MultiPhoneHostRules.defaultHostSeat(in: storedGame.players, preferredName: preferredName)
+        guard let hostSeat = CardTableStorage(modelContext: modelContext).record(gameID: gameId)?.hostSeat
+          ?? MultiPhoneHostRules.defaultHostSeat(in: storedGame.players, preferredName: preferredName)
         else { return }
         _ = try multiplayerCoordinator.startHosting(
           gameID: gameId,
@@ -215,8 +274,8 @@ struct GameSessionContainerView: View {
 
   private func hostAfterConflict() {
     guard !isHosting else { return }
-    if needsLobby {
-      openLobby()
+    if needsSession {
+      openSession()
     } else if multiplayerCoordinator.hasResumableHostSession(gameID: gameId) {
       resumeSession()
     }

@@ -30,7 +30,7 @@ struct WizardApp: App {
           multiplayerCoordinator.handleScenePhase(phase)
         }
     }
-    .modelContainer(for: [GameSnapshotEntity.self, PlayerProfileEntity.self])
+    .modelContainer(for: [GameSnapshotEntity.self, PlayerProfileEntity.self, CardTableEntity.self])
   }
 }
 

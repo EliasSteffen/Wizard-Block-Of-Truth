@@ -97,7 +97,11 @@ private struct GameSessionHostMultiplayerToolbarModifier: ViewModifier {
         }
         Button("UI.Common.Cancel", role: .cancel) {}
       } message: {
-        Text("UI.GameSession.EndSession.Confirm.Message")
+        Text(
+        multiplayerCoordinator.hostLobbyState?.mode == .cardPlay
+          ? "UI.CardTable.EndSession.Message"
+          : "UI.GameSession.EndSession.Confirm.Message"
+      )
       }
   }
 }

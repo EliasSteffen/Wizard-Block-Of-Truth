@@ -3,6 +3,7 @@ import Combine
 import SwiftData
 import SwiftUI
 import os
+import WizardCardPlay
 import WizardDomain
 import WizardNet
 
@@ -11,6 +12,7 @@ private let coordinatorLog = Logger(subsystem: "WizardBlockOfTruth", category: "
 struct HostLobbyState: Equatable {
   var gameID: UUID
   var gameName: String
+  var mode: GameMode
   var sessionCode: String
   var players: [Player]
   var hostPlayerId: UUID
@@ -62,6 +64,8 @@ final class MultiplayerCoordinator: ObservableObject {
     let gameID: UUID
     let session: HostSessionService
     let store: MultiplayerGameStore
+    /// Only when the app deals the cards.
+    let cardTable: HostCardTableStore?
     var hostPlayerId: UUID
     var hostDisplayName: String
   }
@@ -98,6 +102,19 @@ final class MultiplayerCoordinator: ObservableObject {
     return guestStores[sessionID]
   }
 
+  /// The card table of a hosted game or a guest session; `nil` for score sheets and before the start.
+  func cardTable(for sessionID: UUID) -> (any CardTablePlaying)? {
+    if let hostContext, hostContext.gameID == sessionID {
+      return hostContext.session.isInSetup ? nil : hostContext.cardTable
+    }
+    return guestStores[sessionID]?.cardTable
+  }
+
+  /// The hosted card table is one person against the computer.
+  func isSoloTable(gameID: UUID) -> Bool {
+    hostContext.map { $0.gameID == gameID && $0.cardTable?.isSolo == true } ?? false
+  }
+
   // MARK: - Hosting
 
   /// The game hosted right now (at most one).
@@ -130,10 +147,14 @@ final class MultiplayerCoordinator: ObservableObject {
       if context.gameID == gameID, let lobby = hostLobbyState {
         return lobby
       }
-      throw MultiplayerCoordinatorError.anotherSessionActive(
-        gameID: context.gameID,
-        gameName: context.session.game.name
-      )
+      guard context.cardTable?.isSolo == true else {
+        throw MultiplayerCoordinatorError.anotherSessionActive(
+          gameID: context.gameID,
+          gameName: context.session.game.name
+        )
+      }
+      // Nobody else is at that table and it goes on where it stopped.
+      endSession(gameID: context.gameID)
     }
 
     let backingStore = GameStore(modelContext: modelContext)
@@ -153,9 +174,14 @@ final class MultiplayerCoordinator: ObservableObject {
       )
       : trimmedHostName
 
+    let cards = storedGame.mode == .cardPlay ? CardTableStorage(modelContext: modelContext) : nil
     var game = storedGame
-    game.mode = .multiPhone
-    if let index = game.players.firstIndex(where: { $0.id == hostPlayerId }),
+    if cards == nil {
+      game.mode = .multiPhone
+    }
+    let isAlone = game.players.allSatisfy { $0.isComputer || $0.id == hostPlayerId }
+    if !isAlone || !trimmedHostName.isEmpty,
+       let index = game.players.firstIndex(where: { $0.id == hostPlayerId }),
        PlayerNaming.isPlaceholderName(game.players[index].name) {
       game.players[index].name = String(resolvedHostName.prefix(SeatNameRules.maxLength))
     }
@@ -163,11 +189,14 @@ final class MultiplayerCoordinator: ObservableObject {
       backingStore.replaceCurrentGame(game)
     }
 
+    let tableAuthority = try cards.map { try $0.authority(for: game) }
     let code = record?.sessionCode ?? makeSessionCode()
     let serviceName = BonjourAdvertiser.serviceName(sessionCode: code, gameName: game.name)
-    let transport = try transportFactory.makeHostTransport(serviceName)
+    let transport = tableAuthority?.isSolo == true
+      ? SoloHostTransport()
+      : try transportFactory.makeHostTransport(serviceName)
     let session = HostSessionService(
-      initialGame: game,
+      authority: tableAuthority ?? ScoreSheetAuthority(game: game),
       sessionCode: code,
       transport: transport,
       initialRevision: record.map { $0.revision + 1 } ?? 0,
@@ -181,10 +210,15 @@ final class MultiplayerCoordinator: ObservableObject {
       self?.objectWillChange.send()
     }
     wireHostSession(session, store: store, gameID: gameID)
+    var cardTable: HostCardTableStore?
+    if let cards, let tableAuthority {
+      cardTable = HostCardTableStore(session: session, authority: tableAuthority, storage: cards)
+    }
     hostContext = HostContext(
       gameID: gameID,
       session: session,
       store: store,
+      cardTable: cardTable,
       hostPlayerId: hostPlayerId,
       hostDisplayName: resolvedHostName
     )
@@ -197,6 +231,7 @@ final class MultiplayerCoordinator: ObservableObject {
       throw error
     }
 
+    cardTable?.sessionDidChange()
     persistHostRecord()
     refreshHostLobby()
     guard let lobby = hostLobbyState else {
@@ -331,6 +366,15 @@ final class MultiplayerCoordinator: ObservableObject {
     try hostSession.reorderSeats(orderedPlayerIDs)
   }
 
+  /// Host lobby of a card game: the computer takes a free seat, or leaves it again.
+  func setComputerSeat(gameID: UUID, playerId: UUID, _ isComputer: Bool) throws {
+    guard let hostSession = activeHostSession(for: gameID) else {
+      throw MultiplayerCoordinatorError.noActiveHostSession
+    }
+    let name = isComputer ? ComputerNames.next(notIn: hostSession.game.players) : nil
+    try hostSession.setComputerSeat(playerId, name: name)
+  }
+
   /// Host: unassign (kick) a guest's seat; the seat keeps its name and becomes claimable.
   @discardableResult
   func unassignSeat(gameID: UUID, playerId: UUID) -> Bool {
@@ -379,6 +423,7 @@ final class MultiplayerCoordinator: ObservableObject {
 
   private func hostSessionDidChange(gameID: UUID) {
     guard let context = hostContext, context.gameID == gameID, context.session.isActive else { return }
+    context.cardTable?.sessionDidChange()
     context.store.hostSessionStateDidChange()
     persistHostRecord()
     refreshHostLobby()
@@ -388,6 +433,7 @@ final class MultiplayerCoordinator: ObservableObject {
     HostSessionPersistence.clear(gameID: gameID, defaults: defaults)
     guard let context = hostContext, context.gameID == gameID else { return }
     coordinatorLog.info("Hosted session ended: \(reason.rawValue, privacy: .public)")
+    context.cardTable?.sessionDidEnd()
     context.store.hostSessionStateDidChange()
     hostContext = nil
     hostLobbyState = nil
@@ -421,6 +467,7 @@ final class MultiplayerCoordinator: ObservableObject {
     let lobby = HostLobbyState(
       gameID: context.gameID,
       gameName: session.game.name,
+      mode: session.game.mode,
       sessionCode: session.sessionCode,
       players: session.game.players,
       hostPlayerId: session.hostReservedPlayerId ?? context.hostPlayerId,

@@ -71,6 +71,8 @@ struct LobbySeatStatusBadge: View {
       return "UI.MultiplayerLobby.Seat.PhoneOffline"
     case .noPhone:
       return "UI.MultiplayerLobby.Seat.NoPhone"
+    case .computer:
+      return "UI.CardTable.Seat.Computer"
     }
   }
 
@@ -84,6 +86,8 @@ struct LobbySeatStatusBadge: View {
       return AppLocalization.string(titleKey(for: status), languageCode: languageCode, fallback: "Phone offline")
     case .noPhone:
       return AppLocalization.string(titleKey(for: status), languageCode: languageCode, fallback: "No phone")
+    case .computer:
+      return AppLocalization.string(titleKey(for: status), languageCode: languageCode, fallback: "Computer")
     }
   }
 
@@ -97,6 +101,8 @@ struct LobbySeatStatusBadge: View {
       return "iphone.slash"
     case .noPhone:
       return "person.fill"
+    case .computer:
+      return "cpu"
     }
   }
 
@@ -108,7 +114,7 @@ struct LobbySeatStatusBadge: View {
       return WizardColor.accent
     case .phoneOffline:
       return WizardColor.ember
-    case .noPhone:
+    case .noPhone, .computer:
       return WizardColor.muted
     }
   }

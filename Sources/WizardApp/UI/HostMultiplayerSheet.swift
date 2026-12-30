@@ -233,7 +233,7 @@ struct HostMultiplayerSheet: View {
         } header: {
           Text("UI.MultiplayerLobby.Players.Header")
         } footer: {
-          Text("UI.GameSession.ShareSession.Footer")
+          Text(lobby.mode == .cardPlay ? "UI.CardTable.ShareSession.Footer" : "UI.GameSession.ShareSession.Footer")
         }
 
         Section {
@@ -262,7 +262,11 @@ struct HostMultiplayerSheet: View {
       }
       Button("UI.Common.Cancel", role: .cancel) {}
     } message: {
-      Text("UI.GameSession.EndSession.Confirm.Message")
+      Text(
+        multiplayerCoordinator.hostLobbyState?.mode == .cardPlay
+          ? "UI.CardTable.EndSession.Message"
+          : "UI.GameSession.EndSession.Confirm.Message"
+      )
     }
   }
 }

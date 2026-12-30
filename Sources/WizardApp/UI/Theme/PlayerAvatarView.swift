@@ -32,7 +32,7 @@ struct PlayerAvatarView: View {
   }
 }
 
-/// Avatar of someone at a table, with the marks for leader and dealer.
+/// Avatar of someone at a table, with the marks for leader, dealer and computer players.
 struct PlayerBadge: View {
   let player: Player
   let players: [Player]
@@ -58,6 +58,15 @@ struct PlayerBadge: View {
       if isDealer {
         mark("glyph.dealer", color: WizardColor.text)
           .offset(x: size * 0.14, y: size * 0.08)
+      }
+    }
+    .overlay(alignment: .bottomLeading) {
+      if player.isComputer {
+        Image(systemName: "cpu.fill")
+          .font(.system(size: size * 0.36, weight: .bold))
+          .foregroundStyle(WizardColor.text)
+          .offset(x: -size * 0.1, y: size * 0.04)
+          .accessibilityHidden(true)
       }
     }
   }

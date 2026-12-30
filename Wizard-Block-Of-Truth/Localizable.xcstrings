@@ -756,6 +756,22 @@
         }
       }
     },
+    "Error.Multiplayer.Host.OpenSeats" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Platz braucht ein iPhone oder den Computer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every seat needs a phone or the computer."
+          }
+        }
+      }
+    },
     "Error.Multiplayer.Host.SeatBoundToDevice" : {
       "localizations" : {
         "de" : {
@@ -832,6 +848,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bets may not add up to %lld – choose another value."
+          }
+        }
+      }
+    },
+    "Error.Multiplayer.Reason.CardNotInHand" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast diese Karte nicht mehr."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You no longer have this card."
           }
         }
       }
@@ -932,6 +964,22 @@
         }
       }
     },
+    "Error.Multiplayer.Reason.MustFollowSuit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du musst die angespielte Farbe bedienen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have to follow the suit that was led."
+          }
+        }
+      }
+    },
     "Error.Multiplayer.Reason.NameInvalid" : {
       "localizations" : {
         "de" : {
@@ -1008,6 +1056,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You can only enter values for your own player."
+          }
+        }
+      }
+    },
+    "Error.Multiplayer.Reason.NotYourTurn" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bist nicht an der Reihe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s not your turn."
+          }
+        }
+      }
+    },
+    "Error.Multiplayer.Reason.OutdatedAction" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am Tisch ging es schon weiter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The table has already moved on."
           }
         }
       }
@@ -1571,6 +1651,22 @@
         }
       }
     },
+    "UI.Card.Jester" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Narr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jester"
+          }
+        }
+      }
+    },
     "UI.Card.Juggler" : {
       "localizations" : {
         "de" : {
@@ -1727,6 +1823,822 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "After the trick, lay down a card from your hand and take any card of the trick for it."
+          }
+        }
+      }
+    },
+    "UI.Card.Wizard" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zauberer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wizard"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Away" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Handy von %@ ist nicht verbunden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@’s phone is not connected."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Away.Hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobald das Handy wieder da ist, übernimmt die Person wieder selbst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The player takes over again as soon as the phone is back."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Away.LetComputerPlay" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Computer spielen lassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let the computer play"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Bet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ansagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bet %lld"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Card.NotAllowed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt nicht erlaubt, du musst bedienen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not allowed now, you have to follow suit"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Cards.Accessibility" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Karten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cards"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Closed.Message" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Karten liegen noch so, wie du sie verlassen hast. Öffne den Tisch, um weiterzuspielen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cards are where you left them. Open the table to go on playing."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Closed.Open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tisch öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the table"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Closed.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Tisch ist geschlossen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The table is closed"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Deal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten geben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deal the cards"
+          }
+        }
+      }
+    },
+    "UI.CardTable.EndSession.Message" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Gäste werden getrennt. Du kannst den Tisch später wieder öffnen, alle behalten ihre Karten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guests are disconnected. You can open the table again later and everyone keeps their cards."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Exchange" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tauschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swap"
+          }
+        }
+      }
+    },
+    "UI.CardTable.FinalStandings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Endstand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Final standings"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Hand" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Karten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your cards"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Lobby.ComputerPlays" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Computer spielt hier"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Computer plays here"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Lobby.FillWithComputers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freie Plätze mit Computern besetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill open seats with computers"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Lobby.OpenSeat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für ein Handy freigeben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open for a phone"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Lobby.Seats.Footer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Reihenfolge am Tisch. Gäste wählen auf ihrem iPhone einen freien Platz. Auf den übrigen Plätzen kann der Computer spielen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The order at the table. Guests take an open seat on their iPhone. The computer can play on the other seats."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Lobby.Start.Footer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst starten, sobald auf jedem Platz ein Handy oder der Computer mitspielt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can start once every seat has a phone or the computer."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Note.Foresight" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hellsicht: Du siehst alle Karten ausser deiner eigenen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foresight: you see everyone’s card but your own."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Note.Werewolf" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ hat den Werwolf gegen %2$@ getauscht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ swapped the Werewolf for %2$@."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Note.Witch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hexe: %1$@ nimmt %2$@ und legt %3$@ hin."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Witch: %1$@ took %2$@ and left %3$@."
+          }
+        }
+      }
+    },
+    "UI.CardTable.PassCard" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karte weitergeben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pass the card"
+          }
+        }
+      }
+    },
+    "UI.CardTable.PickBet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle eine Zahl"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a number"
+          }
+        }
+      }
+    },
+    "UI.CardTable.PickCard" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle eine Karte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a card"
+          }
+        }
+      }
+    },
+    "UI.CardTable.PlayCard" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ spielen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play %@"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Progress.Exact" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genau deine Ansage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right on your bet"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Progress.Missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld to go"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Progress.TooMany" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld zu viel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld too many"
+          }
+        }
+      }
+    },
+    "UI.CardTable.RoundResult.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach dieser Runde"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After this round"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Seat.Computer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Computer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Computer"
+          }
+        }
+      }
+    },
+    "UI.CardTable.ShareSession.Footer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wische über den Platz eines Gasts, um sein Handy zu entfernen. Danach kann jemand anderes den Platz übernehmen oder der Computer spielt weiter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe a guest’s seat to remove their phone. Then someone else can take the seat, or the computer plays on."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Trick.Bomb" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bombe: Niemand bekommt diesen Stich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bomb: nobody wins this trick."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Trick.Won" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stich für %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wins the trick"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Trick.Yours" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Stich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your trick"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Tricks.Accessibility" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansage %1$lld, Stiche %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bet %1$lld, tricks %2$lld"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Tricks.NoBet.Accessibility" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Ansage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No bet yet"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Tricks.Sealed.Accessibility" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geheime Ansage, Stiche %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secret bet, tricks %lld"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Turn.ChoosesTrump" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bestimmt die Trumpffarbe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ picks the trump suit."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Turn.Deals" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gibt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ deals."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Turn.Plays" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist an der Reihe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s %@’s turn."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Turn.Waiting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warten auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for %@"
+          }
+        }
+      }
+    },
+    "UI.CardTable.You.Bet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie viele Stiche machst du?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How many tricks will you win?"
+          }
+        }
+      }
+    },
+    "UI.CardTable.You.ChangeBet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast den Stich mit der Wolke gewonnen. Ändere deine Ansage um eins."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You won the trick with the Cloud. Change your bet by one."
+          }
+        }
+      }
+    },
+    "UI.CardTable.You.ChooseTrump" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestimme die Trumpffarbe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the trump suit."
+          }
+        }
+      }
+    },
+    "UI.CardTable.You.Deal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du gibst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You deal."
+          }
+        }
+      }
+    },
+    "UI.CardTable.You.Declare" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: Was soll es sein?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: what is it?"
+          }
+        }
+      }
+    },
+    "UI.CardTable.You.Exchange" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hexe: Wähle eine Handkarte und die Karte aus dem Stich, die du dafür willst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Witch: pick a card from your hand and the card of the trick you want for it."
+          }
+        }
+      }
+    },
+    "UI.CardTable.You.Pass" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jongleur: Wähle eine Karte für %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juggler: pick a card for %@."
+          }
+        }
+      }
+    },
+    "UI.CardTable.You.Play" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bist an der Reihe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your turn"
           }
         }
       }
@@ -5688,6 +6600,38 @@
         }
       }
     },
+    "UI.NewGame.CardPlay.Hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganz ohne Karten: Die App gibt, achtet auf die Regeln und zählt die Punkte. Alle spielen auf dem eigenen iPhone im selben WLAN, oder du spielst gegen den Computer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cards needed: the app deals, checks the rules and keeps the score. Everyone plays on their own iPhone in the same Wi-Fi, or you play against the computer."
+          }
+        }
+      }
+    },
+    "UI.NewGame.Computer.StatisticsHint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiele mit dem Computer zählen nicht für die Statistik."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Games with the computer don’t count for the statistics."
+          }
+        }
+      }
+    },
     "UI.NewGame.CreateLobby" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5786,6 +6730,22 @@
         }
       }
     },
+    "UI.NewGame.Mode.CardPlay" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten in der App"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards in the app"
+          }
+        }
+      }
+    },
     "UI.NewGame.Mode.MultiPhone" : {
       "localizations" : {
         "de" : {
@@ -5879,6 +6839,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New player"
+          }
+        }
+      }
+    },
+    "UI.NewGame.Opponents.Computer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Computer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Computer"
+          }
+        }
+      }
+    },
+    "UI.NewGame.Opponents.Phones" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freunde mit iPhone"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friends with iPhones"
+          }
+        }
+      }
+    },
+    "UI.NewGame.Opponents.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer spielt mit?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who plays with you?"
           }
         }
       }

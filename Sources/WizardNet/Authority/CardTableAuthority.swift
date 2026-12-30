@@ -7,22 +7,22 @@ import WizardDomain
 @MainActor
 public final class CardTableAuthority: SessionAuthority {
   public private(set) var table: CardTable
-  /// Seats that belong to the computer for the whole game.
-  public private(set) var computerSeats: Set<UUID>
   /// The computer plays for these players until their phone is back.
   public private(set) var standIns: Set<UUID> = []
   private var connectedSeats: Set<UUID> = []
   private let shuffler: any DeckShuffling
 
-  public init(table: CardTable, computerSeats: Set<UUID> = [], shuffler: any DeckShuffling = SystemShuffler()) {
+  public init(table: CardTable, shuffler: any DeckShuffling = SystemShuffler()) {
     self.table = table
-    self.computerSeats = computerSeats
     self.shuffler = shuffler
   }
 
   public var game: Game { table.game }
   public var requiredCapability: SessionCapability? { .cardPlay }
   public var needsEverySeatTaken: Bool { true }
+
+  /// Seats that belong to the computer for the whole game.
+  public var computerSeats: Set<UUID> { Set(game.players.filter(\.isComputer).map(\.id)) }
 
   /// Everyone the computer plays for right now.
   public var seatsPlayedByComputer: Set<UUID> { computerSeats.union(standIns) }
@@ -56,7 +56,11 @@ public final class CardTableAuthority: SessionAuthority {
   }
 
   public func snapshot(for seat: UUID) -> SessionSnapshot {
-    .table(TableSnapshot(view: table.view(for: seat), presence: presence))
+    .table(tableSnapshot(for: seat))
+  }
+
+  public func tableSnapshot(for seat: UUID) -> TableSnapshot {
+    TableSnapshot(view: table.view(for: seat), presence: presence)
   }
 
   public func connectedSeatsDidChange(_ seats: Set<UUID>) -> Bool {
@@ -68,13 +72,9 @@ public final class CardTableAuthority: SessionAuthority {
 
   // MARK: - Computer players
 
-  /// Before the start: gives a seat to the computer, or takes it back.
-  func setComputerSeat(_ seat: UUID, _ isComputer: Bool) {
-    if isComputer {
-      computerSeats.insert(seat)
-    } else {
-      computerSeats.remove(seat)
-    }
+  /// One person against the computer: the game runs and nobody can join it any more.
+  public var isSolo: Bool {
+    game.hasStarted && game.players.count { !$0.isComputer } == 1
   }
 
   /// During the game: the computer plays for someone whose phone is gone.

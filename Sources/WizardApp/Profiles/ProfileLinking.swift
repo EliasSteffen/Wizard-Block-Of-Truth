@@ -39,7 +39,7 @@ enum ProfileLinking {
   ) -> Game? {
     guard !game.players.contains(where: { $0.profileId == profile.id }) else { return nil }
     let seat = game.players.first { player in
-      isSameName(player.name, profile.name) && !isKnown(player.profileId, in: knownProfileIds)
+      !player.isComputer && isSameName(player.name, profile.name) && !isKnown(player.profileId, in: knownProfileIds)
     }
     guard let seat else { return nil }
     var linked = game
@@ -63,7 +63,7 @@ enum ProfileLinking {
     let known = Set(profiles.map(\.id))
     var taken = Set(players.compactMap(\.profileId)).intersection(known)
     var links: [UUID: UUID] = [:]
-    for player in players where !isKnown(player.profileId, in: known) {
+    for player in players where !player.isComputer && !isKnown(player.profileId, in: known) {
       guard let match = profiles.first(where: { !taken.contains($0.id) && isSameName($0.name, player.name) })
       else { continue }
       links[player.id] = match.id

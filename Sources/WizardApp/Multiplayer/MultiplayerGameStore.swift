@@ -44,6 +44,8 @@ final class MultiplayerGameStore: ObservableObject, GameStoring {
   @Published private(set) var lastRejection: MultiplayerReasonCode?
   /// Live lobby (seats with host / bound / connected flags) while waiting for the start.
   @Published private(set) var lobbySlots: [LobbyPlayerSlot] = []
+  /// The table once the host has started a game with cards on the phones.
+  @Published private(set) var cardTable: GuestCardTableStore?
   /// E.g. `.localNetworkDenied` while reconnecting.
   @Published private(set) var lastTransportFailure: TransportFailure?
 
@@ -94,7 +96,8 @@ final class MultiplayerGameStore: ObservableObject, GameStoring {
   /// Host: the session committed a change (host or guest command, lobby edit). Persist first, then publish.
   func hostSessionDidCommit(_ game: Game) {
     let wasStarted = currentGame?.hasStarted == true
-    if let hostBackingStore {
+    // Most moves at a card table leave the score sheet as it is.
+    if let hostBackingStore, hostBackingStore.currentGame != game {
       hostBackingStore.replaceCurrentGame(game)
       if let error = hostBackingStore.lastError {
         storeLog.error("Saving the hosted game failed: \(String(describing: error), privacy: .public)")
@@ -139,12 +142,18 @@ final class MultiplayerGameStore: ObservableObject, GameStoring {
     self.guestSession = guestSession
     self.defaults = defaults
     self.currentGame = guestSession.game
-      ?? Self.makeSetupGame(players: setupPlayers, gameID: guestSession.lobbyGameID, name: guestSession.lobbyGameName)
+      ?? Self.makeSetupGame(
+        players: setupPlayers,
+        gameID: guestSession.lobbyGameID,
+        name: guestSession.lobbyGameName,
+        mode: guestSession.lobbyMode
+      )
     self.lastError = nil
     self.didAttemptLoad = true
     self.connectionState = guestSession.connectionState
     self.lobbySlots = guestSession.lobbySlots
     self.lastTransportFailure = guestSession.lastTransportFailure
+    self.cardTable = guestSession.table.map { GuestCardTableStore(session: guestSession, snapshot: $0) }
     wireGuestSession(guestSession)
     persistSavedGuestSession()
   }
@@ -187,6 +196,14 @@ final class MultiplayerGameStore: ObservableObject, GameStoring {
     session.onGameSnapshot = { [weak self] game, _ in
       self?.guestDidReceive(game)
     }
+    session.onTableSnapshot = { [weak self, weak session] snapshot in
+      guard let self, let session else { return }
+      if let cardTable = self.cardTable {
+        cardTable.receive(snapshot)
+      } else {
+        self.cardTable = GuestCardTableStore(session: session, snapshot: snapshot)
+      }
+    }
     session.onJoinAccepted = { [weak self] in
       self?.guestSeatDidChange()
     }
@@ -201,6 +218,7 @@ final class MultiplayerGameStore: ObservableObject, GameStoring {
     }
     session.onConnectionStateChanged = { [weak self] state in
       self?.connectionState = state
+      self?.cardTable?.connectionDidChange()
     }
     session.onTransportFailureChanged = { [weak self] failure in
       self?.lastTransportFailure = failure
@@ -240,7 +258,8 @@ final class MultiplayerGameStore: ObservableObject, GameStoring {
     if let setup = Self.makeSetupGame(
       players: players,
       gameID: guestSession?.lobbyGameID ?? currentGame?.id,
-      name: guestSession?.lobbyGameName ?? currentGame?.name
+      name: guestSession?.lobbyGameName ?? currentGame?.name,
+      mode: guestSession?.lobbyMode
     ), setup != currentGame {
       currentGame = setup
     }
@@ -250,6 +269,7 @@ final class MultiplayerGameStore: ObservableObject, GameStoring {
     if pendingCommand?.id == commandID {
       pendingCommand = nil
     }
+    cardTable?.moveDidFinish(commandID, outcome: outcome)
     lastCommandOutcome = outcome
     switch outcome {
     case .accepted:
@@ -365,12 +385,12 @@ final class MultiplayerGameStore: ObservableObject, GameStoring {
     didAttemptLoad = hostBackingStore.didAttemptLoad
   }
 
-  private static func makeSetupGame(players: [Player], gameID: UUID?, name: String?) -> Game? {
+  private static func makeSetupGame(players: [Player], gameID: UUID?, name: String?, mode: GameMode?) -> Game? {
     guard players.count >= 2 else { return nil }
     return try? Game(
       id: gameID ?? UUID(),
       name: name ?? String(localized: "UI.GameSession.NavigationFallback", defaultValue: "Game"),
-      mode: .multiPhone,
+      mode: mode ?? .multiPhone,
       players: players
     )
   }

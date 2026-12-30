@@ -29,9 +29,11 @@ final class GameArchive {
   private(set) var entries: [Entry] = []
   private(set) var isLoaded = false
 
-  /// Oldest first, the order `PlayerStatistics` expects.
+  /// Oldest first, the order `PlayerStatistics` expects. Games against the computer don't count.
   var gamesByAge: [Game] {
-    entries.sorted { $0.createdAt < $1.createdAt }.compactMap(\.game)
+    entries.sorted { $0.createdAt < $1.createdAt }
+      .compactMap(\.game)
+      .filter { !$0.players.contains(where: \.isComputer) }
   }
 
   /// Computed once per change of the stored games.

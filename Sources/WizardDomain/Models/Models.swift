@@ -14,11 +14,37 @@ public struct Player: Hashable, Codable, Sendable {
   /// The player profile (a known person across games) sitting here; `nil` for a one-off name. Profiles live on the
   /// device that created the game, so other devices treat unknown ids like `nil`.
   public var profileId: UUID?
+  /// The computer plays this seat (only with cards on the phones).
+  public var isComputer: Bool
 
-  public init(id: UUID, name: String, profileId: UUID? = nil) {
+  public init(id: UUID, name: String, profileId: UUID? = nil, isComputer: Bool = false) {
     self.id = id
     self.name = name
     self.profileId = profileId
+    self.isComputer = isComputer
+  }
+
+  private enum CodingKeys: String, CodingKey {
+    case id, name, profileId, isComputer
+  }
+
+  public init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    id = try container.decode(UUID.self, forKey: .id)
+    name = try container.decode(String.self, forKey: .name)
+    profileId = try container.decodeIfPresent(UUID.self, forKey: .profileId)
+    // Missing in games of app 1.3 and older.
+    isComputer = try container.decodeIfPresent(Bool.self, forKey: .isComputer) ?? false
+  }
+
+  public func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(id, forKey: .id)
+    try container.encode(name, forKey: .name)
+    try container.encodeIfPresent(profileId, forKey: .profileId)
+    if isComputer {
+      try container.encode(isComputer, forKey: .isComputer)
+    }
   }
 }
 

@@ -22,7 +22,9 @@ struct TableDraft: Equatable {
   /// The table of `game` again: same people in the same order, with new seat ids. The player after the last first
   /// dealer deals first.
   init(repeating game: Game) {
-    self.init(seats: game.players.map { Player(id: UUID(), name: $0.name, profileId: $0.profileId) })
+    self.init(seats: game.players.map { player in
+      Player(id: UUID(), name: player.name, profileId: player.profileId, isComputer: player.isComputer)
+    })
     if let firstDealer = game.rounds.first?.dealer,
        let index = game.players.firstIndex(where: { $0.id == firstDealer }) {
       chosenDealerID = seats[(index + 1) % seats.count].id
@@ -43,7 +45,13 @@ struct TableDraft: Equatable {
   }
 
   var isFull: Bool { seats.count >= Self.allowedPlayerCount.upperBound }
-  var isPlayable: Bool { Self.allowedPlayerCount.contains(seats.count) }
+  var isPlayable: Bool { Self.allowedPlayerCount.contains(seats.count) && seats.contains { !$0.isComputer } }
+
+  /// One person against the computer.
+  var isSolo: Bool { openSeatIDs.isEmpty && seats.count { !$0.isComputer } == 1 }
+
+  /// The computer has every seat that is not taken by a known person.
+  var isAgainstComputer: Bool { openSeatIDs.isEmpty && seats.contains(where: \.isComputer) }
 
   /// The chosen first dealer, else the first seat.
   var dealerID: UUID? {
@@ -87,6 +95,41 @@ struct TableDraft: Equatable {
   mutating func removeOpenSeats() {
     seats.removeAll { openSeatIDs.contains($0.id) }
     openSeatIDs = []
+  }
+
+  mutating func addComputer() {
+    guard !isFull else { return }
+    seats.append(Player(id: UUID(), name: ComputerNames.next(notIn: seats), isComputer: true))
+  }
+
+  mutating func removeComputers() {
+    seats.removeAll(where: \.isComputer)
+  }
+
+  /// The computer takes the open seats; without one it gets a new seat.
+  mutating func giveOpenSeatsToComputer() {
+    guard !openSeatIDs.isEmpty else {
+      addComputer()
+      return
+    }
+    for index in seats.indices where openSeatIDs.contains(seats[index].id) {
+      seats[index].name = ComputerNames.next(notIn: seats)
+      seats[index].isComputer = true
+    }
+    openSeatIDs = []
+  }
+
+  /// Opens the seats of the computer for people; without one there is a new open seat.
+  mutating func openComputerSeats() {
+    guard seats.contains(where: \.isComputer) else {
+      addOpenSeat()
+      return
+    }
+    for index in seats.indices where seats[index].isComputer {
+      seats[index].name = ""
+      seats[index].isComputer = false
+      openSeatIDs.insert(seats[index].id)
+    }
   }
 
   mutating func remove(_ seatID: UUID) {

@@ -23,8 +23,8 @@ struct NewGameSetup: Identifiable {
   }
 }
 
-/// Seats the players, picks the rules and creates the game. With several phones the game stays unstarted and its
-/// screen (`GameSessionContainerView`) opens the lobby.
+/// Seats the players, picks the rules and creates the game. When others join with their phones, the game stays
+/// unstarted and its screen (`GameSessionContainerView`) opens the lobby.
 struct NewGameView: View {
   let onCreated: (UUID) -> Void
 
@@ -52,7 +52,17 @@ struct NewGameView: View {
     _mode = State(initialValue: setup.mode)
   }
 
-  private var isMultiPhone: Bool { mode == .multiPhone }
+  /// Others join with their phones.
+  private var needsLobby: Bool {
+    switch mode {
+    case .singlePhone:
+      return false
+    case .multiPhone:
+      return true
+    case .cardPlay:
+      return !table.isSolo
+    }
+  }
 
   /// Presets describe rounds for the people at the table, and for four before anyone sits there.
   private var playerCount: Int {
@@ -69,8 +79,12 @@ struct NewGameView: View {
             options: [
               (.singlePhone, "UI.NewGame.Mode.SinglePhone"),
               (.multiPhone, "UI.NewGame.Mode.MultiPhone"),
+              (.cardPlay, "UI.NewGame.Mode.CardPlay"),
             ]
           )
+          if mode == .cardPlay {
+            cardPlaySection
+          }
           tableSection
           rulesSection
           nameSection
@@ -109,6 +123,52 @@ struct NewGameView: View {
     }
   }
 
+  // MARK: - Cards on the phones
+
+  private enum Opponents: Hashable {
+    case phones
+    case computer
+  }
+
+  private var cardPlaySection: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Text("UI.NewGame.CardPlay.Hint")
+        .font(.subheadline)
+        .foregroundStyle(WizardColor.muted)
+        .fixedSize(horizontal: false, vertical: true)
+      WizardSegments(
+        "UI.NewGame.Opponents.Title",
+        selection: Binding(
+          get: { table.isAgainstComputer ? .computer : .phones },
+          set: { opponents in
+            switch opponents {
+            case .phones:
+              table.openComputerSeats()
+            case .computer:
+              table.giveOpenSeatsToComputer()
+            }
+          }
+        ),
+        options: [
+          (Opponents.computer, "UI.NewGame.Opponents.Computer"),
+          (Opponents.phones, "UI.NewGame.Opponents.Phones"),
+        ]
+      )
+    }
+  }
+
+  /// The person with this phone, as in the last lobby.
+  private func seatOwner() {
+    let name = GuestJoinPreferences.hostDisplayName
+    if let profile = profiles.profiles.first(where: { ProfileLinking.isSameName($0.name, name) }) {
+      table.add(profile.identity)
+    } else if table.addGuest(named: name) != nil {
+      _ = table.addGuest(
+        named: PlayerNaming.placeholderName(playerNumber: 1, languageCode: AppLanguage.catalogLookupLanguageCode)
+      )
+    }
+  }
+
   // MARK: - Table
 
   private var tableSection: some View {
@@ -131,7 +191,7 @@ struct NewGameView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
         } else {
-          SeatTableView(table: $table, purpose: isMultiPhone ? .newMultiPhoneGame : .newGame)
+          SeatTableView(table: $table, purpose: needsLobby ? .newMultiPhoneGame : .newGame)
         }
       }
       .wizardCard(padding: 14)
@@ -146,8 +206,12 @@ struct NewGameView: View {
         playerChips
         guestField
       }
-      if isMultiPhone {
+      if mode == .multiPhone {
         Text("UI.NewGame.MultiPhone.PlayersHint")
+          .font(.footnote)
+          .foregroundStyle(WizardColor.muted)
+      } else if table.seats.contains(where: \.isComputer) {
+        Text("UI.NewGame.Computer.StatisticsHint")
           .font(.footnote)
           .foregroundStyle(WizardColor.muted)
       }
@@ -172,11 +236,18 @@ struct NewGameView: View {
         } label: {
           chipLabel("UI.NewGame.NewPlayer")
         }
-        if isMultiPhone {
+        if mode != .singlePhone {
           Button {
             table.addOpenSeat()
           } label: {
             chipLabel("UI.NewGame.AddOpenSeat")
+          }
+        }
+        if mode == .cardPlay {
+          Button {
+            table.addComputer()
+          } label: {
+            chipLabel("UI.CardTable.Seat.Computer")
           }
         }
         ForEach(availableProfiles) { profile in
@@ -259,13 +330,24 @@ struct NewGameView: View {
   }
 
   private func modeDidChange(to newMode: GameMode) {
-    guard newMode == .multiPhone else {
+    if newMode == .singlePhone {
       table.removeOpenSeats()
-      return
     }
-    guard table.seats.isEmpty else { return }
-    for _ in 0..<min(max(defaultSeatCount, 2), TableDraft.allowedPlayerCount.upperBound) {
-      table.addOpenSeat()
+    if newMode != .cardPlay {
+      table.removeComputers()
+    }
+    let seatCount = min(max(defaultSeatCount, 2), TableDraft.allowedPlayerCount.upperBound)
+    switch newMode {
+    case .singlePhone:
+      break
+    case .multiPhone:
+      guard table.seats.isEmpty else { return }
+      for _ in 0..<seatCount { table.addOpenSeat() }
+    case .cardPlay:
+      guard table.seats.allSatisfy({ table.openSeatIDs.contains($0.id) }) else { return }
+      table = TableDraft()
+      seatOwner()
+      for _ in 1..<seatCount { table.addComputer() }
     }
   }
 
@@ -320,9 +402,9 @@ struct NewGameView: View {
         create()
       } label: {
         Label {
-          Text(isMultiPhone ? "UI.NewGame.CreateLobby" : "UI.NewGame.Deal")
+          Text(needsLobby ? "UI.NewGame.CreateLobby" : "UI.NewGame.Deal")
         } icon: {
-          Glyph(isMultiPhone ? "join" : "games")
+          Glyph(needsLobby ? "join" : "games")
         }
       }
       .buttonStyle(.wizardPrimary)
@@ -346,7 +428,7 @@ struct NewGameView: View {
       players: players,
       rules: rules
     )
-    if !isMultiPhone, let dealer = table.dealerID {
+    if !needsLobby, let dealer = table.dealerID {
       store.apply(.startNewGame(startingDealer: dealer))
     }
     guard store.lastError == nil, let gameID = store.currentGame?.id else {

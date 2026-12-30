@@ -589,6 +589,9 @@ struct JoinGameView: View {
     if slot.isHost {
       return "UI.JoinGame.Seat.Status.Host"
     }
+    if slot.isComputer == true {
+      return "UI.CardTable.Seat.Computer"
+    }
     if slot.isBoundToDevice {
       return slot.isConnected ? "UI.JoinGame.Seat.Status.Taken" : "UI.JoinGame.Seat.Status.Reserved"
     }

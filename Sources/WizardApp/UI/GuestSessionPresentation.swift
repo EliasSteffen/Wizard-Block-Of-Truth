@@ -312,6 +312,7 @@ struct GuestWaitingSeat: Equatable, Identifiable {
     case offline
     /// No phone: the host enters this player's values (or a guest can still take the seat).
     case noPhone
+    case computer
   }
 
   var id: UUID
@@ -329,6 +330,8 @@ struct GuestWaitingSeat: Equatable, Identifiable {
         let device: Device
         if slot.isHost {
           device = .noPhone
+        } else if slot.isComputer == true {
+          device = .computer
         } else if slot.isBoundToDevice {
           device = slot.isConnected || slot.playerId == guestPlayerID ? .connected : .offline
         } else {

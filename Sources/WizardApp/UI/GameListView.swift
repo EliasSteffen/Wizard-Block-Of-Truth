@@ -227,6 +227,7 @@ struct GameListView: View {
     // Deleting a hosted game ends its session (guests are told) and drops a stale resume record.
     multiplayerCoordinator.endSession(gameID: gameID)
     GuestFinishedGames.remove(gameID)
+    CardTableStorage(modelContext: modelContext).delete(gameID: gameID)
     let descriptor = FetchDescriptor<GameSnapshotEntity>(predicate: #Predicate { $0.id == gameID })
     guard let snapshot = try? modelContext.fetch(descriptor).first else { return }
     modelContext.delete(snapshot)
@@ -445,19 +446,24 @@ private struct ActiveSessionRow: View {
 
   @Environment(\.locale) private var locale
 
+  /// One person against the computer.
+  private var isSolo: Bool {
+    store.currentGame.map { game in game.hasStarted && game.players.count { !$0.isComputer } == 1 } ?? false
+  }
+
   var body: some View {
     HStack(spacing: 12) {
-      Glyph("join", size: 28)
+      Glyph(isSolo ? "games" : "join", size: 28)
         .foregroundStyle(tint)
       VStack(alignment: .leading, spacing: 2) {
         Text(verbatim: store.currentGame?.name ?? "")
           .font(.headline)
           .foregroundStyle(WizardColor.text)
           .lineLimit(1)
-        Text(verbatim: "\(role) · \(status.localizedText)")
+        Text(verbatim: isSolo ? status.localizedText : "\(role) · \(status.localizedText)")
           .font(.footnote)
           .foregroundStyle(WizardColor.muted)
-        if store.role == .host {
+        if store.role == .host, !isSolo {
           Text(
             verbatim: AppText.format(
               "UI.GameList.ActiveSession.PhonesConnected",

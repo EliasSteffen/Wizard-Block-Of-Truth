@@ -369,9 +369,10 @@ struct GameSessionView: View {
   }
 
   /// Corrections of finalized rounds. Host / single-phone only: guests use `GuestGameSessionView`, a guest-role store
-  /// never gets a handler and a read-only copy stays as it is. On the multi-phone host the edit is broadcast.
+  /// never gets a handler and a read-only copy stays as it is. On the multi-phone host the edit is broadcast. What the
+  /// app dealt and counted itself needs no correction.
   private var roundEditHandler: (([GameCommand]) -> Error?)? {
-    if isReadOnlyGuestCopy { return nil }
+    if isReadOnlyGuestCopy || storeHolder.store?.currentGame?.mode == .cardPlay { return nil }
     if let multiplayerStore = storeHolder.store as? MultiplayerGameStore, multiplayerStore.role != .host {
       return nil
     }

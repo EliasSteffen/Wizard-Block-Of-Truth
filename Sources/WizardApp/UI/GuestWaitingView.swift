@@ -122,7 +122,14 @@ struct GuestWaitingView: View {
         Label("UI.GuestWaiting.Seat.Offline", systemImage: "iphone.slash")
           .foregroundStyle(WizardColor.ember)
       case .noPhone:
-        Text("UI.GuestWaiting.Seat.HostEnters")
+        Text(
+          store.currentGame?.mode == .cardPlay
+            ? "UI.JoinGame.Seat.Status.Open"
+            : "UI.GuestWaiting.Seat.HostEnters"
+        )
+        .foregroundStyle(WizardColor.muted)
+      case .computer:
+        Label("UI.CardTable.Seat.Computer", systemImage: "cpu")
           .foregroundStyle(WizardColor.muted)
       }
     }

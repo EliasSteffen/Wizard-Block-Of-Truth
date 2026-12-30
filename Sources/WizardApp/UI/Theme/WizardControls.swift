@@ -261,10 +261,13 @@ struct NumberGrid: View {
   var forbidden: Int?
   var suggested: Int?
   var isDisabled = false
+  /// Smaller keys, for a screen that also has to show the cards.
+  var isCompact = false
   let onSelect: (Int) -> Void
 
   private var columns: [GridItem] {
-    Array(repeating: GridItem(.flexible(), spacing: 8), count: maximum > 11 ? 5 : 4)
+    let count = isCompact ? max(4, min(maximum + 1, 7)) : maximum > 11 ? 5 : 4
+    return Array(repeating: GridItem(.flexible(), spacing: 8), count: count)
   }
 
   var body: some View {
@@ -283,11 +286,11 @@ struct NumberGrid: View {
       onSelect(number)
     } label: {
       Text(verbatim: "\(number)")
-        .font(WizardFont.title)
+        .font(isCompact ? WizardFont.section : WizardFont.title)
         .minimumScaleFactor(0.6)
         .foregroundStyle(isSelected ? WizardColor.onAccent : isForbidden ? WizardColor.muted : WizardColor.text)
         .frame(maxWidth: .infinity)
-        .frame(height: 66)
+        .frame(height: isCompact ? 46 : 66)
         .background(isSelected ? WizardColor.accent : WizardColor.raised, in: HexagonShape())
         .overlay {
           if number == suggested, !isSelected {
@@ -298,7 +301,7 @@ struct NumberGrid: View {
           if isForbidden {
             Capsule()
               .fill(WizardColor.ember)
-              .frame(width: 44, height: 4)
+              .frame(width: isCompact ? 30 : 44, height: 4)
               .rotationEffect(.degrees(-38))
           }
         }

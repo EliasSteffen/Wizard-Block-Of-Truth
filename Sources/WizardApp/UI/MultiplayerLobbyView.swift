@@ -5,7 +5,7 @@ import WizardNet
 /// Host lobby content without its own `NavigationStack`: it lives in a pushed screen (`GameSessionContainerView`) or
 /// in a sheet's stack (`HostMultiplayerSheet`). The host arranges the seats (names of seats without a
 /// phone, order, unassigning a guest's phone, their own seat), picks dealer and rules and can start at any time – not
-/// every seat needs a phone (decision 3).
+/// every seat needs a phone (decision 3). With cards on the phones every seat needs one, or the computer.
 struct MultiplayerLobbyView: View {
   let gameID: UUID
   /// The game started. The embedding screen decides what to show next (the container switches to the game by itself).
@@ -39,8 +39,10 @@ struct MultiplayerLobbyView: View {
 
   private var canStart: Bool {
     guard let lobby else { return false }
-    return !lobby.hasStarted
+    return !lobby.hasStarted && MultiPhoneHostRules.canStart(mode: lobby.mode, slots: lobby.slots)
   }
+
+  private var isCardPlay: Bool { lobby?.mode == .cardPlay }
 
   private var rules: GameRules {
     changedRules ?? multiplayerCoordinator.store(for: gameID)?.currentGame?.rules ?? NewGamePreferences.lastRules()
@@ -167,6 +169,13 @@ struct MultiplayerLobbyView: View {
       .onMove { source, destination in
         moveSeats(fromOffsets: source, toOffset: destination)
       }
+      if lobby.mode == .cardPlay, lobby.slots.contains(where: \.isClaimable) {
+        Button {
+          for slot in lobby.slots where slot.isClaimable { setComputer(true, on: slot) }
+        } label: {
+          Label("UI.CardTable.Lobby.FillWithComputers", systemImage: "cpu")
+        }
+      }
     } header: {
       HStack {
         Text("UI.MultiplayerLobby.Seats.Header")
@@ -189,7 +198,7 @@ struct MultiplayerLobbyView: View {
 #endif
       }
     } footer: {
-      Text("UI.MultiplayerLobby.Seats.Footer")
+      Text(isCardPlay ? "UI.CardTable.Lobby.Seats.Footer" : "UI.MultiplayerLobby.Seats.Footer")
     }
   }
 
@@ -262,6 +271,21 @@ struct MultiplayerLobbyView: View {
               Text(verbatim: profile.name)
             }
           }
+        }
+      }
+    }
+    if lobby.mode == .cardPlay, !lobby.hasStarted {
+      if slot.isClaimable {
+        Button {
+          setComputer(true, on: slot)
+        } label: {
+          Label("UI.CardTable.Lobby.ComputerPlays", systemImage: "cpu")
+        }
+      } else if slot.isComputer == true {
+        Button {
+          setComputer(false, on: slot)
+        } label: {
+          Label("UI.CardTable.Lobby.OpenSeat", systemImage: "iphone")
         }
       }
     }
@@ -367,7 +391,7 @@ struct MultiplayerLobbyView: View {
 
   private func startNote(_ lobby: HostLobbyState) -> some View {
     VStack(alignment: .leading, spacing: 6) {
-      Text("UI.MultiplayerLobby.WaitingForPlayers.Footer")
+      Text(isCardPlay ? "UI.CardTable.Lobby.Start.Footer" : "UI.MultiplayerLobby.WaitingForPlayers.Footer")
       Text(
         verbatim: AppText.format(
           "UI.MultiplayerLobby.DevicesConnected.Footer",
@@ -411,6 +435,15 @@ struct MultiplayerLobbyView: View {
           errorMessage = AppErrorMessage.presentableMessage(for: error, languageCode: languageCode)
         }
       }
+    }
+  }
+
+  private func setComputer(_ isComputer: Bool, on slot: LobbyPlayerSlot) {
+    nameDrafts[slot.playerId] = nil
+    do {
+      try multiplayerCoordinator.setComputerSeat(gameID: gameID, playerId: slot.playerId, isComputer)
+    } catch {
+      errorMessage = AppErrorMessage.presentableMessage(for: error, languageCode: languageCode)
     }
   }
 

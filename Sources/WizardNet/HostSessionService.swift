@@ -325,7 +325,7 @@ public final class HostSessionService {
   /// Before the start: the computer takes a seat (with a name of its own) or frees it again.
   public func setComputerSeat(_ playerId: UUID, name: String?) throws {
     guard endReason == nil else { throw HostSessionError.sessionEnded }
-    guard let table = authority as? CardTableAuthority, isInSetup else { throw HostSessionError.gameNotInSetup }
+    guard authority is CardTableAuthority, isInSetup else { throw HostSessionError.gameNotInSetup }
     guard let index = game.players.firstIndex(where: { $0.id == playerId }) else { throw HostSessionError.seatNotFound }
     guard !boundGuestPlayerIDs.contains(playerId), playerId != hostReservedPlayerId else {
       throw HostSessionError.seatBoundToDevice
@@ -335,10 +335,11 @@ public final class HostSessionService {
       guard let name = SeatNameRules.normalized(name) else { throw HostSessionError.nameInvalid }
       guard !SeatNameRules.isTaken(name, in: game.players, excluding: [playerId]) else { throw HostSessionError.nameTaken }
       rename(seatAt: index, to: name, in: &updated)
+      updated.players[index].profileId = nil
     } else {
       resetSeat(at: index, in: &updated)
     }
-    table.setComputerSeat(playerId, name != nil)
+    updated.players[index].isComputer = name != nil
     commit(updated)
   }
 
