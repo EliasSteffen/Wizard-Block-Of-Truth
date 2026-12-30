@@ -11,8 +11,9 @@ enum AppStoreInfo {
   /// Opens the App Store directly on the "Write a Review" sheet.
   static let writeReviewURL = URL(string: "https://apps.apple.com/app/id\(appID)?action=write-review")!
 
-  /// Public iTunes Search API lookup for this app (no user data is sent besides the optional storefront).
-  static func lookupURL(countryCode: String?) -> URL {
+  /// Public iTunes Search API lookup for this app (no user data is sent besides the optional storefront and the
+  /// language for the release notes, e.g. `de_de`).
+  static func lookupURL(countryCode: String?, language: String? = nil) -> URL {
     var components = URLComponents()
     components.scheme = "https"
     components.host = "itunes.apple.com"
@@ -20,6 +21,9 @@ enum AppStoreInfo {
     var queryItems = [URLQueryItem(name: "id", value: appID)]
     if let countryCode {
       queryItems.append(URLQueryItem(name: "country", value: countryCode))
+    }
+    if let language {
+      queryItems.append(URLQueryItem(name: "lang", value: language))
     }
     components.queryItems = queryItems
     return components.url ?? URL(string: "https://itunes.apple.com/lookup?id=\(appID)")!

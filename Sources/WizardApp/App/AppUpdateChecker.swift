@@ -2,9 +2,29 @@ import Foundation
 import Combine
 
 /// A newer App Store release than the running app.
-struct AvailableAppUpdate: Equatable, Sendable {
+struct AvailableAppUpdate: Equatable, Identifiable, Sendable {
   let version: String
   let storeURL: URL
+  /// "What's New" from the App Store; `nil` when the lookup has none.
+  var releaseNotes: String?
+
+  var id: String { version }
+
+  /// The release notes line by line, without blank lines. The release pipeline writes a title and then one "• "
+  /// line per change.
+  var releaseNoteLines: [ReleaseNoteLine] {
+    (releaseNotes ?? "").split(whereSeparator: \.isNewline).compactMap { line in
+      let line = line.trimmingCharacters(in: .whitespaces)
+      let isBullet = line.hasPrefix("•")
+      let text = isBullet ? line.dropFirst().trimmingCharacters(in: .whitespaces) : line
+      return text.isEmpty ? nil : ReleaseNoteLine(text: text, isBullet: isBullet)
+    }
+  }
+}
+
+struct ReleaseNoteLine: Equatable, Sendable {
+  let text: String
+  let isBullet: Bool
 }
 
 /// iTunes Search API lookup (`https://itunes.apple.com/lookup?id=…`): response decoding and the live request.
@@ -12,6 +32,7 @@ enum AppStoreLookup {
   struct Release: Equatable, Sendable {
     let version: String
     let trackViewURL: URL?
+    var releaseNotes: String?
   }
 
   struct Response: Decodable, Sendable {
@@ -21,6 +42,7 @@ enum AppStoreLookup {
   struct Entry: Decodable, Sendable {
     let version: String?
     let trackViewUrl: String?
+    let releaseNotes: String?
   }
 
   /// Returns the first result's release, or `nil` when the lookup has no (usable) result.
@@ -38,7 +60,12 @@ enum AppStoreLookup {
        url.scheme?.lowercased() == "https" {
       trackViewURL = url
     }
-    return Release(version: version, trackViewURL: trackViewURL)
+    let releaseNotes = entry.releaseNotes?.trimmingCharacters(in: .whitespacesAndNewlines)
+    return Release(
+      version: version,
+      trackViewURL: trackViewURL,
+      releaseNotes: releaseNotes?.isEmpty == false ? releaseNotes : nil
+    )
   }
 
   /// Lower-cased two-letter storefront code for a region identifier (`"DE"` → `"de"`); `nil` otherwise
@@ -48,6 +75,16 @@ enum AppStoreLookup {
     let code = region.lowercased()
     guard code.count == 2, code.allSatisfy({ $0.isASCII && $0.isLetter }) else { return nil }
     return code
+  }
+
+  /// `lang` value for the app's languages (`"de"` → `"de_de"`). Without it, or when the storefront does not have the
+  /// language, the lookup answers in the storefront's main language.
+  static func language(forLanguageCode languageCode: String?) -> String? {
+    switch languageCode {
+    case AppLanguage.german.rawValue: "de_de"
+    case AppLanguage.english.rawValue: "en_us"
+    default: nil
+    }
   }
 
   static func fetchData(from url: URL) async throws -> Data {
@@ -73,12 +110,13 @@ final class AppUpdateChecker: ObservableObject {
     static let skippedVersion = "updateCheck.skippedVersion"
   }
 
-  /// Non-nil while the "Update available" alert should be shown.
+  /// Non-nil while the "Update available" sheet should be shown.
   @Published private(set) var availableUpdate: AvailableAppUpdate?
 
   private let defaults: UserDefaults
   private let currentVersion: String?
   private let regionCode: String?
+  private let languageCode: () -> String?
   private let now: () -> Date
   private let fetchData: FetchData
   private var isChecking = false
@@ -87,12 +125,14 @@ final class AppUpdateChecker: ObservableObject {
     defaults: UserDefaults = .standard,
     currentVersion: String? = AppStoreInfo.currentAppVersion,
     regionCode: String? = Locale.current.region?.identifier,
+    languageCode: @escaping () -> String? = { AppLanguage.displayedLanguageCode },
     now: @escaping () -> Date = { Date() },
     fetchData: @escaping FetchData = { url in try await AppStoreLookup.fetchData(from: url) }
   ) {
     self.defaults = defaults
     self.currentVersion = currentVersion
     self.regionCode = regionCode
+    self.languageCode = languageCode
     self.now = now
     self.fetchData = fetchData
   }
@@ -128,11 +168,12 @@ final class AppUpdateChecker: ObservableObject {
 
     availableUpdate = AvailableAppUpdate(
       version: release.version,
-      storeURL: release.trackViewURL ?? AppStoreInfo.appStoreURL
+      storeURL: release.trackViewURL ?? AppStoreInfo.appStoreURL,
+      releaseNotes: release.releaseNotes
     )
   }
 
-  /// "Later": hide the alert; the next check after `checkInterval` may show it again.
+  /// "Later": hide the sheet; the next check after `checkInterval` may show it again.
   func dismissUpdate() {
     availableUpdate = nil
   }
@@ -145,14 +186,15 @@ final class AppUpdateChecker: ObservableObject {
 
   /// Storefront lookup first; when that storefront has no result, retry once without `country`.
   private func fetchLatestRelease() async -> AppStoreLookup.Release? {
+    let language = AppStoreLookup.language(forLanguageCode: languageCode())
     do {
       if let country = AppStoreLookup.storefrontCountryCode(fromRegion: regionCode) {
-        let data = try await fetchData(AppStoreInfo.lookupURL(countryCode: country))
+        let data = try await fetchData(AppStoreInfo.lookupURL(countryCode: country, language: language))
         if let release = try AppStoreLookup.parseRelease(from: data) {
           return release
         }
       }
-      let data = try await fetchData(AppStoreInfo.lookupURL(countryCode: nil))
+      let data = try await fetchData(AppStoreInfo.lookupURL(countryCode: nil, language: language))
       return try AppStoreLookup.parseRelease(from: data)
     } catch {
       return nil

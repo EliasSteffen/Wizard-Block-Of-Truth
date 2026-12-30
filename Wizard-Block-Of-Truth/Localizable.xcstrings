@@ -8724,7 +8724,7 @@
         }
       }
     },
-    "UI.UpdateCheck.Alert.Later" : {
+    "UI.UpdateCheck.Later" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8740,7 +8740,7 @@
         }
       }
     },
-    "UI.UpdateCheck.Alert.Message" : {
+    "UI.UpdateCheck.Message" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8756,7 +8756,7 @@
         }
       }
     },
-    "UI.UpdateCheck.Alert.Skip" : {
+    "UI.UpdateCheck.Skip" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8772,7 +8772,7 @@
         }
       }
     },
-    "UI.UpdateCheck.Alert.Title" : {
+    "UI.UpdateCheck.Title" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8788,7 +8788,7 @@
         }
       }
     },
-    "UI.UpdateCheck.Alert.Update" : {
+    "UI.UpdateCheck.Update" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
