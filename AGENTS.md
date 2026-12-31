@@ -1,6 +1,6 @@
 # Agent instructions
 
-This repository is **Wizard Block of Truth** — a Swift/SwiftUI Wizard scorecard app with local multiplayer.
+This repository is **Block of Truth** — a Swift/SwiftUI Wizard scorecard app with local multiplayer.
 
 Before making changes, read the project skills under [`.cursor/skills/`](.cursor/skills/):
 

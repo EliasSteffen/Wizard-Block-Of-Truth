@@ -125,7 +125,7 @@ public final class BonjourAdvertiser {
   /// Deterministic for the same code and game name, so a restarted/relaunched host re-advertises the same name.
   public static func serviceName(sessionCode: String, gameName: String) -> String {
     let trimmed = gameName.trimmingCharacters(in: .whitespacesAndNewlines)
-    let displayName = trimmed.isEmpty ? "Wizard" : trimmed
+    let displayName = trimmed.isEmpty ? "Block of Truth" : trimmed
     return truncated("\(sessionCode)-\(displayName)", maxUTF8Bytes: WizardBonjour.maxServiceNameBytes)
   }
 

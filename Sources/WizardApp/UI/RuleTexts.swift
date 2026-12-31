@@ -232,7 +232,7 @@ enum RuleTexts {
     case .witch:
       return AppText.string(
         "UI.Card.Witch.Explanation",
-        fallback: "After the trick, lay down a card from your hand and take any card of the trick for it."
+        fallback: "Once the trick is over, you swap one of your cards for one that lies in it."
       )
     case .vampire:
       return AppText.string(

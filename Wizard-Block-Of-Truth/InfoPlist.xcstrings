@@ -8,13 +8,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wizard Block of Truth nutzt dein lokales Netzwerk, um Mehrspieler-Spiele auf Geräten in der Nähe zu hosten und ihnen beizutreten."
+            "value" : "Block of Truth nutzt dein lokales Netzwerk, um Mehrspieler-Spiele auf Geräten in der Nähe zu hosten und ihnen beizutreten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wizard Block of Truth uses your local network to host and join multiplayer games on nearby devices."
+            "value" : "Block of Truth uses your local network to host and join multiplayer games on nearby devices."
           }
         }
       }

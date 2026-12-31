@@ -1,6 +1,6 @@
 import Foundation
 
-/// App Store identity of Wizard Block of Truth, shared by the review prompt, the Settings "Rate the app"
+/// App Store identity of Block of Truth, shared by the review prompt, the Settings "Rate the app"
 /// row, and the update check.
 enum AppStoreInfo {
   static let appID = "6761933762"

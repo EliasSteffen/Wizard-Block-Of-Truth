@@ -16,8 +16,8 @@ public enum WireProtocolVersion {
 public enum LegacyWireV1 {
   /// Sent to v1 guests. v1 cannot localize it, hence English and German in one text.
   public static let updateRequiredReason =
-    "Please update Wizard Block of Truth to the latest version to join this game. "
-    + "– Bitte aktualisiere Wizard Block of Truth auf die neueste Version, um diesem Spiel beizutreten."
+    "Please update Block of Truth to the latest version to join this game. "
+    + "– Bitte aktualisiere Block of Truth auf die neueste Version, um diesem Spiel beizutreten."
 
   /// Exactly v1's `{"type":"joinRejected","joinRejected":{"reason":"…"}}` payload.
   struct JoinRejectedPayload: Codable, Equatable {

@@ -35,7 +35,7 @@ private enum LookupFixture {
   static let empty = Data(#"{"resultCount":0,"results":[]}"#.utf8)
 
   static func release(_ version: String, trackViewUrl: String? = LookupFixture.trackViewURL) -> Data {
-    var fields = [#""version":"\#(version)""#, #""trackName":"Wizard Block of Truth""#]
+    var fields = [#""version":"\#(version)""#, #""trackName":"Block of Truth""#]
     if let trackViewUrl {
       fields.append(#""trackViewUrl":"\#(trackViewUrl)""#)
     }

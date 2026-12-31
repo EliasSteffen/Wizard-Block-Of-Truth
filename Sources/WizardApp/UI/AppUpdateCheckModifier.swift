@@ -46,7 +46,7 @@ private struct AppUpdateCheckModifier: ViewModifier {
           AppLocalization.format(
             "UI.UpdateCheck.Alert.Message",
             languageCode: AppLanguage.catalogLookupLanguageCode,
-            fallback: "Version %@ of Wizard Block of Truth is available in the App Store.",
+            fallback: "Version %@ of Block of Truth is available in the App Store.",
             update.version
           )
         )

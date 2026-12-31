@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.3.1",
+    "date": "2027-01",
+    "title": { "de": "Neu in 1.3.1", "en": "What's new in 1.3.1" },
+    "highlights": [
+      {
+        "de": "Aus WizardBlock wird Block of Truth. Deine Spiele und Profile bleiben, wie sie sind.",
+        "en": "WizardBlock is now called Block of Truth. Your games and profiles stay as they are."
+      }
+    ]
+  },
+  {
     "version": "1.3.0",
     "date": "2026-12",
     "title": { "de": "Neu in 1.3", "en": "What's new in 1.3" },

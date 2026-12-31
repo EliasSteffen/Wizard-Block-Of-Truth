@@ -1,7 +1,7 @@
 <!-- Header Section -->
 <div align="center">
 
-# 🃏 Wizard Block of Truth
+# 🃏 Block of Truth
 
 ![Swift](https://img.shields.io/badge/Swift-5-orange?style=for-the-badge&logo=swift&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-iOS%2018%2B-blue?style=for-the-badge&logo=apple&logoColor=white)
@@ -155,4 +155,4 @@ node ../App-Store-App-Release-Template/scripts/store-metadata.ts
 - All game data stays on device.
 - Privacy policy and support pages are available on the [website](https://eliassteffen.github.io/Wizard-Block-Of-Truth/).
 
-> Wizard is a published card game. This app is an independent scoring tool and is not affiliated with the publisher or rights holders of the game.
+> Unofficial app. Not affiliated with or endorsed by AMIGO. Wizard is a trademark of its respective owners.
