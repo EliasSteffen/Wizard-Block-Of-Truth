@@ -127,9 +127,6 @@ struct CardFlight: Transition {
   var start = CardPose()
   var end = CardPose()
 
-  // TEMPORARY for the pictures of the render test.
-  static var properties: TransitionProperties { TransitionProperties(hasMotion: false) }
-
   func body(content: Content, phase: TransitionPhase) -> some View {
     let pose = pose(in: phase)
     content
