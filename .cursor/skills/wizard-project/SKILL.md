@@ -7,7 +7,7 @@ description: >-
 disable-model-invocation: true
 ---
 
-# Wizard Block of Truth — Project Overview
+# Block of Truth — Project Overview
 
 Read this skill first when working in this repository.
 

@@ -58,7 +58,7 @@ private struct AppUpdateSheet: View {
           Text(
             verbatim: AppText.format(
               "UI.UpdateCheck.Message",
-              fallback: "Version %@ of Wizard Block of Truth is available in the App Store.",
+              fallback: "Version %@ of Block of Truth is available in the App Store.",
               update.version
             )
           )

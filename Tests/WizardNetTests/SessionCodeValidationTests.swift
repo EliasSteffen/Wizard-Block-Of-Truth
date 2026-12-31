@@ -39,7 +39,7 @@ final class SessionCodeValidationTests: XCTestCase {
       BonjourAdvertiser.serviceName(sessionCode: "ABCD12", gameName: " Friday "),
       BonjourAdvertiser.serviceName(sessionCode: "ABCD12", gameName: "Friday")
     )
-    XCTAssertEqual(BonjourAdvertiser.serviceName(sessionCode: "ABCD12", gameName: "  "), "ABCD12-Wizard")
+    XCTAssertEqual(BonjourAdvertiser.serviceName(sessionCode: "ABCD12", gameName: "  "), "ABCD12-Block of Truth")
   }
 
   func testSessionCodeMatchIsCaseInsensitive() throws {

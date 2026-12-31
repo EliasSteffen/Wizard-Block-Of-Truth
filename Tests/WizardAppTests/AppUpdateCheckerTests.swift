@@ -40,7 +40,7 @@ private enum LookupFixture {
     trackViewUrl: String? = LookupFixture.trackViewURL,
     releaseNotes: String? = nil
   ) -> Data {
-    var fields = [#""version":"\#(version)""#, #""trackName":"Wizard Block of Truth""#]
+    var fields = [#""version":"\#(version)""#, #""trackName":"Block of Truth""#]
     if let trackViewUrl {
       fields.append(#""trackViewUrl":"\#(trackViewUrl)""#)
     }

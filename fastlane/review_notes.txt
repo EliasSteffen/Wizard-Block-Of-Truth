@@ -1,4 +1,4 @@
-Wizard Block of Truth keeps the score for the card game Wizard. There is no account, no sign-in and no purchase. Games are stored on the device only.
+Block of Truth keeps the score for the card game Wizard. There is no account, no sign-in and no purchase. Games are stored on the device only.
 
 NEW IN 1.4: "Digital" games with the cards in the app
 For players without a deck of cards: the app deals the cards, checks the rules and keeps the score.
