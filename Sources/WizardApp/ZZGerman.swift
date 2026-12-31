@@ -15,9 +15,3 @@ extension Label where Title == Text, Icon == Image {
     self.init { Text(verbatim: zzText(titleKey)) } icon: { Image(systemName: name) }
   }
 }
-
-extension Button where Label == Text {
-  init(_ titleKey: LocalizedStringKey, action: @escaping @MainActor () -> Void) {
-    self.init(action: action) { Text(verbatim: zzText(titleKey)) }
-  }
-}
