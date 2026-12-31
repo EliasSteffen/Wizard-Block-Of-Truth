@@ -25,7 +25,7 @@ public struct Deal: Hashable, Codable, Sendable {
   public let roundIndex: Int
   var hands: [UUID: [PlayingCard]]
   /// The card next to the deck that decides about trump.
-  var turnedUp: PlayingCard?
+  public internal(set) var turnedUp: PlayingCard?
   /// Next card of the deck. Only kept when a Vampire might have to turn it up in place of the Werewolf.
   var reserve: PlayingCard?
   var swap: Swap?

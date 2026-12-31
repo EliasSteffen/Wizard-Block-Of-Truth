@@ -39,21 +39,21 @@ struct CardFaceView: View {
           .font(.system(size: width * 0.5))
           .offset(y: width * 0.2)
       } else {
-        WizardColor.cardPaper
+        LinearGradient(colors: WizardColor.specialCard, startPoint: .topLeading, endPoint: .bottom)
         Image(assetName)
           .resizable()
           .scaledToFit()
           .frame(width: width * 0.7, height: width * 0.7)
           .offset(y: width * 0.08)
-          // The drawings for a light background, whatever the app looks like.
-          .environment(\.colorScheme, .light)
+          // The drawings for a dark background, whatever the app looks like.
+          .environment(\.colorScheme, .dark)
         if width >= Self.minimumWidthForName {
           name
         }
       }
       corner
     }
-    .foregroundStyle(WizardColor.avatarInk)
+    .foregroundStyle(card.number == nil ? WizardColor.specialCardInk : WizardColor.avatarInk)
     .frame(width: width, height: width * TableRing.cardRatio)
     .clipShape(outline)
     .overlay { outline.strokeBorder(WizardColor.line, lineWidth: 1) }

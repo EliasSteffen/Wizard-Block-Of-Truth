@@ -64,27 +64,29 @@ compiler leads through it. Tests: the rule in `SpecialCardTests`; `SimulationTes
 | `CardTable/CardTablePlaying.swift` | What the screen talks to; the host adds `CardTableHosting` |
 | `CardTable/HostCardTableStore.swift`, `GuestCardTableStore.swift` | The two implementations |
 | `CardTable/CardTableStorage.swift` | Cards of the running game, host only. Cards that don't fit the score sheet → the open round is dealt again |
-| `CardTable/TrickPresenter.swift` | Shows the tricks step by step: each card, who wins, cards go to the winner. `SeatAutopilot.comfortablePace` has to leave time for that |
-| `CardTable/TableRing.swift` | Who sits where around the table, where their cards lie and how large they can be |
+| `CardTable/TrickPresenter.swift` | Shows the round step by step: shuffling, dealing, each card, who wins, cards go to the winner. `SeatAutopilot.comfortablePace` has to leave time for that |
+| `CardTable/TableRing.swift` | Who sits where around the table, how their cards lie in the middle and how large they can be |
+| `CardTable/CardFan.swift` | Cards held in a hand, for the own hand and the backs of the others |
 | `CardTable/TableTexts.swift` | All texts of the table |
-| `UI/CardTable/` | `CardTableView` (whole screen), `TableRingView` (table with seats and cards), `SeatTile`, `HandView`, `TableActionPanel`, `RoundResultView`, `CardFaceView`, `CardGuideView` (what the cards do) |
+| `UI/CardTable/` | `CardTableView` (whole screen), `TableRingView` (table, seats, hands of the others, deck), `SeatTile`, `TrickView` (cards of the trick, above the whole screen), `HandView`, `TableActionPanel`, `RoundResultView`, `CardFaceView`, `CardBackView`, `CardGuideView` (what the cards do) |
 | `UI/GameSessionContainerView.swift` | Opens the table; an unfinished card game always needs its session |
 
 ### What the screen shows
 
-- The screen lags behind the table on purpose. Take cards and won tricks from `TrickPresenter` (`scene`, `wonTricks`), not
+- The screen lags behind the table on purpose. Take cards and won tricks from `TrickPresenter` (`scene`, `dealing`, `heldCards`, `wonTricks`), not
   from `SeatView`, or the result shows before the last card has landed. Nobody plays while `isBehind`.
 - Everyone sits around the table, the own seat at the bottom, play goes clockwise. The own seat looks like the
   others and is called "You" (`TableTexts.label`), because a host without a name is just "Host". The seat whose turn it is glows. Sizes
   and places come from `TableRing`; its test checks that nothing overlaps from two to six players.
-- `TableRingView` stays the same view for the whole round. Put into another branch it loses its state and the cards
-  appear without their flight.
+- What happens is shown by moving cards, not by texts: a card flies out of its hand, a finished trick is pushed together,
+  turned over and goes to the winner's small pile. VoiceOver hears it instead (`announce`).
+- `TrickView` stays the same view for the whole round. Put into another branch it loses its state and the cards appear
+  without their flight. All positions are in `TableSpace`.
 - A bet is one tap on a number (`NumberRows`), without a prompt or a button. Only who hasn't tapped after eight seconds
   gets a dialog, once per round.
-- Words instead of codes: "Bet 1", never "0/1"; won tricks only once there are some. No card counts, everyone has as many
-  as you.
+- Words instead of codes: "Bet 1", never "0/1". Won tricks are cards in a pile, no numbers.
 - Every card is built the same way (`CardFaceView`): value or first letter of the name in the corner, and every card
-  without a number says its name. Any card can be tapped
+  without a number says its name on violet ground. Any card can be tapped
   for an explanation (`TableTexts.explanation(of:)`).
 
 ## Several phones
