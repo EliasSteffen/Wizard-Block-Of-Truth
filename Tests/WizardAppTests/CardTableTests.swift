@@ -480,6 +480,11 @@ final class CardTableTests: XCTestCase {
           for other in seats.dropFirst(index + 1) { XCTAssertFalse(seat.intersects(other), place) }
           for card in cards { XCTAssertFalse(seat.insetBy(dx: 1, dy: 1).intersects(card), place) }
         }
+        if count == 6 {
+          let step = ring.cardWidth * 0.2
+          XCTAssertGreaterThan(cards[0].midY - cards[1].midY, step, "\(place): the middle card is closer to its player")
+          XCTAssertGreaterThan(cards[2].midY - cards[3].midY, step, "\(place): the middle card is closer to its player")
+        }
         // The upper left corners stay readable, whichever card lies on top.
         for (index, card) in cards.enumerated() {
           let corner = CGRect(

@@ -41,10 +41,30 @@ final class ZZRenderTests: XCTestCase {
     throw XCTSkip("no such moment")
   }
 
+  /// What the window server shows, with 3D and blur, unlike `cacheDisplay`.
+  private func photo(of window: NSWindow) -> NSBitmapImageRep? {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).png")
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+    process.arguments = ["-x", "-o", "-l", "\(window.windowNumber)", file.path]
+    guard (try? process.run()) != nil else { return nil }
+    let deadline = Date().addingTimeInterval(4)
+    while process.isRunning, Date() < deadline { usleep(10_000) }
+    if process.isRunning { process.terminate() }
+    defer { try? FileManager.default.removeItem(at: file) }
+    return (try? Data(contentsOf: file)).flatMap { NSBitmapImageRep(data: $0) }
+  }
+
   private func picture(_ name: String, of host: NSView) throws {
     host.layoutSubtreeIfNeeded()
-    let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-    host.cacheDisplay(in: host.bounds, to: rep)
+    let rep: NSBitmapImageRep
+    if let photo = photo(of: try XCTUnwrap(host.window)) {
+      rep = photo
+    } else {
+      print("NOPHOTO \(name)")
+      rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+      host.cacheDisplay(in: host.bounds, to: rep)
+    }
     let text = try XCTUnwrap(rep.representation(using: .jpeg, properties: [.compressionFactor: 0.6])).base64EncodedString()
     var start = text.startIndex
     var part = 0
