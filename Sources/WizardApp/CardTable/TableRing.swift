@@ -12,6 +12,7 @@ struct TableRing {
   static let tableTilt: Double = 34
   /// What that leaves of the height of anything lying on it.
   private static let foreshortening: CGFloat = 0.84
+  static let frameWidth: CGFloat = 8
 
   /// Picture, name, bet and won tricks, the same for everyone.
   let seatSize: CGSize
@@ -22,7 +23,7 @@ struct TableRing {
   /// away is smaller.
   let cards: [(offset: CGSize, tilt: Double, scale: CGFloat)]
 
-  private let radius: CGSize
+  private let surface: Surface
 
   init(size: CGSize, count: Int, isCompact: Bool = false) {
     let seatSize = isCompact ? CGSize(width: 78, height: 78) : CGSize(width: 84, height: 98)
@@ -32,7 +33,8 @@ struct TableRing {
     )
     let center = CGPoint(x: size.width / 2, y: Self.handOverhang + seatSize.height / 2 + radius.height)
 
-    let seats = (0..<count).map { Self.edge(at: Double($0) / Double(count), center, radius) }
+    let seats = (0..<count).map { Self.place(at: Double($0) / Double(count), center, radius) }
+    let surface = Surface(seats: seats, seatSize: seatSize, center: center, radius: radius)
 
     // The largest cards that lie between the seats, with some room for the turned corners.
     let spots = Self.spots(for: count)
@@ -43,18 +45,19 @@ struct TableRing {
       (2 * radius.width - seatSize.width) / columns,
       (2 * radius.height - seatSize.height) / (rows * Self.cardRatio * Self.foreshortening)
     ).rounded(.down)
-    func liesOnASeat(_ spot: (x: CGFloat, y: CGFloat, tilt: Double)) -> Bool {
-      seats.contains { seat in
-        let height = width * Self.cardRatio * Self.foreshortening
-        return abs(center.x + spot.x * width * Self.scale(at: spot.y) - seat.x) < (width + seatSize.width) / 2
-          && abs(center.y + spot.y * height - seat.y) < (height + seatSize.height) / 2
-      }
+    func hasNoRoom(_ spot: (x: CGFloat, y: CGFloat, tilt: Double)) -> Bool {
+      let height = width * Self.cardRatio * Self.foreshortening
+      let x = spot.x * width * Self.scale(at: spot.y), y = center.y + spot.y * height
+      return abs(x) + width / 2 > surface.halfWidth(at: y) - Self.frameWidth
+        || seats.contains {
+          abs(center.x + x - $0.x) < (width + seatSize.width) / 2 && abs(y - $0.y) < (height + seatSize.height) / 2
+        }
     }
-    while width > 30, spots.contains(where: liesOnASeat) { width -= 1 }
+    while width > 30, spots.contains(where: hasNoRoom) { width -= 1 }
     let cardWidth = max(30, width)
 
     self.seatSize = seatSize
-    self.radius = radius
+    self.surface = surface
     self.center = center
     self.cardWidth = cardWidth
     self.seats = seats
@@ -77,25 +80,52 @@ struct TableRing {
     CGPoint(x: seats[index].x, y: seats[index].y + (seatSize.height - Self.wonCardWidth * Self.cardRatio) / 2)
   }
 
-  /// A point on the edge of the table top, narrower at the far end. It begins below the bets of those who sit there and
-  /// ends in front of the own seat. `turn` runs clockwise from 0 to 1.
-  func edge(at turn: Double) -> CGPoint {
-    let top = center.y - radius.height + seatSize.height * 0.4
-    let bottom = center.y + radius.height - 16
-    let middle = CGPoint(x: center.x, y: (top + bottom) / 2)
-    let half = CGSize(width: max(0, radius.width - 30), height: max(1, (bottom - top) / 2))
-    var point = Self.edge(at: turn, middle, half)
-    point.x = middle.x + (point.x - middle.x) * Self.scale(at: (point.y - middle.y) / half.height)
-    return point
+  /// The corners of the table top, beginning with the far left one. `inset` leaves out the frame.
+  func tableCorners(inset: CGFloat = 0) -> [CGPoint] {
+    let top = surface.top + inset * 0.7, bottom = surface.bottom - inset
+    let far = surface.halfWidth(at: top) - inset, near = surface.halfWidth(at: bottom) - inset
+    return [
+      CGPoint(x: center.x - far, y: top), CGPoint(x: center.x + far, y: top),
+      CGPoint(x: center.x + near, y: bottom), CGPoint(x: center.x - near, y: bottom),
+    ]
   }
 
-  /// `depth` runs from about -1 at the far end of the table to 1 at the near one.
+  /// How large a card looks; `depth` runs from about -1 at the far end of the table to 1 at the near one.
   private static func scale(at depth: CGFloat) -> CGFloat { 1 + 0.12 * depth }
 
   // MARK: - Geometry
 
-  /// A circle that is a little fuller at the corners, which gives the cards inside more room.
-  private static func edge(at turn: Double, _ center: CGPoint, _ radius: CGSize) -> CGPoint {
+  /// The rectangular table, which looks narrower at its far end.
+  private struct Surface {
+    /// Below the bets of those who sit at the far end.
+    let top: CGFloat
+    /// The own seat is at the near edge.
+    let bottom: CGFloat
+    /// Halfway between them.
+    let halfWidth: CGFloat
+
+    init(seats: [CGPoint], seatSize: CGSize, center: CGPoint, radius: CGSize) {
+      let top = center.y - radius.height + seatSize.height * 0.4
+      let bottom = max(top + 1, center.y + radius.height - 14)
+      // Ends in front of the names of everyone at its sides.
+      let sides = seats.filter { abs($0.x - center.x) > 1 && $0.y > top }
+      let widths = sides.map { seat in
+        (abs(seat.x - center.x) - 34) / Self.widening(at: seat.y, top: top, bottom: bottom)
+      }
+      self.top = top
+      self.bottom = bottom
+      halfWidth = max(0, widths.min() ?? radius.width - 34)
+    }
+
+    func halfWidth(at y: CGFloat) -> CGFloat { halfWidth * Self.widening(at: y, top: top, bottom: bottom) }
+
+    private static func widening(at y: CGFloat, top: CGFloat, bottom: CGFloat) -> CGFloat {
+      1 + 0.2 * (2 * (y - top) / (bottom - top) - 1)
+    }
+  }
+
+  /// Around the table, on a circle that is a little fuller at the corners. `turn` runs clockwise from 0 to 1.
+  private static func place(at turn: Double, _ center: CGPoint, _ radius: CGSize) -> CGPoint {
     let angle = .pi / 2 + turn * 2 * .pi
     func fuller(_ value: Double) -> Double { (value < 0 ? -1 : 1) * pow(abs(value), 0.7) }
     return CGPoint(

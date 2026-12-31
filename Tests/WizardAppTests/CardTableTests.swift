@@ -452,7 +452,7 @@ final class CardTableTests: XCTestCase {
       for count in 2...6 {
         let place = "\(count) players on \(size)"
         let ring = TableRing(size: size, count: count, isCompact: isCompact)
-        XCTAssertGreaterThanOrEqual(ring.cardWidth, 36, place)
+        XCTAssertGreaterThanOrEqual(ring.cardWidth, 36, "\(place): \(ring.cardWidth)")
         XCTAssertLessThan(ring.seats[1].x, size.width / 2 + 1, "play goes clockwise, so the next one sits on the left")
 
         let seats = ring.seats.map {
@@ -468,6 +468,12 @@ final class CardTableTests: XCTestCase {
             x: ring.center.x + $0.offset.width - ring.cardWidth / 2, y: ring.center.y + $0.offset.height - height / 2,
             width: ring.cardWidth, height: height
           )
+        }
+        let corners = ring.tableCorners()
+        for card in cards {
+          XCTAssertGreaterThan(card.minY, corners[0].y, "\(place): on the table")
+          XCTAssertLessThan(card.maxY, corners[3].y + 8, "\(place): on the table")
+          XCTAssertGreaterThan(card.minX, corners[3].x, "\(place): on the table")
         }
         for (index, seat) in seats.enumerated() {
           XCTAssertTrue(CGRect(origin: .zero, size: size).insetBy(dx: -0.5, dy: -0.5).contains(seat), place)

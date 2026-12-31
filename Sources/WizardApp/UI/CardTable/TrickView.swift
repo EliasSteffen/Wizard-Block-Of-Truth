@@ -81,7 +81,9 @@ struct TrickView: View {
     func way(to point: CGPoint) -> CGSize {
       CGSize(width: point.x - ring.center.x, height: point.y - ring.center.y)
     }
-    var start = CardPose(offset: way(to: ring.hand(ofSeat: index)), scale: TableRingView.cardWidthInHand / ring.cardWidth, isUpright: true)
+    var start = CardPose(
+      offset: way(to: ring.hand(ofSeat: index)), scale: TableRingView.cardWidthInHand / ring.cardWidth, isUpright: true
+    )
     if index == 0 {
       let hand = handCenters[play.card].map { CGPoint(x: $0.x - tableFrame.minX, y: $0.y - tableFrame.minY) }
       start = CardPose(
@@ -127,7 +129,9 @@ struct CardFlight: Transition {
   func body(content: Content, phase: TransitionPhase) -> some View {
     let pose = pose(in: phase)
     content
-      .rotation3DEffect(.degrees(pose.isUpright ? -TableRing.tableTilt : 0), axis: (x: 1, y: 0, z: 0), perspective: 0.35)
+      .rotation3DEffect(
+        .degrees(pose.isUpright ? -TableRing.tableTilt : 0), axis: (x: 1, y: 0, z: 0), perspective: 0.35
+      )
       .scaleEffect(pose.scale)
       .opacity(pose.opacity)
       .offset(pose.offset)

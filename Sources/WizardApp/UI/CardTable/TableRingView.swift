@@ -55,19 +55,29 @@ struct TableRingView: View {
     .dynamicTypeSize(...DynamicTypeSize.xLarge)
   }
 
-  /// The table top, tilted away, with its edge and shadow below.
+  /// The table, tilted away: frame, top, front edge and shadow.
   private func surface(_ ring: TableRing) -> some View {
-    let top = Path { path in
-      path.addLines((0..<120).map { ring.edge(at: Double($0) / 120) })
-      path.closeSubpath()
-    }
+    let table = Self.outline(ring.tableCorners(), radius: 10)
+    let top = Self.outline(ring.tableCorners(inset: TableRing.frameWidth), radius: 6)
     return ZStack {
-      top.fill(.black.opacity(0.55)).offset(y: 22).blur(radius: 10)
-      top.fill(WizardColor.tableEdge).offset(y: 10)
+      table.fill(.black.opacity(0.6)).offset(y: 24).blur(radius: 10)
+      table.fill(WizardColor.tableEdge).offset(y: 13)
+      table.fill(LinearGradient(colors: WizardColor.tableFrame, startPoint: .top, endPoint: .bottom))
       top.fill(LinearGradient(colors: WizardColor.tableTop, startPoint: .top, endPoint: .bottom))
-      top.stroke(WizardColor.line, lineWidth: 1.5)
+      top.stroke(WizardColor.tableEdge, lineWidth: 1.5)
     }
     .accessibilityHidden(true)
+  }
+
+  private static func outline(_ corners: [CGPoint], radius: CGFloat) -> Path {
+    Path { path in
+      guard let first = corners.first, let last = corners.last else { return }
+      path.move(to: CGPoint(x: (first.x + last.x) / 2, y: (first.y + last.y) / 2))
+      for (corner, next) in zip(corners, corners.dropFirst() + [first]) {
+        path.addArc(tangent1End: corner, tangent2End: next, radius: radius)
+      }
+      path.closeSubpath()
+    }
   }
 
   @ViewBuilder
