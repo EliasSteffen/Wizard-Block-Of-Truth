@@ -183,7 +183,7 @@ final class ZZRenderTests: XCTestCase {
     setup.table.add(people[1].identity)
     try show("e", NewGameView(setup: setup) { _ in }, people, tall)
 
-    let clouded: (SeatView) -> Bool = { $0.betChange.map { change in change.seat != $0.seat } ?? false }
+    let clouded: (SeatView) -> Bool = { view in view.betChange.map { $0.seat != view.seat } ?? false }
     let cloudedDuring: (SeatView) -> Bool = {
       if case .playing = $0.stage { clouded($0) } else { false }
     }
