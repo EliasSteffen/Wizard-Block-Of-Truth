@@ -4,8 +4,6 @@ import WizardDomain
 /// What a new game starts with.
 enum NewGamePreferences {
   static let rulesKey = "newGame.rules"
-  /// Seats of a new game with several phones (Settings).
-  static let seatCountKey = "newGame.defaultPlayerCount"
 
   /// The rules of the last game set up on this phone.
   static func lastRules(defaults: UserDefaults = .standard) -> GameRules {

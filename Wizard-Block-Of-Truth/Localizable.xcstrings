@@ -681,13 +681,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für „%@“ läuft noch eine Multi-Phone-Sitzung. Beende sie zuerst."
+            "value" : "„%@“ läuft noch auf mehreren Handys. Beende diese Sitzung zuerst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A multi-phone session for “%@” is still running. End it first."
+            "value" : "“%@” is still running on several phones. End that session first."
           }
         }
       }
@@ -761,13 +761,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeder Platz braucht ein iPhone oder den Computer."
+            "value" : "Jeder Platz braucht ein iPhone oder einen Bot."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every seat needs a phone or the computer."
+            "value" : "Every seat needs a phone or a bot."
           }
         }
       }
@@ -1928,13 +1928,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Computer spielen lassen"
+            "value" : "Bot spielen lassen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let the computer play"
+            "value" : "Let a bot play"
           }
         }
       }
@@ -2201,13 +2201,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Computer spielt hier"
+            "value" : "Bot spielt hier"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Computer plays here"
+            "value" : "A bot plays here"
           }
         }
       }
@@ -2217,13 +2217,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Freie Plätze mit Computern besetzen"
+            "value" : "Freie Plätze mit Bots besetzen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fill open seats with computers"
+            "value" : "Fill open seats with bots"
           }
         }
       }
@@ -2249,13 +2249,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Reihenfolge am Tisch. Gäste wählen auf ihrem iPhone einen freien Platz. Auf den übrigen Plätzen kann der Computer spielen."
+            "value" : "Die Reihenfolge am Tisch. Gäste wählen auf ihrem iPhone einen freien Platz. Auf den übrigen Plätzen können Bots spielen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The order at the table. Guests take an open seat on their iPhone. The computer can play on the other seats."
+            "value" : "The order at the table. Guests take an open seat on their iPhone. Bots can play on the other seats."
           }
         }
       }
@@ -2265,13 +2265,29 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du kannst starten, sobald auf jedem Platz ein Handy oder der Computer mitspielt."
+            "value" : "Du kannst starten, sobald auf jedem Platz ein Handy oder ein Bot mitspielt. Es braucht mindestens drei Spieler."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can start once every seat has a phone or the computer."
+            "value" : "You can start once every seat has a phone or a bot. It takes at least three players."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Note.Cloud" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wolke: %1$@ sagt jetzt %2$lld statt %3$lld an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloud: %1$@ now bets %2$lld instead of %3$lld."
           }
         }
       }
@@ -2288,6 +2304,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Foresight: you see everyone’s card but your own."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Note.SecretCloud" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wolke: %@ ändert die geheime Ansage um eins."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloud: %@ changes the secret bet by one."
           }
         }
       }
@@ -2410,13 +2442,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Computer"
+            "value" : "Bot"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Computer"
+            "value" : "Bot"
           }
         }
       }
@@ -2426,13 +2458,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wische über den Platz eines Gasts, um sein Handy zu entfernen. Danach kann jemand anderes den Platz übernehmen oder der Computer spielt weiter."
+            "value" : "Wische über den Platz eines Gasts, um sein Handy zu entfernen. Danach kann jemand anderes den Platz übernehmen oder ein Bot spielt weiter."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Swipe a guest’s seat to remove their phone. Then someone else can take the seat, or the computer plays on."
+            "value" : "Swipe a guest’s seat to remove their phone. Then someone else can take the seat, or a bot plays on."
           }
         }
       }
@@ -3219,13 +3251,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laufende Multi-Phone-Sitzung"
+            "value" : "Läuft auf mehreren Handys"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live multi-phone session"
+            "value" : "Live on several phones"
           }
         }
       }
@@ -3412,13 +3444,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Multi-Phone-Spiel beitreten"
+            "value" : "Einem Spiel auf einem anderen Handy beitreten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Join a multi-phone game"
+            "value" : "Join a game on another phone"
           }
         }
       }
@@ -3865,13 +3897,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Multi-Phone-Sitzung beenden?"
+            "value" : "Sitzung beenden?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "End the multi-phone session?"
+            "value" : "End the session?"
           }
         }
       }
@@ -4121,13 +4153,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Multi-Phone-Spiel hat noch nicht begonnen. Öffne die Lobby, damit Gäste beitreten können."
+            "value" : "Dieses Spiel hat noch nicht begonnen. Öffne die Lobby, damit Gäste beitreten können."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This multi-phone game hasn’t started yet. Open its lobby so guests can join."
+            "value" : "This game hasn’t started yet. Open its lobby so guests can join."
           }
         }
       }
@@ -4624,13 +4656,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Multi-Phone-Sitzung ist beendet. Verbundene Gäste behalten eine schreibgeschützte Kopie des Endstands."
+            "value" : "Die Sitzung ist beendet. Verbundene Gäste behalten eine schreibgeschützte Kopie des Endstands."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The multi-phone session has ended. Guests who were connected keep a read-only copy of the final scoreboard."
+            "value" : "The session has ended. Guests who were connected keep a read-only copy of the final scoreboard."
           }
         }
       }
@@ -6075,13 +6107,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es kann nur eine Multi-Phone-Sitzung gleichzeitig laufen. Ihre Gäste werden getrennt; das Spiel bleibt in deiner Liste."
+            "value" : "Es kann nur eine Sitzung mit mehreren Handys gleichzeitig laufen. Ihre Gäste werden getrennt; das Spiel bleibt in deiner Liste."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only one multi-phone session can run at a time. Its guests are disconnected; the game stays in your list."
+            "value" : "Only one session with several phones can run at a time. Its guests are disconnected; the game stays in your list."
           }
         }
       }
@@ -6641,13 +6673,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ganz ohne Karten: Die App gibt, achtet auf die Regeln und zählt die Punkte. Alle spielen auf dem eigenen iPhone im selben WLAN, oder du spielst gegen den Computer."
+            "value" : "Ganz ohne Karten: Die App gibt, achtet auf die Regeln und zählt die Punkte. Spiele allein gegen Bots oder mit Freunden, alle mit dem eigenen iPhone im selben WLAN."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No cards needed: the app deals, checks the rules and keeps the score. Everyone plays on their own iPhone in the same Wi-Fi, or you play against the computer."
+            "value" : "No cards needed: the app deals, checks the rules and keeps the score. Play alone against bots or with friends, everyone with their own iPhone in the same Wi-Fi."
           }
         }
       }
@@ -6657,13 +6689,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spiele mit dem Computer zählen nicht für die Statistik."
+            "value" : "Spiele mit Bots zählen nicht für die Statistik."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Games with the computer don’t count for the statistics."
+            "value" : "Games with bots don’t count for the statistics."
           }
         }
       }
@@ -6714,6 +6746,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New game"
+          }
+        }
+      }
+    },
+    "UI.NewGame.FillWithBots" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest mit Bots auffüllen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill up with bots"
           }
         }
       }
@@ -6771,13 +6819,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karten in der App"
+            "value" : "Digital"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cards in the app"
+            "value" : "Digital"
           }
         }
       }
@@ -6787,13 +6835,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mehrere Handys"
+            "value" : "Multi-Phone"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Several phones"
+            "value" : "Multi-Phone"
           }
         }
       }
@@ -6803,13 +6851,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Handy"
+            "value" : "Normal"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One phone"
+            "value" : "Normal"
           }
         }
       }
@@ -6826,6 +6874,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mode"
+          }
+        }
+      }
+    },
+    "UI.NewGame.MultiPhone.Hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihr spielt mit echten Karten, und alle tragen Ansagen und Stiche auf dem eigenen iPhone ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You play with real cards, and everyone enters their bets and tricks on their own iPhone."
           }
         }
       }
@@ -6879,50 +6943,34 @@
         }
       }
     },
-    "UI.NewGame.Opponents.Computer" : {
+    "UI.NewGame.Owner.Empty" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Computer"
+            "value" : "Leg zuerst ein Profil für dich an."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Computer"
+            "value" : "Create a profile for yourself first."
           }
         }
       }
     },
-    "UI.NewGame.Opponents.Phones" : {
+    "UI.NewGame.Owner.Title" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Freunde mit iPhone"
+            "value" : "Wer bist du?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Friends with iPhones"
-          }
-        }
-      }
-    },
-    "UI.NewGame.Opponents.Title" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wer spielt mit?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Who plays with you?"
+            "value" : "Who are you?"
           }
         }
       }
@@ -7072,6 +7120,22 @@
         }
       }
     },
+    "UI.NewGame.SinglePhone.Hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihr spielt mit echten Karten, und dieses Handy zählt die Punkte für alle."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You play with real cards, and this phone keeps the score for everyone."
+          }
+        }
+      }
+    },
     "UI.NewGame.StartingDealer.Title" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -7165,6 +7229,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A game needs at least two players."
+          }
+        }
+      }
+    },
+    "UI.NewGame.TooFewPlayers.Digital" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für ein digitales Spiel braucht es mindestens drei Spieler. Bots zählen mit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A digital game needs at least three players. Bots count too."
           }
         }
       }
@@ -9360,38 +9440,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appearance"
-          }
-        }
-      }
-    },
-    "UI.Settings.DefaultPlayers.Description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit so vielen Plätzen beginnt ein neues Spiel mit mehreren Handys."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How many seats a new game with several phones starts with."
-          }
-        }
-      }
-    },
-    "UI.Settings.DefaultPlayers.Title" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plätze am Tisch"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seats at the table"
           }
         }
       }

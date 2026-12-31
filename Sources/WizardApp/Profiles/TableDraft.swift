@@ -3,7 +3,7 @@ import WizardDomain
 
 /// Who sits where in a game that is being set up (or rearranged), and who deals. Seats are in table order.
 struct TableDraft: Equatable {
-  static let allowedPlayerCount = 2...6
+  static let seatLimit = 6
 
   enum GuestNameProblem: Equatable {
     case empty
@@ -13,10 +13,12 @@ struct TableDraft: Equatable {
   private(set) var seats: [Player] = []
   /// Seats kept free for whoever joins with their own phone. They get their names in `players(placeholderName:)`.
   private(set) var openSeatIDs: Set<UUID> = []
+  /// The person holding this phone. Only asked for in a game with cards in the app.
+  private(set) var ownSeatID: UUID?
   private var chosenDealerID: UUID?
 
   init(seats: [Player] = []) {
-    self.seats = Array(seats.prefix(Self.allowedPlayerCount.upperBound))
+    self.seats = Array(seats.prefix(Self.seatLimit))
   }
 
   /// The table of `game` again: same people in the same order, with new seat ids. The player after the last first
@@ -44,14 +46,15 @@ struct TableDraft: Equatable {
     return .arrangeTable(playerOrder: seats.map(\.id), dealer: dealerID)
   }
 
-  var isFull: Bool { seats.count >= Self.allowedPlayerCount.upperBound }
-  var isPlayable: Bool { Self.allowedPlayerCount.contains(seats.count) && seats.contains { !$0.isComputer } }
+  var isFull: Bool { seats.count >= Self.seatLimit }
+  var ownSeat: Player? { seats.first { $0.id == ownSeatID } }
+
+  func isPlayable(in mode: GameMode) -> Bool {
+    mode.playerCounts.contains(seats.count) && (mode != .cardPlay || ownSeat != nil)
+  }
 
   /// One person against the computer.
   var isSolo: Bool { openSeatIDs.isEmpty && seats.count { !$0.isComputer } == 1 }
-
-  /// The computer has every seat that is not taken by a known person.
-  var isAgainstComputer: Bool { openSeatIDs.isEmpty && seats.contains(where: \.isComputer) }
 
   /// The chosen first dealer, else the first seat.
   var dealerID: UUID? {
@@ -66,6 +69,7 @@ struct TableDraft: Equatable {
   /// Seats a profile. A guest with the same name becomes that profile instead of sitting there twice.
   mutating func add(_ profile: ProfileIdentity) {
     guard !isSeated(profileId: profile.id) else { return }
+    renameComputer(called: profile.name)
     if let index = seats.firstIndex(where: { ProfileLinking.isSameName($0.name, profile.name) }) {
       seats[index].name = profile.name
       seats[index].profileId = profile.id
@@ -73,6 +77,44 @@ struct TableDraft: Equatable {
     }
     guard !isFull else { return }
     seats.append(Player(id: UUID(), name: profile.name, profileId: profile.id))
+  }
+
+  /// Gives the person holding this phone their seat: the one they have already, else the one of whoever was chosen
+  /// before, else a new one at the front. At a full table the last one makes room.
+  mutating func sitDown(as profile: ProfileIdentity) {
+    renameComputer(called: profile.name)
+    let index = seats.firstIndex { $0.profileId == profile.id }
+      ?? seats.firstIndex { ProfileLinking.isSameName($0.name, profile.name) }
+      ?? seats.firstIndex { $0.id == ownSeatID }
+    if let index {
+      seats[index].name = profile.name
+      seats[index].profileId = profile.id
+      ownSeatID = seats[index].id
+    } else {
+      if isFull, let last = seats.last { remove(last.id) }
+      let seat = Player(id: UUID(), name: profile.name, profileId: profile.id)
+      seats.insert(seat, at: 0)
+      ownSeatID = seat.id
+    }
+  }
+
+  /// The own seat at a table that is set up once more: the only person there, or the one with this name.
+  mutating func recognizeOwnSeat(named name: String) {
+    let people = seats.filter { !$0.isComputer }
+    ownSeatID = (people.count == 1 ? people.first : people.first { ProfileLinking.isSameName($0.name, name) })?.id
+  }
+
+  /// Back to a score sheet: nobody plays for the computer, and it doesn't matter who holds the phone.
+  mutating func putCardsAway() {
+    seats.removeAll(where: \.isComputer)
+    ownSeatID = nil
+  }
+
+  /// People come first: a computer player with the name of someone who sits down takes another one.
+  private mutating func renameComputer(called name: String) {
+    for index in seats.indices where seats[index].isComputer && ProfileLinking.isSameName(seats[index].name, name) {
+      seats[index].name = ComputerNames.next(notIn: seats)
+    }
   }
 
   /// Seats someone without a profile.
@@ -102,39 +144,15 @@ struct TableDraft: Equatable {
     seats.append(Player(id: UUID(), name: ComputerNames.next(notIn: seats), isComputer: true))
   }
 
-  mutating func removeComputers() {
-    seats.removeAll(where: \.isComputer)
-  }
-
-  /// The computer takes the open seats; without one it gets a new seat.
-  mutating func giveOpenSeatsToComputer() {
-    guard !openSeatIDs.isEmpty else {
-      addComputer()
-      return
-    }
-    for index in seats.indices where openSeatIDs.contains(seats[index].id) {
-      seats[index].name = ComputerNames.next(notIn: seats)
-      seats[index].isComputer = true
-    }
-    openSeatIDs = []
-  }
-
-  /// Opens the seats of the computer for people; without one there is a new open seat.
-  mutating func openComputerSeats() {
-    guard seats.contains(where: \.isComputer) else {
-      addOpenSeat()
-      return
-    }
-    for index in seats.indices where seats[index].isComputer {
-      seats[index].name = ""
-      seats[index].isComputer = false
-      openSeatIDs.insert(seats[index].id)
-    }
+  /// Computer players for the seats that are missing for a game.
+  mutating func fillWithComputers(upTo count: Int) {
+    while seats.count < count, !isFull { addComputer() }
   }
 
   mutating func remove(_ seatID: UUID) {
     seats.removeAll { $0.id == seatID }
     openSeatIDs.remove(seatID)
+    if ownSeatID == seatID { ownSeatID = nil }
   }
 
   /// The seats as players of a game; open seats are called after their number ("Player 3").

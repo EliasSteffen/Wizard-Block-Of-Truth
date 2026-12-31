@@ -45,6 +45,14 @@ struct RoundResultView: View {
           row(standing, points: (try? entry.pointsDelta()) ?? 0)
         }
       }
+      // In the last trick there is no other time to say it, and it decides about the points.
+      if let note = TableTexts.cloudNote(for: view) {
+        Text(verbatim: note)
+          .font(.footnote)
+          .foregroundStyle(WizardColor.muted)
+          .multilineTextAlignment(.center)
+          .fixedSize(horizontal: false, vertical: true)
+      }
     }
     .padding(20)
   }

@@ -96,6 +96,9 @@ public struct CardTable: Hashable, Sendable {
   // MARK: - Actions
 
   public mutating func start(dealer: UUID, rules: GameRules) throws {
+    guard GameMode.cardPlay.playerCounts.contains(game.players.count) else {
+      throw DomainError.invalidPlayerCount(game.players.count)
+    }
     var next = game
     try next.setRules(rules)
     try next.apply(.startNewGame(startingDealer: dealer))
@@ -154,6 +157,10 @@ public struct CardTable: Hashable, Sendable {
     case .declare(let declaration):
       deal?.trick?.declareLastPlay(declaration)
     case .changeBet(let bet):
+      if let last = deal?.completedTricks.indices.last {
+        let old = game.currentRound?.entries[seat]?.bet
+        deal?.completedTricks[last].betChange = CompletedTrick.BetChange(seat: seat, old: old, new: bet)
+      }
       try game.apply(.submitBet(playerId: seat, roundIndex: game.currentRoundIndex, bet: bet))
       try game.apply(.markCloudCardResolved(roundIndex: game.currentRoundIndex))
       deal?.followUps.removeFirst()

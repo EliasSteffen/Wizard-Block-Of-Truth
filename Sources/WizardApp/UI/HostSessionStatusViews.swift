@@ -87,7 +87,7 @@ struct LobbySeatStatusBadge: View {
     case .noPhone:
       return AppLocalization.string(titleKey(for: status), languageCode: languageCode, fallback: "No phone")
     case .computer:
-      return AppLocalization.string(titleKey(for: status), languageCode: languageCode, fallback: "Computer")
+      return AppLocalization.string(titleKey(for: status), languageCode: languageCode, fallback: "Bot")
     }
   }
 

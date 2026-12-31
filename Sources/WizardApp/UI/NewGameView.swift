@@ -20,6 +20,9 @@ struct NewGameSetup: Identifiable {
     table = TableDraft(repeating: game)
     rules = game.rules
     mode = game.mode
+    if mode == .cardPlay {
+      table.recognizeOwnSeat(named: GuestJoinPreferences.hostDisplayName)
+    }
   }
 }
 
@@ -33,7 +36,6 @@ struct NewGameView: View {
   @Environment(\.locale) private var locale
   @Environment(\.profileDirectory) private var profiles
   @Environment(GameArchive.self) private var archive
-  @AppStorage(NewGamePreferences.seatCountKey) private var defaultSeatCount = 4
 
   @State private var table: TableDraft
   @State private var rules: GameRules
@@ -41,9 +43,21 @@ struct NewGameView: View {
   @State private var name = ""
   @State private var guestName = ""
   @State private var isGuestNameTaken = false
-  @State private var creatingProfile = false
+  @State private var isChangingOwner = false
+  @State private var editedProfile: NewProfile?
   @State private var errorMessage: String?
   @FocusState private var isGuestFieldFocused: Bool
+
+  /// Who a new profile is for.
+  private enum NewProfile: Identifiable {
+    case own
+    case other
+
+    var id: Self { self }
+  }
+
+  /// Free seats a game with several phones starts with.
+  private static let openSeatCount = 4
 
   init(setup: NewGameSetup, onCreated: @escaping (UUID) -> Void) {
     self.onCreated = onCreated
@@ -66,30 +80,25 @@ struct NewGameView: View {
 
   /// Presets describe rounds for the people at the table, and for four before anyone sits there.
   private var playerCount: Int {
-    table.isPlayable ? table.seats.count : 4
+    mode.playerCounts.contains(table.seats.count) ? table.seats.count : 4
   }
 
   var body: some View {
     NavigationStack {
       ScrollView {
         VStack(alignment: .leading, spacing: 24) {
-          WizardSegments(
-            "UI.NewGame.Mode.Title",
-            selection: $mode,
-            options: [
-              (.singlePhone, "UI.NewGame.Mode.SinglePhone"),
-              (.multiPhone, "UI.NewGame.Mode.MultiPhone"),
-              (.cardPlay, "UI.NewGame.Mode.CardPlay"),
-            ]
-          )
+          modeSection
           if mode == .cardPlay {
-            cardPlaySection
+            ownerSection
           }
-          tableSection
-          rulesSection
-          nameSection
+          if !asksWhoYouAre {
+            tableSection
+            rulesSection
+            nameSection
+          }
         }
         .padding(16)
+        .animation(.snappy, value: asksWhoYouAre)
       }
       .scrollDismissesKeyboard(.interactively)
       .wizardBackground()
@@ -101,14 +110,23 @@ struct NewGameView: View {
         }
       }
       .safeAreaInset(edge: .bottom) {
-        createButton
+        if !asksWhoYouAre {
+          createButton
+        }
       }
     }
     .onChange(of: mode, initial: true) { _, newMode in
       modeDidChange(to: newMode)
     }
-    .sheet(isPresented: $creatingProfile) {
-      ProfileEditorView { table.add($0.identity) }
+    .sheet(item: $editedProfile) { purpose in
+      ProfileEditorView { profile in
+        switch purpose {
+        case .own:
+          sitDown(as: profile)
+        case .other:
+          table.add(profile.identity)
+        }
+      }
     }
     .alert(
       "UI.Common.Error",
@@ -123,54 +141,121 @@ struct NewGameView: View {
     }
   }
 
-  // MARK: - Cards on the phones
+  // MARK: - Mode
 
-  private enum Opponents: Hashable {
-    case phones
-    case computer
-  }
-
-  private var cardPlaySection: some View {
+  private var modeSection: some View {
     VStack(alignment: .leading, spacing: 10) {
-      Text("UI.NewGame.CardPlay.Hint")
+      WizardSegments(
+        "UI.NewGame.Mode.Title",
+        selection: $mode,
+        options: [
+          (.singlePhone, "UI.NewGame.Mode.SinglePhone"),
+          (.multiPhone, "UI.NewGame.Mode.MultiPhone"),
+          (.cardPlay, "UI.NewGame.Mode.CardPlay"),
+        ]
+      )
+      Text(modeHint)
         .font(.subheadline)
         .foregroundStyle(WizardColor.muted)
         .fixedSize(horizontal: false, vertical: true)
-      WizardSegments(
-        "UI.NewGame.Opponents.Title",
-        selection: opponents,
-        options: [
-          (.computer, "UI.NewGame.Opponents.Computer"),
-          (.phones, "UI.NewGame.Opponents.Phones"),
-        ]
-      )
     }
   }
 
-  private var opponents: Binding<Opponents> {
-    Binding(
-      get: { table.isAgainstComputer ? .computer : .phones },
-      set: { opponents in
-        switch opponents {
-        case .phones:
-          table.openComputerSeats()
-        case .computer:
-          table.giveOpenSeatsToComputer()
+  private var modeHint: LocalizedStringKey {
+    switch mode {
+    case .singlePhone:
+      return "UI.NewGame.SinglePhone.Hint"
+    case .multiPhone:
+      return "UI.NewGame.MultiPhone.Hint"
+    case .cardPlay:
+      return "UI.NewGame.CardPlay.Hint"
+    }
+  }
+
+  // MARK: - Who are you?
+
+  /// With cards in the app this comes first, because the phone shows the cards of one person.
+  private var asksWhoYouAre: Bool {
+    mode == .cardPlay && (table.ownSeat == nil || isChangingOwner)
+  }
+
+  private var ownerSection: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      SectionTitle("UI.NewGame.Owner.Title")
+      if let own = table.ownSeat, !isChangingOwner {
+        HStack(spacing: 12) {
+          PlayerBadge(player: own, players: table.seats)
+          Text(verbatim: own.name)
+            .font(.headline)
+            .foregroundStyle(WizardColor.text)
+          Spacer(minLength: 8)
+          Button("UI.GuestSession.Edit") { isChangingOwner = true }
+            .buttonStyle(.wizardCompact)
+        }
+        .wizardCard(padding: 14)
+      } else {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 8)], spacing: 16) {
+          ForEach(ownerCandidates) { profile in
+            Button {
+              sitDown(as: profile)
+            } label: {
+              ownerLabel(Text(verbatim: profile.name)) {
+                PlayerAvatarView(appearance: profile.appearance, name: profile.name, size: Self.ownerSize)
+              }
+            }
+          }
+          Button {
+            editedProfile = .own
+          } label: {
+            ownerLabel(Text("UI.NewGame.NewPlayer")) {
+              HexagonShape()
+                .strokeBorder(WizardColor.accent, style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
+                .frame(width: Self.ownerSize, height: Self.ownerSize * 1.12)
+                .overlay {
+                  Image(systemName: "plus")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(WizardColor.accent)
+                }
+            }
+          }
+        }
+        .buttonStyle(.plain)
+        .wizardCard(padding: 14)
+        if profiles.profiles.isEmpty {
+          Text("UI.NewGame.Owner.Empty")
+            .font(.footnote)
+            .foregroundStyle(WizardColor.muted)
         }
       }
-    )
+    }
   }
 
-  /// The person with this phone, as in the last lobby.
-  private func seatOwner() {
-    let name = GuestJoinPreferences.hostDisplayName
-    if let profile = profiles.profiles.first(where: { ProfileLinking.isSameName($0.name, name) }) {
-      table.add(profile.identity)
-    } else if table.addGuest(named: name) != nil {
-      _ = table.addGuest(
-        named: PlayerNaming.placeholderName(playerNumber: 1, languageCode: AppLanguage.catalogLookupLanguageCode)
-      )
+  private static let ownerSize: CGFloat = 60
+
+  private func ownerLabel(_ name: Text, @ViewBuilder picture: () -> some View) -> some View {
+    VStack(spacing: 6) {
+      picture()
+      name
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(WizardColor.text)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
     }
+    .frame(maxWidth: .infinity)
+    .contentShape(Rectangle())
+  }
+
+  /// Whoever played on this phone last, then the ones who play most.
+  private var ownerCandidates: [PlayerProfile] {
+    let last = GuestJoinPreferences.hostDisplayName
+    let people = profilesByGames
+    return people.filter { ProfileLinking.isSameName($0.name, last) }
+      + people.filter { !ProfileLinking.isSameName($0.name, last) }
+  }
+
+  private func sitDown(as profile: PlayerProfile) {
+    table.sitDown(as: profile.identity)
+    isChangingOwner = false
   }
 
   // MARK: - Table
@@ -183,7 +268,7 @@ struct NewGameView: View {
           "UI.NewGame.Table.Count",
           fallback: "%1$lld of %2$lld",
           table.seats.count,
-          TableDraft.allowedPlayerCount.upperBound
+          TableDraft.seatLimit
         )
       )
 
@@ -195,7 +280,17 @@ struct NewGameView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
         } else {
-          SeatTableView(table: $table, purpose: needsLobby ? .newMultiPhoneGame : .newGame)
+          VStack(spacing: 16) {
+            SeatTableView(table: $table, purpose: needsLobby ? .newMultiPhoneGame : .newGame)
+            if mode == .cardPlay, table.seats.count < mode.playerCounts.lowerBound {
+              Button {
+                table.fillWithComputers(upTo: mode.playerCounts.lowerBound)
+              } label: {
+                Label("UI.NewGame.FillWithBots", systemImage: "cpu")
+              }
+              .buttonStyle(.wizardSecondary)
+            }
+          }
         }
       }
       .wizardCard(padding: 14)
@@ -208,13 +303,17 @@ struct NewGameView: View {
       }
       if !table.isFull {
         playerChips
-        guestField
+        // Without a profile and with an own iPhone: that is an open seat.
+        if mode != .cardPlay {
+          guestField
+        }
       }
-      if mode == .multiPhone {
+      if needsLobby {
         Text("UI.NewGame.MultiPhone.PlayersHint")
           .font(.footnote)
           .foregroundStyle(WizardColor.muted)
-      } else if table.seats.contains(where: \.isComputer) {
+      }
+      if table.seats.contains(where: \.isComputer) {
         Text("UI.NewGame.Computer.StatisticsHint")
           .font(.footnote)
           .foregroundStyle(WizardColor.muted)
@@ -222,21 +321,32 @@ struct NewGameView: View {
     }
   }
 
-  /// People to seat, the ones who play most first.
+  /// People who can still be seated.
   private var availableProfiles: [PlayerProfile] {
+    profilesByGames.filter { !table.isSeated(profileId: $0.id) }
+  }
+
+  /// Everyone with a profile, the ones who play most first.
+  private var profilesByGames: [PlayerProfile] {
     let gameCounts = archive.gamesByAge
       .flatMap { $0.players.compactMap(\.profileId) }
       .reduce(into: [UUID: Int]()) { $0[$1, default: 0] += 1 }
     return profiles.profiles
-      .filter { !table.isSeated(profileId: $0.id) }
       .sorted { gameCounts[$0.id, default: 0] > gameCounts[$1.id, default: 0] }
   }
 
   private var playerChips: some View {
     ScrollView(.horizontal) {
       HStack(spacing: 8) {
+        if mode == .cardPlay {
+          Button {
+            table.addComputer()
+          } label: {
+            chipLabel("UI.CardTable.Seat.Computer")
+          }
+        }
         Button {
-          creatingProfile = true
+          editedProfile = .other
         } label: {
           chipLabel("UI.NewGame.NewPlayer")
         }
@@ -245,13 +355,6 @@ struct NewGameView: View {
             table.addOpenSeat()
           } label: {
             chipLabel("UI.NewGame.AddOpenSeat")
-          }
-        }
-        if mode == .cardPlay {
-          Button {
-            table.addComputer()
-          } label: {
-            chipLabel("UI.CardTable.Seat.Computer")
           }
         }
         ForEach(availableProfiles) { profile in
@@ -334,24 +437,15 @@ struct NewGameView: View {
   }
 
   private func modeDidChange(to newMode: GameMode) {
-    if newMode == .singlePhone {
-      table.removeOpenSeats()
-    }
+    isChangingOwner = false
     if newMode != .cardPlay {
-      table.removeComputers()
+      table.putCardsAway()
     }
-    let seatCount = min(max(defaultSeatCount, 2), TableDraft.allowedPlayerCount.upperBound)
-    switch newMode {
-    case .singlePhone:
-      break
-    case .multiPhone:
-      guard table.seats.isEmpty else { return }
-      for _ in 0..<seatCount { table.addOpenSeat() }
-    case .cardPlay:
-      guard table.seats.allSatisfy({ table.openSeatIDs.contains($0.id) }) else { return }
-      table = TableDraft()
-      seatOwner()
-      for _ in 1..<seatCount { table.addComputer() }
+    let hasOnlyOpenSeats = table.seats.count == table.openSeatIDs.count
+    if newMode == .singlePhone || newMode == .cardPlay && hasOnlyOpenSeats {
+      table.removeOpenSeats()
+    } else if newMode == .multiPhone, table.seats.isEmpty {
+      for _ in 0..<Self.openSeatCount { table.addOpenSeat() }
     }
   }
 
@@ -397,8 +491,8 @@ struct NewGameView: View {
 
   private var createButton: some View {
     VStack(spacing: 8) {
-      if !table.isPlayable {
-        Text("UI.NewGame.TooFewPlayers")
+      if !table.isPlayable(in: mode) {
+        Text(mode == .cardPlay ? "UI.NewGame.TooFewPlayers.Digital" : "UI.NewGame.TooFewPlayers")
           .font(.footnote)
           .foregroundStyle(WizardColor.muted)
       }
@@ -412,7 +506,7 @@ struct NewGameView: View {
         }
       }
       .buttonStyle(.wizardPrimary)
-      .disabled(!table.isPlayable)
+      .disabled(!table.isPlayable(in: mode))
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 12)
@@ -443,7 +537,25 @@ struct NewGameView: View {
       return
     }
     NewGamePreferences.saveRules(rules)
+    if mode == .cardPlay, let own = table.ownSeat {
+      // Decides which seat this phone gets (`MultiPhoneHostRules.defaultHostSeat`).
+      GuestJoinPreferences.hostDisplayName = own.name
+    }
     onCreated(gameID)
     dismiss()
+  }
+}
+
+extension GameMode {
+  /// "Normal", "Multi-Phone" or "Digital".
+  var name: String {
+    switch self {
+    case .singlePhone:
+      return AppText.string("UI.NewGame.Mode.SinglePhone", fallback: "Normal")
+    case .multiPhone:
+      return AppText.string("UI.NewGame.Mode.MultiPhone", fallback: "Multi-Phone")
+    case .cardPlay:
+      return AppText.string("UI.NewGame.Mode.CardPlay", fallback: "Digital")
+    }
   }
 }

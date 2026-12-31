@@ -18,6 +18,8 @@ struct SeatTile: View {
 
   private var name: String { TableTexts.label(of: player, in: view) }
   private var bet: Int? { view.round?.entries[player.id]?.bet }
+  /// The bet before the Cloud changed it.
+  private var oldBet: Int? { view.betChange.flatMap { $0.seat == player.id ? $0.old : nil } }
 
   var body: some View {
     VStack(spacing: 0) {
@@ -73,16 +75,23 @@ struct SeatTile: View {
     .accessibilityAddTraits(isTurn ? .isSelected : [])
   }
 
-  /// "Bet 1". A secret bet is only a seal.
+  /// "Bet 1", with the old number crossed out after the Cloud. A secret bet is only a seal.
   private var betLabel: some View {
     HStack(alignment: .firstTextBaseline, spacing: 4) {
       Text("UI.GameSession.Entry.Bet")
         .font(.caption)
         .foregroundStyle(WizardColor.muted)
+      if let oldBet {
+        Text(verbatim: "\(oldBet)")
+          .font(WizardFont.display(isCompact ? 14 : 16))
+          .foregroundStyle(WizardColor.muted)
+          .strikethrough()
+      }
       if let bet {
         Text(verbatim: "\(bet)")
           .font(WizardFont.display(isCompact ? 17 : 20))
-          .foregroundStyle(WizardColor.text)
+          .foregroundStyle(oldBet == nil ? WizardColor.text : WizardColor.accent)
+          .contentTransition(.numericText())
       } else {
         Glyph("sealed", size: 15)
           .foregroundStyle(WizardColor.text)
@@ -115,7 +124,7 @@ struct SeatTile: View {
     case .away:
       parts.append(AppText.string("UI.MultiplayerLobby.Seat.PhoneOffline", fallback: "Phone offline"))
     case .computer:
-      parts.append(AppText.string("UI.CardTable.Seat.Computer", fallback: "Computer"))
+      parts.append(AppText.string("UI.CardTable.Seat.Computer", fallback: "Bot"))
     case .present, nil:
       break
     }

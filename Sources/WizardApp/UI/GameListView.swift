@@ -119,7 +119,7 @@ struct GameListView: View {
 
   private var openGames: [GameArchive.Entry] {
     archive.entries.filter { entry in
-      entry.game?.isFinished == false && entry.id != multiplayerCoordinator.activeHostedGameID
+      entry.game?.isFinished == false && entry.id != hostedSessionID
     }
   }
 
@@ -127,12 +127,17 @@ struct GameListView: View {
     archive.entries.filter { $0.game?.isFinished != false }
   }
 
-  private var liveSessionIDs: [UUID] {
-    let guests = multiplayerCoordinator.guestSessionIDs.sorted { $0.uuidString < $1.uuidString }
-    return (multiplayerCoordinator.activeHostedGameID.map { [$0] } ?? []) + guests
+  /// The game this phone hosts for other phones. A table with nobody but bots is an open game like any other.
+  private var hostedSessionID: UUID? {
+    multiplayerCoordinator.activeHostedGameID.flatMap { multiplayerCoordinator.isSoloTable(gameID: $0) ? nil : $0 }
   }
 
-  /// Live multi-phone sessions of this device: the hosted game (one at a time) and guest sessions. Guest sessions
+  private var liveSessionIDs: [UUID] {
+    let guests = multiplayerCoordinator.guestSessionIDs.sorted { $0.uuidString < $1.uuidString }
+    return (hostedSessionID.map { [$0] } ?? []) + guests
+  }
+
+  /// Live sessions of this device with other phones: the hosted game (one at a time) and guest sessions. Guest sessions
   /// are not stored, so this row is the way back to them.
   @ViewBuilder
   private var activeSessions: some View {
@@ -362,15 +367,15 @@ private struct CurrentGameCard: View {
   }
 
   private var progress: String {
-    guard game.hasStarted else {
-      return AppText.string("UI.GameList.NotStarted", fallback: "Not started yet")
-    }
-    return AppText.format(
-      "UI.GameList.ActiveSession.Status.Round",
-      fallback: "Round %1$lld of %2$lld",
-      game.currentRoundIndex + 1,
-      game.totalRoundsPlanned
-    )
+    let state = game.hasStarted
+      ? AppText.format(
+        "UI.GameList.ActiveSession.Status.Round",
+        fallback: "Round %1$lld of %2$lld",
+        game.currentRoundIndex + 1,
+        game.totalRoundsPlanned
+      )
+      : AppText.string("UI.GameList.NotStarted", fallback: "Not started yet")
+    return "\(game.mode.name) · \(state)"
   }
 }
 
@@ -402,9 +407,16 @@ private struct GameRow: View {
         }
       }
       Spacer(minLength: 8)
-      Text(entry.updatedAt.formatted(Date.FormatStyle().day().month(.abbreviated).locale(locale)))
-        .font(.footnote)
-        .foregroundStyle(WizardColor.muted)
+      VStack(alignment: .trailing, spacing: 2) {
+        Text(entry.updatedAt.formatted(Date.FormatStyle().day().month(.abbreviated).locale(locale)))
+          .foregroundStyle(WizardColor.muted)
+        if let mode = entry.game?.mode {
+          Text(verbatim: mode.name)
+            .fontWeight(.semibold)
+            .foregroundStyle(WizardColor.text)
+        }
+      }
+      .font(.footnote)
     }
     .padding(.vertical, 4)
     .contentShape(Rectangle())
@@ -446,24 +458,19 @@ private struct ActiveSessionRow: View {
 
   @Environment(\.locale) private var locale
 
-  /// One person against the computer.
-  private var isSolo: Bool {
-    store.currentGame.map { game in game.hasStarted && game.players.count { !$0.isComputer } == 1 } ?? false
-  }
-
   var body: some View {
     HStack(spacing: 12) {
-      Glyph(isSolo ? "games" : "join", size: 28)
+      Glyph("join", size: 28)
         .foregroundStyle(tint)
       VStack(alignment: .leading, spacing: 2) {
         Text(verbatim: store.currentGame?.name ?? "")
           .font(.headline)
           .foregroundStyle(WizardColor.text)
           .lineLimit(1)
-        Text(verbatim: isSolo ? status.localizedText : "\(role) · \(status.localizedText)")
+        Text(verbatim: detail)
           .font(.footnote)
           .foregroundStyle(WizardColor.muted)
-        if store.role == .host, !isSolo {
+        if store.role == .host {
           Text(
             verbatim: AppText.format(
               "UI.GameList.ActiveSession.PhonesConnected",
@@ -484,6 +491,11 @@ private struct ActiveSessionRow: View {
     }
     .wizardCard(padding: 14, fill: WizardColor.raised)
     .accessibilityElement(children: .combine)
+  }
+
+  private var detail: String {
+    let state = "\(role) · \(status.localizedText)"
+    return store.currentGame.map { "\($0.mode.name) · \(state)" } ?? state
   }
 
   private var status: ActiveSessionStatus {

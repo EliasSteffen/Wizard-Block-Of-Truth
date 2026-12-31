@@ -49,7 +49,8 @@ compiler leads through it. Tests: the rule in `SpecialCardTests`; `SimulationTes
 
 ## Computer players
 
-- `Player.isComputer`: the seat belongs to the computer for the whole game (chosen in New Game or in the lobby).
+- The app calls them bots. `Player.isComputer`: the seat belongs to the computer for the whole game (chosen in New Game
+  or in the lobby).
 - Stand-in (`CardTableAuthority.standIns`): the host lets the computer play for someone whose phone is gone; ends by
   itself when the phone is back. Not stored.
 - Both are played by `SeatAutopilot` through the session like everyone's moves. It also deals for every dealer, so there
@@ -88,6 +89,9 @@ compiler leads through it. Tests: the rule in `SpecialCardTests`; `SimulationTes
   name is on the accent color, and the edge of the own hand lights up on the own turn. "Start" marks who leads the next
   trick (`SeatView.beginner`). No text says whose turn it is; `TableTexts.prompt` is only for decisions that nothing else
   explains.
+- What the Witch and the Cloud did to someone else is said below the table until the next card is played
+  (`TableTexts.witchNote`, `cloudNote`). After the Cloud the old bet stays at the seat, crossed out (`SeatView.betChange`);
+  in the last trick the result of the round says it.
 - Who picked the trump is said above the table (`TableTexts.trumpNote`) and the suit is put on the turned-up card.
   The own seat looks like the others and is called "You" (`TableTexts.label`), because a host without a name is just
   "Host". Sizes and places come from `TableRing`; its test checks that nothing is covered from two to six players.
@@ -102,6 +106,15 @@ compiler leads through it. Tests: the rule in `SpecialCardTests`; `SimulationTes
 - Every card is built the same way (`CardFaceView`): value or first letter of the name in the corner, and every card
   without a number says its name on violet ground. Any card can be tapped for an explanation (`TableTexts.explanation(of:)`),
   a raised one with the question mark next to it. The screen doesn't explain cards unasked.
+
+## Setting up a game
+
+- `NewGameView` asks "Who are you?" before anything else: a profile, or a new one (`TableDraft.sitDown(as:)`, `ownSeat`).
+  Its name becomes `GuestJoinPreferences.hostDisplayName`, which decides the seat of this phone. Then come profiles, open
+  seats and bots; below three players one button fills up with bots.
+- At least three players (`GameMode.playerCounts`), bots included. `CardTable.start` and the lobby check it too.
+- The app calls this mode "Digital", next to "Normal" and "Multi-Phone" (`GameMode.name`). A table with nobody but bots is
+  listed like any other open game, never as a session with other phones.
 
 ## Several phones
 

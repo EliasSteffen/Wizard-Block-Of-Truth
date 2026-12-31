@@ -106,7 +106,7 @@ struct SeatTableView: View {
     if table.canMove(seat.id, by: 1) {
       Button("UI.NewGame.Seat.Later") { table.move(seat.id, by: 1) }
     }
-    if purpose != .runningGame {
+    if purpose != .runningGame, seat.id != table.ownSeatID {
       Button("UI.NewGame.Seat.Remove", role: .destructive) { table.remove(seat.id) }
     }
     Button("UI.Common.Cancel", role: .cancel) {}
@@ -124,12 +124,20 @@ struct SeatTableView: View {
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(WizardColor.text)
         .lineLimit(1)
-      Text(verbatim: isDealer ? dealerText : AppText.format("UI.NewGame.Seat.Number", fallback: "seat %lld", number))
-      .font(.caption)
-      .foregroundStyle(WizardColor.muted)
-      .lineLimit(1)
+      Text(verbatim: caption(of: seat, number: number, isDealer: isDealer))
+        .font(.caption)
+        .foregroundStyle(WizardColor.muted)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
     }
     .frame(maxWidth: .infinity)
+  }
+
+  /// "seat 2", "deals first" or "You · deals first".
+  private func caption(of seat: Player, number: Int, isDealer: Bool) -> String {
+    let place = isDealer ? dealerText : AppText.format("UI.NewGame.Seat.Number", fallback: "seat %lld", number)
+    guard seat.id == table.ownSeatID else { return place }
+    return "\(AppText.string("UI.GuestWaiting.You", fallback: "You")) · \(place)"
   }
 
   private var dealerText: String {

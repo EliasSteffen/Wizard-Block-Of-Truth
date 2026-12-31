@@ -630,4 +630,21 @@ final class CardTableTests: XCTestCase {
       XCTAssertEqual(TableTexts.trumpNote(for: table.view(for: me)), "\(swap) \(news)")
     }
   }
+
+  func testTheTableSaysWhatTheCloudChanged() throws {
+    var (table, me) = try makeTable(rules: GameRules(specialCards: [.cloud]))
+    let ids = table.game.players.map(\.id)
+    let deck = StackedDeck(top: [.special(.cloud), .number(.blue, 1), .number(.blue, 2), .number(.green, 5)])
+    try table.apply(.deal, by: me, shuffler: deck)
+    while case .bidding(let waiting) = table.stage { try table.apply(.bet(0), by: waiting[0], shuffler: deck) }
+    try table.apply(.play(.special(.cloud)), by: ids[1], shuffler: deck)
+    try table.apply(.declare(.suit(.blue)), by: ids[1], shuffler: deck)
+    try table.apply(.play(.number(.blue, 1)), by: ids[2], shuffler: deck)
+    try table.apply(.play(.number(.blue, 2)), by: me, shuffler: deck)
+    XCTAssertEqual(table.stage, .changingBet(ids[1]))
+    XCTAssertNil(TableTexts.cloudNote(for: table.view(for: me)))
+    try table.apply(.changeBet(1), by: ids[1], shuffler: deck)
+    XCTAssertEqual(TableTexts.cloudNote(for: table.view(for: me)), "Cloud: P1 now bets 1 instead of 0.")
+    XCTAssertNil(TableTexts.cloudNote(for: table.view(for: ids[1])), "They know what they did.")
+  }
 }

@@ -5,8 +5,8 @@
     "title": { "de": "Neu in 1.4", "en": "What's new in 1.4" },
     "highlights": [
       {
-        "de": "Karten in der App: Habt ihr kein Kartenspiel dabei, gibt die App die Karten. Allein geht es gegen den Computer.",
-        "en": "Cards in the app: if you have no deck with you, the app deals the cards. On your own, you play against the computer."
+        "de": "Karten in der App: Habt ihr kein Kartenspiel dabei, gibt die App die Karten. Allein geht es gegen Bots.",
+        "en": "Cards in the app: if you have no deck with you, the app deals the cards. On your own, you play against bots."
       },
       {
         "de": "Dafür brauchen alle am Tisch Version 1.4. Der Wertungsblock läuft weiter auch mit 1.3.",

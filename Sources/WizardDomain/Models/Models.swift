@@ -5,6 +5,11 @@ public enum GameMode: String, Codable, Sendable {
   case multiPhone
   /// Played with cards on the phones, without a real deck.
   case cardPlay
+
+  /// How many can play. A score sheet also takes two, the cards are made for three and more.
+  public var playerCounts: ClosedRange<Int> {
+    self == .cardPlay ? 3...6 : 2...6
+  }
 }
 
 public struct Player: Hashable, Codable, Sendable {

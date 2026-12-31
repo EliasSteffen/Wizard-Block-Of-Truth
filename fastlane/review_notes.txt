@@ -1,15 +1,16 @@
 Wizard Block of Truth keeps the score for the card game Wizard. There is no account, no sign-in and no purchase. Games are stored on the device only.
 
-NEW IN 1.4: "Cards in the app"
+NEW IN 1.4: "Digital" games with the cards in the app
 For players without a deck of cards: the app deals the cards, checks the rules and keeps the score.
 
 To try it with one device:
 1. On the "Games" tab, tap "New game".
-2. At the top, choose "Cards in the app".
-3. Under "Who plays with you?", choose "Computer".
-4. Tap "Deal the first round".
-You then bet how many tricks you will win and play your cards. The computer plays the other seats.
+2. At the top, choose "Digital".
+3. Under "Who are you?", tap your profile, or "New player" to create one.
+4. Tap "Fill up with bots".
+5. Tap "Deal the first round".
+You then bet how many tricks you will win and play your cards. The bots play the other seats.
 
-With several iPhones on the same Wi-Fi, choose "Friends with iPhones" and open the lobby. The others tap "Join" and pick the game. Every iPhone needs version 1.4. iOS asks for access to the local network, which the app only uses to find and connect the iPhones of the players.
+With several iPhones on the same Wi-Fi, add an "Open seat" for every other player instead of bots, so that there are at least three players, and tap "Open the lobby". The others tap "Join" and pick the game. Every iPhone needs version 1.4. iOS asks for access to the local network, which the app only uses to find and connect the iPhones of the players.
 
-The score sheet for people who play with real cards works as before ("One phone" and "Several phones").
+The score sheet for people who play with real cards works as before ("Normal" with one phone and "Multi-Phone").

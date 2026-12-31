@@ -85,7 +85,8 @@ a "Guest copy" badge on read-only finished guest games.
 ## Players and profiles
 
 - `ProfileLibrary` writes profiles (`PlayerProfileEntity`) and keeps stored games in step (rename, delete, link past games); `ProfileDirectory` is the read-only value the views get.
-- `TableDraft` + `NewGameView` seat profiles, guests (name only) and, for several phones, open seats.
+- `TableDraft` + `NewGameView` seat profiles, guests (name only) and, for several phones, open seats. Games with cards in
+  the app begin with "Who are you?" (`wizard-card-play`).
   `SeatTableView` shows them: tap for actions, touch and hold to drag (`SeatGridLayout` maps points to seats).
 - `PlayersView` / `PlayerProfileView` show `PlayerStatistics` from `GameArchive`.
 

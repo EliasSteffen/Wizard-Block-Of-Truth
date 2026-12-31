@@ -18,11 +18,12 @@ public final class SeatAutopilot {
       self.pause = pause
     }
 
-    /// Everyone should see who is thinking before the card comes, who begins, and what the Witch swapped.
+    /// Everyone should see who is thinking before the card comes, who begins, and what the Witch or the Cloud did.
     @MainActor public static let comfortable = Pace(patience: .seconds(12)) { view in
       if case .choosingTrump = view.stage { return .milliseconds(1800) }
       guard let beginner = view.beginner, view.stage.waitingFor.contains(beginner) else { return .milliseconds(700) }
-      return .milliseconds(view.lastTrick?.exchange == nil ? 1200 : 2800)
+      let hasNews = view.lastTrick?.exchange != nil || view.betChange != nil
+      return .milliseconds(hasNews ? 2800 : 1200)
     }
   }
 

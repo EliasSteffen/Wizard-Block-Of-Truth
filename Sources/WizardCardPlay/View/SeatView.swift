@@ -52,6 +52,11 @@ public struct SeatView: Hashable, Codable, Sendable {
     }
   }
 
+  /// Who changed their bet because of the Cloud in the last trick, until the next card is played.
+  public var betChange: CompletedTrick.BetChange? {
+    trick?.plays.isEmpty == false ? nil : lastTrick?.betChange
+  }
+
   /// Tricks the player still needs for their bet; negative with too many. `nil` before the bet.
   public var missingTricks: Int? {
     guard let bet = round?.entries[seat]?.bet else { return nil }
@@ -87,8 +92,17 @@ extension CardTable {
       trumpChooser: deal?.trumpChooser,
       werewolfSwap: deal?.swap,
       trick: deal?.trick,
-      lastTrick: deal?.completedTricks.last
+      lastTrick: lastTrick(for: seat)
     )
+  }
+
+  private func lastTrick(for seat: UUID) -> CompletedTrick? {
+    guard let deal, var last = deal.completedTricks.last else { return nil }
+    if last.betChange?.seat != seat, !game.areBetsRevealed(inRoundAt: deal.roundIndex) {
+      last.betChange?.old = nil
+      last.betChange?.new = nil
+    }
+    return last
   }
 }
 

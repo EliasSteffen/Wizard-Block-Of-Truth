@@ -198,6 +198,18 @@ enum TableTexts {
     )
   }
 
+  /// What the Cloud made someone else do with their bet. Stays until the next card is played.
+  static func cloudNote(for view: SeatView) -> String? {
+    guard let change = view.betChange, change.seat != view.seat else { return nil }
+    let name = name(of: change.seat, in: view)
+    guard let old = change.old, let new = change.new else {
+      return AppText.format("UI.CardTable.Note.SecretCloud", fallback: "Cloud: %@ changes the secret bet by one.", name)
+    }
+    return AppText.format(
+      "UI.CardTable.Note.Cloud", fallback: "Cloud: %1$@ now bets %2$lld instead of %3$lld.", name, new, old
+    )
+  }
+
   /// "Round 3 of 15" for the round on the table, also while its result is shown.
   static func title(for view: SeatView) -> String {
     AppText.format(

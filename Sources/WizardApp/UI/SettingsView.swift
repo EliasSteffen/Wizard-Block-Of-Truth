@@ -3,7 +3,6 @@ import SwiftUI
 struct SettingsView: View {
   @AppStorage("app.colorScheme") private var colorSchemeRaw: String = AppColorScheme.system.rawValue
   @AppStorage("app.language") private var appLanguageRaw: String = AppLanguage.system.rawValue
-  @AppStorage(NewGamePreferences.seatCountKey) private var defaultSeatCount = 4
   @Environment(\.dismiss) private var dismiss
   @Environment(\.locale) private var locale
 
@@ -29,13 +28,6 @@ struct SettingsView: View {
                 set: { appLanguageRaw = $0.rawValue }
               ),
               options: AppLanguage.allCases.map { ($0, LocalizedStringKey($0.titleKey)) }
-            )
-          }
-          card("UI.NewGame.Mode.MultiPhone", footer: "UI.Settings.DefaultPlayers.Description") {
-            WizardStepper(
-              "UI.Settings.DefaultPlayers.Title",
-              value: $defaultSeatCount,
-              in: TableDraft.allowedPlayerCount
             )
           }
           card("UI.Settings.RateApp.Title", footer: "UI.Settings.RateApp.Description") {

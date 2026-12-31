@@ -308,8 +308,13 @@ struct CardTableView<Banner: View>: View {
   /// What there is to know besides the cards on the table.
   @ViewBuilder
   private var notes: some View {
-    if let note = TableTexts.witchNote(for: view), !isPaused {
-      WizardNote(text: note)
+    if !isPaused, !isRoundOver {
+      if let note = TableTexts.cloudNote(for: view) {
+        WizardNote(text: note)
+      }
+      if let note = TableTexts.witchNote(for: view) {
+        WizardNote(text: note)
+      }
     }
     if view.game.isForesightRound(at: view.roundIndex), case .bidding = view.stage {
       WizardNote(
@@ -444,6 +449,9 @@ struct CardTableView<Banner: View>: View {
     }
     if isNewTrick, let trick = new.lastTrick {
       news.append(TableTexts.result(of: trick, in: new))
+    }
+    if new.betChange != old.betChange, let note = TableTexts.cloudNote(for: new) {
+      news.append(note)
     }
     if !news.isEmpty {
       AccessibilityNotification.Announcement(news.joined(separator: ". ")).post()

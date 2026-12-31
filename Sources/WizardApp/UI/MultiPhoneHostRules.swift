@@ -197,10 +197,10 @@ enum MultiPhoneHostRules {
     slots.filter { $0.isHost || (!$0.isBoundToDevice && $0.isComputer != true) }
   }
 
-  /// Whether the lobby can start. The app can only deal to someone with a phone or to the computer; on a score sheet
-  /// the host enters the values of the others.
+  /// Whether the lobby can start. The app can only deal to someone with a phone or to the computer, and to at least
+  /// three; on a score sheet the host enters the values of the others.
   static func canStart(mode: GameMode, slots: [LobbyPlayerSlot]) -> Bool {
-    mode != .cardPlay || !slots.contains(where: \.isClaimable)
+    mode.playerCounts.contains(slots.count) && (mode != .cardPlay || !slots.contains(where: \.isClaimable))
   }
 
   /// What committing a name field (on submit / focus loss) should do.

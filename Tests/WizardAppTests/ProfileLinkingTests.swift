@@ -86,7 +86,7 @@ final class TableDraftTests: XCTestCase {
 
   func testSeatsProfilesAndGuests() {
     var table = TableDraft()
-    XCTAssertFalse(table.isPlayable)
+    XCTAssertFalse(table.isPlayable(in: .singlePhone))
     XCTAssertNil(table.dealerID)
     table.add(nora)
     table.add(nora)
@@ -94,43 +94,88 @@ final class TableDraftTests: XCTestCase {
     XCTAssertEqual(table.addGuest(named: " "), .empty)
     XCTAssertNil(table.addGuest(named: "Max"))
     XCTAssertEqual(table.seats.map(\.name), ["Nora", "Max"])
-    XCTAssertTrue(table.isPlayable)
+    XCTAssertTrue(table.isPlayable(in: .singlePhone))
 
     table.add(max)
     XCTAssertEqual(table.seats.map(\.profileId), [nora.id, max.id], "the guest Max becomes the profile Max")
   }
 
-  func testTheComputerFillsOpenSeatsAndMakesRoomAgain() throws {
+  func testADigitalGameNeedsThreePlayersAndSomebodyWithThisPhone() {
     var table = TableDraft()
-    table.addComputer()
-    table.addComputer()
-    XCTAssertFalse(table.isPlayable, "somebody has to play")
-    table.add(nora)
-    XCTAssertTrue(table.isPlayable)
-    XCTAssertTrue(table.isSolo)
-    XCTAssertTrue(table.isAgainstComputer)
-    XCTAssertEqual(Set(table.seats.map(\.name)).count, 3)
+    table.fillWithComputers(upTo: 3)
+    XCTAssertFalse(table.isPlayable(in: .cardPlay), "somebody has to play")
 
-    table.openComputerSeats()
-    XCTAssertEqual(table.openSeatIDs.count, 2)
-    XCTAssertFalse(table.isSolo)
-    XCTAssertFalse(table.seats.contains(where: \.isComputer))
-    table.giveOpenSeatsToComputer()
+    table = TableDraft()
+    table.sitDown(as: nora)
     XCTAssertTrue(table.isSolo)
-    XCTAssertEqual(table.seats.map(\.isComputer), [true, true, false])
+    table.addComputer()
+    XCTAssertFalse(table.isPlayable(in: .cardPlay), "two are not enough")
+    table.fillWithComputers(upTo: 3)
+    XCTAssertTrue(table.isPlayable(in: .cardPlay))
+    XCTAssertEqual(table.seats.map(\.isComputer), [false, true, true])
+    XCTAssertEqual(Set(table.seats.map(\.name)).count, 3)
+    table.fillWithComputers(upTo: 3)
+    XCTAssertEqual(table.seats.count, 3)
 
     table.add(max)
     XCTAssertFalse(table.isSolo, "two people need two phones")
-    table.removeComputers()
+    table.putCardsAway()
     XCTAssertEqual(table.seats.map(\.name), ["Nora", "Max"])
+    XCTAssertNil(table.ownSeat)
+    XCTAssertTrue(table.isPlayable(in: .singlePhone))
   }
 
-  func testRepeatingATableKeepsTheComputer() throws {
+  func testWhoeverHoldsThePhoneHasOneSeat() {
     var table = TableDraft()
+    table.sitDown(as: nora)
+    table.addOpenSeat()
+    let seat = table.ownSeatID
+    table.sitDown(as: max)
+    XCTAssertEqual(table.ownSeatID, seat, "not Nora after all: Max gets the seat")
+    XCTAssertEqual(table.seats.map(\.name), ["Max", ""])
+
     table.add(nora)
-    table.addComputer()
-    let game = try Game(id: UUID(), name: "Solo", mode: .cardPlay, players: table.seats)
-    XCTAssertEqual(TableDraft(repeating: game).seats.map(\.isComputer), [false, true])
+    table.sitDown(as: nora)
+    XCTAssertEqual(table.seats.map(\.name), ["Max", "", "Nora"], "both are at the table already")
+    XCTAssertEqual(table.ownSeat?.profileId, nora.id)
+    table.remove(table.seats[2].id)
+    XCTAssertNil(table.ownSeatID)
+  }
+
+  func testSittingDownAtAFullTable() {
+    var table = TableDraft()
+    for index in 0..<6 { _ = table.addGuest(named: "P\(index)") }
+    table.sitDown(as: nora)
+    XCTAssertEqual(table.seats.map(\.name), ["Nora", "P0", "P1", "P2", "P3", "P4"])
+    XCTAssertEqual(table.ownSeat?.name, "Nora")
+  }
+
+  func testAComputerGivesItsNameAway() {
+    var table = TableDraft()
+    table.sitDown(as: nora)
+    table.fillWithComputers(upTo: 3)
+    let merlin = ProfileIdentity(id: UUID(), name: table.seats[1].name)
+    table.add(merlin)
+    XCTAssertEqual(table.seats.map(\.isComputer), [false, true, true, false])
+    XCTAssertEqual(table.seats[3].profileId, merlin.id)
+    XCTAssertEqual(Set(table.seats.map(\.name)).count, 4)
+  }
+
+  func testRepeatingADigitalTable() throws {
+    var table = TableDraft()
+    table.sitDown(as: nora)
+    table.fillWithComputers(upTo: 3)
+    var solo = TableDraft(repeating: try Game(id: UUID(), name: "Solo", mode: .cardPlay, players: table.seats))
+    XCTAssertEqual(solo.seats.map(\.isComputer), [false, true, true])
+    solo.recognizeOwnSeat(named: "")
+    XCTAssertEqual(solo.ownSeat?.name, "Nora", "nobody else plays there")
+
+    table.add(max)
+    var friends = TableDraft(repeating: try Game(id: UUID(), name: "Both", mode: .cardPlay, players: table.seats))
+    friends.recognizeOwnSeat(named: "max")
+    XCTAssertEqual(friends.ownSeat?.name, "Max")
+    friends.recognizeOwnSeat(named: "Lea")
+    XCTAssertNil(friends.ownSeat, "has to be asked")
   }
 
   func testAtMostSixSeats() {

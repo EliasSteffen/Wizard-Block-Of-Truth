@@ -299,6 +299,9 @@ final class MultiPhoneHostRulesTests: XCTestCase {
     XCTAssertTrue(MultiPhoneHostRules.canStart(mode: .multiPhone, slots: open), "the host enters Ben's values")
     let filled = [slot(hanna, isHost: true), slot(anna, bound: true), slot(ben, computer: true)]
     XCTAssertTrue(MultiPhoneHostRules.canStart(mode: .cardPlay, slots: filled))
+    let two = [slot(hanna, isHost: true), slot(anna, bound: true)]
+    XCTAssertFalse(MultiPhoneHostRules.canStart(mode: .cardPlay, slots: two), "three at least")
+    XCTAssertTrue(MultiPhoneHostRules.canStart(mode: .multiPhone, slots: two))
   }
 
   func testTheComputerKeepsItsNameAndSeat() {

@@ -5,8 +5,8 @@ import XCTest
 
 /// The effects of the special cards beyond who wins the trick, as written in the rules of the 30-year edition.
 final class SpecialCardTests: XCTestCase {
-  private func table(handSize: Int = 2) throws -> TestTable {
-    try TestTable.atRound(handSize: handSize, specialCards: SpecialCard.edition30)
+  private func table(handSize: Int = 2, bidding: BiddingStyle = .open) throws -> TestTable {
+    try TestTable.atRound(handSize: handSize, specialCards: SpecialCard.edition30, bidding: bidding)
   }
 
   // MARK: - Turned up for trump
@@ -126,6 +126,40 @@ final class SpecialCardTests: XCTestCase {
     XCTAssertEqual(test.table.game.currentRound?.entries[test.ids[1]]?.bet, 2)
     XCTAssertEqual(test.table.game.currentRound?.cloudCardResolved, true)
     XCTAssertEqual(test.table.stage, .playing(test.ids[1]))
+    let change = CompletedTrick.BetChange(seat: test.ids[1], old: 1, new: 2)
+    XCTAssertEqual(test.view(0).betChange, change)
+    try test.act(1, .play("Wr"))
+    XCTAssertNil(test.view(0).betChange, "Old news once the next card is on the table.")
+  }
+
+  func testCloudKeepsASecretBetSecret() throws {
+    var test = try table(bidding: .secret)
+    try test.deal([["b1", "r5"], ["cloud", "Wr"], ["b8", "g2"]], rest: ["r9"])
+    try test.bet([0, 1, 0])
+    try test.act(1, .play("cloud"))
+    try test.act(1, .declare(.suit(.blue)))
+    try test.act(2, .play("b8"))
+    try test.act(0, .play("b1"))
+    try test.act(1, .changeBet(2))
+    XCTAssertEqual(test.view(0).betChange, CompletedTrick.BetChange(seat: test.ids[1], old: nil, new: nil))
+    XCTAssertEqual(test.view(1).betChange, CompletedTrick.BetChange(seat: test.ids[1], old: 1, new: 2))
+  }
+
+  /// The computer has to do it like everyone else, however the bets are made.
+  func testTheComputerChangesItsBet() throws {
+    for bidding in BiddingStyle.allCases {
+      var test = try table(bidding: bidding)
+      try test.deal([["b1", "r5"], ["cloud", "Wr"], ["b8", "g2"]], rest: ["r9"])
+      try test.bet([0, 1, 0])
+      try test.act(1, .play("cloud"))
+      try test.act(1, .declare(.suit(.blue)))
+      try test.act(2, .play("b8"))
+      try test.act(0, .play("b1"))
+      let action = try XCTUnwrap(HeuristicAgent().action(for: test.view(1)))
+      XCTAssertEqual(action, .changeBet(2), "It has won one trick and still holds a Wizard.")
+      try test.act(1, action)
+      XCTAssertEqual(test.table.game.currentRound?.entries[test.ids[1]]?.bet, 2)
+    }
   }
 
   func testCloudCannotLeaveTheRange() throws {

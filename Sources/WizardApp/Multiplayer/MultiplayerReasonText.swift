@@ -296,7 +296,7 @@ enum MultiplayerReasonText {
       return AppLocalization.string(
         "Error.Multiplayer.Host.OpenSeats",
         languageCode: languageCode,
-        fallback: "Every seat needs a phone or the computer."
+        fallback: "Every seat needs a phone or a bot."
       )
     case .sessionEnded:
       return AppLocalization.string(
@@ -315,7 +315,7 @@ enum MultiplayerReasonText {
       return AppLocalization.format(
         "Error.Multiplayer.Host.AnotherSessionActive",
         languageCode: languageCode,
-        fallback: "A multi-phone session for “%@” is still running. End it first.",
+        fallback: "“%@” is still running on several phones. End that session first.",
         gameName
       )
     case .gameNotFound:

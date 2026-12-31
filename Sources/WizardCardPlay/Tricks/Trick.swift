@@ -101,12 +101,20 @@ public struct CompletedTrick: Hashable, Codable, Sendable {
     public let took: PlayingCard
   }
 
+  /// What the Cloud did after the trick. The bets are `nil` for whoever may not know them.
+  public struct BetChange: Hashable, Codable, Sendable {
+    public let seat: UUID
+    public internal(set) var old: Int?
+    public internal(set) var new: Int?
+  }
+
   public let trick: Trick
   /// `nil` when a Bomb was in the trick.
   public let winner: UUID?
   /// The winner, or with a Bomb whoever would have won.
   public let nextLeader: UUID
   public internal(set) var exchange: Exchange?
+  public internal(set) var betChange: BetChange?
 
   init(trick: Trick, trump: Suit?) {
     let strongest = trick.strongestSeat(trump: trump) ?? trick.leader
