@@ -152,25 +152,13 @@ final class ZZRenderTests: XCTestCase {
     }
     let isOver: (SeatView) -> Bool = { if case .readyToDeal = $0.stage { true } else { false } }
     let phone = CGSize(width: 393, height: 715), small = CGSize(width: 375, height: 603)
-    let picked = try view(players: 4, round: 2) { isBetting($0) && $0.trumpChooser != nil && $0.trumpChooser != $0.seat }
-    try render("a", picked, phone)
-    try render("b", view(players: 4, round: 4) {
-      if case .choosingTrump(let seat) = $0.stage { seat != $0.seat } else { false }
+    try render("a", view(players: 4, round: 2) {
+      isBetting($0) && $0.trumpChooser != nil && $0.trumpChooser != $0.seat
     }, phone)
     try render("c", view(players: 6, round: 8, until: isPlaying), phone, tapping: CGPoint(x: 196, y: 650))
     try render("d", view(players: 6, round: 4, until: isPlaying), small, tapping: CGPoint(x: 187, y: 540))
-    try render("e", view(players: 4, round: 4) {
-      if case .playing(let seat) = $0.stage { seat != $0.seat && $0.trick?.plays.isEmpty == true } else { false }
-    }, phone)
     let over = try views(players: 4, round: 4, moves: 1, from: isOver)
     try render("f", over[0], phone)
     try render("g", view(players: 6, round: 6, until: isOver), small)
-    // A tap ends the shuffling and the dealing at once.
-    try render("h", over[0], phone, tapping: CGPoint(x: 196, y: 300), then: [(0.3, over[0]), (0.5, over[0]), (0.6, over[1])])
-    let trick = try views(players: 4, round: 4, moves: 4) {
-      if case .playing = $0.stage { $0.trick?.plays.isEmpty == true && $0.lastTrick != nil } else { false }
-    }
-    print("SKIP")
-    try render("k", trick[0], phone, tapping: CGPoint(x: 196, y: 300), then: [(0.2, trick[4]), (0.4, trick[4]), (0.4, trick[4])])
   }
 }

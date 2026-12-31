@@ -22,7 +22,7 @@ decisions: `docs/card-play-plan.md`.
 3. **`CardTable` is not `Codable`**, so it can't be sent by mistake. `Deal` is, for storing on the host.
 4. **Rules are decided once.** Screens and computer players read `SeatView.options`; they never work out what is allowed.
 5. **The engine has no clock, no randomness and no network.** The deck comes in through `DeckShuffling`. Pauses belong to
-   `TrickPresenter` (screen) and `SeatAutopilot` (computer players).
+   `TrickPresenter` (screen) and `SeatAutopilot` (dealing and computer players).
 
 ## The way of a move
 
@@ -52,8 +52,12 @@ compiler leads through it. Tests: the rule in `SpecialCardTests`; `SimulationTes
 - `Player.isComputer`: the seat belongs to the computer for the whole game (chosen in New Game or in the lobby).
 - Stand-in (`CardTableAuthority.standIns`): the host lets the computer play for someone whose phone is gone; ends by
   itself when the phone is back. Not stored.
-- Both are played by `SeatAutopilot` through the session like everyone's moves. It never deals: people decide when they
-  have seen enough of the result, the host deals for a computer dealer.
+- Both are played by `SeatAutopilot` through the session like everyone's moves. It also deals for every dealer, so there
+  is no button for it.
+- The autopilot goes on once every connected phone has shown the latest revision, plus a short `Pace.pause`. The screen
+  reports that with `CardTablePlaying.screenDidShow(_:)`, guests pass it on as `tableShown`; a phone whose table screen is
+  closed confirms right away. `Pace.patience` is only for phones that don't answer and has to be longer than everything a
+  screen shows at once, including the result of a round.
 - One person and computers (`isSolo`): `SoloHostTransport`, nothing is announced in the network, no lobby.
 - Games with computer players don't count for statistics and forecasts (`GameArchive.gamesByAge`).
 
@@ -64,7 +68,7 @@ compiler leads through it. Tests: the rule in `SpecialCardTests`; `SimulationTes
 | `CardTable/CardTablePlaying.swift` | What the screen talks to; the host adds `CardTableHosting` |
 | `CardTable/HostCardTableStore.swift`, `GuestCardTableStore.swift` | The two implementations |
 | `CardTable/CardTableStorage.swift` | Cards of the running game, host only. Cards that don't fit the score sheet → the open round is dealt again |
-| `CardTable/TrickPresenter.swift` | Shows the round step by step: shuffling, dealing, each card, who wins, cards go to the winner. `SeatAutopilot.comfortablePace` has to leave time for that |
+| `CardTable/TrickPresenter.swift` | Shows the round step by step: shuffling, dealing, each card, who wins, cards go to the winner. `skip()` ends the current part |
 | `CardTable/TableRing.swift` | Who sits where around the table, how their cards lie in the middle and how large they can be |
 | `CardTable/CardFan.swift` | Cards held in a hand, for the own hand and the backs of the others |
 | `CardTable/TableTexts.swift` | All texts of the table |
@@ -76,7 +80,15 @@ compiler leads through it. Tests: the rule in `SpecialCardTests`; `SimulationTes
 - The screen lags behind the table on purpose. Take cards and won tricks from `TrickPresenter` (`scene`, `dealing`,
   `heldCards`, `wonTricks`), not from `SeatView`, or the result shows before the last card has landed. Nobody plays while
   `isBehind`.
-- Everyone sits around the table, the own seat at the bottom, play goes clockwise, and the seat whose turn it is glows.
+- A tap anywhere skips what is moving: the deal, the cards being played, or the trick on its way. Who wins a trick is
+  always shown first. While `isPaused`, taps must not open anything else.
+- The result of a round (`RoundResultView`) lies over the table for five seconds or until it is tapped; then the next
+  round is dealt, after the last one come the final standings.
+- Everyone sits around the table, the own seat at the bottom, play goes clockwise. The seat whose turn it is shines, its
+  name is on the accent color, and the edge of the own hand lights up on the own turn. "Start" marks who leads the next
+  trick (`SeatView.beginner`). No text says whose turn it is; `TableTexts.prompt` is only for decisions that nothing else
+  explains.
+- Who picked the trump is said above the table (`TableTexts.trumpNote`) and the suit is put on the turned-up card.
   The own seat looks like the others and is called "You" (`TableTexts.label`), because a host without a name is just
   "Host". Sizes and places come from `TableRing`; its test checks that nothing is covered from two to six players.
 - The table is tilted away: whatever lies on it uses `lyingOnTheTable()`. Players and cards in a hand stay upright.
@@ -88,7 +100,8 @@ compiler leads through it. Tests: the rule in `SpecialCardTests`; `SimulationTes
   gets a dialog, once per round.
 - Words instead of codes: "Bet 1", never "0/1". Won tricks are cards in a pile, no numbers.
 - Every card is built the same way (`CardFaceView`): value or first letter of the name in the corner, and every card
-  without a number says its name on violet ground. Any card can be tapped for an explanation (`TableTexts.explanation(of:)`).
+  without a number says its name on violet ground. Any card can be tapped for an explanation (`TableTexts.explanation(of:)`),
+  a raised one with the question mark next to it. The screen doesn't explain cards unasked.
 
 ## Several phones
 

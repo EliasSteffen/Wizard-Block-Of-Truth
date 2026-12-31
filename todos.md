@@ -50,7 +50,7 @@
 - Same local network and lobby as Multi-Phone, but every seat needs a phone (app 1.4) or the computer
 - The app deals, keeps the turn order, enforces the rules and writes the score sheet; nobody enters or corrects values
 - Every phone, the host's included, only gets what its player may see
-- The dealer deals; the host may do it for them (always for the computer)
+- The next round is dealt as soon as every phone has shown the result of the last one
 - When a phone is gone, the host may let the computer play that seat until the phone is back
 - The cards are stored on the host after every move: the table can be closed and opened again in the middle of a trick
 - One person and computers: no lobby and no network

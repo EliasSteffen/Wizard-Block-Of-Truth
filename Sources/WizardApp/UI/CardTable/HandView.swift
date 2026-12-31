@@ -52,7 +52,7 @@ struct HandView: View {
       if let selection, cards.contains(selection) {
         // In the free corners between the own place and the others, so that it takes no space.
         controls(for: selection)
-          .alignmentGuide(.top) { $0[.bottom] + 4 }
+          .offset(y: -40)
           .transition(.opacity)
       }
     }

@@ -12,13 +12,13 @@ struct RoundResultView: View {
 
   var body: some View {
     ZStack {
-      WizardColor.background.opacity(0.45)
+      WizardColor.background.opacity(0.25)
         .ignoresSafeArea()
       ViewThatFits(in: .vertical) {
         rows
         ScrollView { rows }
       }
-      .background(WizardColor.card.opacity(0.88), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+      .background(WizardColor.card.opacity(0.82), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
       .overlay {
         RoundedRectangle(cornerRadius: 24, style: .continuous)
           .strokeBorder(WizardColor.line, lineWidth: 1)

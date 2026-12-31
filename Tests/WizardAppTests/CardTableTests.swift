@@ -106,13 +106,17 @@ final class CardTableTests: XCTestCase {
     XCTAssertTrue(coordinator.isSoloTable(gameID: game.id))
     let table = try XCTUnwrap(coordinator.cardTable(for: game.id))
 
-    // Nothing happens while the open screen has something to show.
+    // The cards are dealt by themselves, but nobody bets while the open screen has something to show.
     table.screenDidChange(isOpen: true)
     drain()
-    XCTAssertEqual(table.view.options, .deal)
+    XCTAssertEqual(table.view.hand.count, 1)
+    XCTAssertFalse(table.view.seats.values.contains(where: \.hasBet))
     table.screenDidShow(table.view)
     drain()
-    XCTAssertNotEqual(table.view.options, .deal)
+    if table.view.stage.isBidding {
+      // Otherwise a Wizard is turned up and Nora picks the trump first.
+      XCTAssertTrue(table.view.seats.values.contains(where: \.hasBet))
+    }
     table.screenDidChange(isOpen: false)
 
     play(table) { $0.game.rounds.count == 3 }

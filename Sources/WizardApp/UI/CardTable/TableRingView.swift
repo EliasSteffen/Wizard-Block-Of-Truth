@@ -27,9 +27,9 @@ struct TableRingView: View {
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-  /// The turned-up card lies in the middle until cards are played there or held up ("Foresight").
+  /// The turned-up card of the round lies in the middle until cards are played there or held up ("Foresight").
   static func showsTurnedUp(in view: SeatView, hasTrick: Bool) -> Bool {
-    !hasTrick && view.turnedUp != nil && !view.seats.values.contains { !$0.openCards.isEmpty }
+    !hasTrick && view.stage.isDealt && view.turnedUp != nil && !view.seats.values.contains { !$0.openCards.isEmpty }
   }
 
   private var view: SeatView { snapshot.view }
@@ -88,11 +88,11 @@ struct TableRingView: View {
       DeckView(isShuffling: dealing.packets == nil)
     } else if let card = view.turnedUp, Self.showsTurnedUp(in: view, hasTrick: hasTrick) {
       CardFaceView(card: card, width: 58)
-        .overlay(alignment: .bottomTrailing) {
+        .overlay(alignment: .topTrailing) {
           // The card doesn't say which trump somebody picked.
           if view.trumpChooser != nil, let trump = view.trump {
             SuitMark(trump: trump, size: 40)
-              .offset(x: 16, y: 10)
+              .offset(x: 18, y: -12)
               .transition(.scale(scale: 2.4).combined(with: .opacity))
           }
         }

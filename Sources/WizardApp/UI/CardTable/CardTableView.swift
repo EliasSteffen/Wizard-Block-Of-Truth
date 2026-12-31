@@ -71,7 +71,7 @@ struct CardTableView<Banner: View>: View {
 
   /// The table takes the space the rest leaves. With large texts the screen scrolls.
   private var tableHeight: CGFloat {
-    let free = height - ownSideHeight - factsHeight - notesHeight - 2 * spacing - 16
+    let free = (height - ownSideHeight - factsHeight - notesHeight - 2 * spacing - 16).rounded(.down)
     let hasCards = presenter.scene != nil || !TableRingView.showsTurnedUp(in: view, hasTrick: false)
     return min(max(free, isCompact ? 280 : hasCards ? 340 : 293), 480)
   }
@@ -121,6 +121,7 @@ struct CardTableView<Banner: View>: View {
         )
         .frame(maxWidth: 460)
         .frame(height: tableHeight)
+        .animation(.smooth(duration: 0.35), value: tableHeight)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(TableSpace.name)) } action: { tableFrame = $0 }
         VStack(spacing: spacing) { notes }
           .opacity(dealing == nil ? 1 : 0)

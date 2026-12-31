@@ -17,6 +17,7 @@
 | `tableSnapshot(revision, table)` | host → one guest | After every change at a card table: the `SeatView` of that seat and who is there |
 | `guestCommand(guestToken, commandID, command)` | guest → host | Proposed bet/got |
 | `seatAction(guestToken, commandID, action, moment)` | guest → host | A move at a card table |
+| `tableShown(guestToken, revision)` | guest → host | The guest's screen has shown the card table up to there; the computer waits for it. No answer |
 | `commandResult(commandID?, accepted, code?, detail?, revision?)` | host → guest | Answer (sent after the snapshot) |
 | `sessionEnded(code, detail?)` | host → guests | `sessionEnded(hostEnded)`, `sessionEnded(gameFinished)` or `kicked` |
 | `leaveSession(guestToken)` | guest → host | Guest leaves for good; host releases the seat |
