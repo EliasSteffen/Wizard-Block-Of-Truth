@@ -150,6 +150,11 @@ extension TableStage {
     }
   }
 
+  var isBidding: Bool {
+    if case .bidding = self { return true }
+    return false
+  }
+
   var isBeforeFirstTrick: Bool {
     switch self {
     case .choosingTrump, .bidding:

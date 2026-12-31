@@ -20,6 +20,9 @@ struct TableActionPanel: View {
   @Environment(\.locale) private var locale
 
   private var isWaiting: Bool { view.options == .nothing }
+  private var handSize: Int { view.round?.handSize ?? 0 }
+
+  private var isBidding: Bool { view.stage.isBidding && !isPaused }
 
   /// While cards are played the panel is always as high as on the own turn, so that the hand stays where it is.
   private var keepsHeight: Bool {
@@ -40,10 +43,17 @@ struct TableActionPanel: View {
             .buttonStyle(.wizardPrimary)
         }
         .hidden()
+      } else if isBidding {
+        // The same while everyone bets.
+        NumberRows(maximum: handSize) { _ in }
+          .hidden()
       }
       VStack(spacing: 10) {
         if isPaused {
           newsLine
+        } else if case .bet = view.options {
+          controls
+            .disabled(!isEnabled)
         } else if isWaiting {
           VStack(spacing: 4) {
             newsLine
@@ -116,13 +126,9 @@ struct TableActionPanel: View {
         }
       }
     case .bet(let bets):
-      NumberGrid(
-        maximum: view.round?.handSize ?? 0,
-        selected: selection.bet,
-        forbidden: (0...(view.round?.handSize ?? 0)).first { !bets.contains($0) },
-        isCompact: true
-      ) { selection.bet = $0 }
-      confirmButton
+      NumberRows(maximum: handSize, forbidden: (0...handSize).first { !bets.contains($0) }) { onSend(.bet($0)) }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: TableTexts.prompt(for: view)))
     case .declare(let declarations):
       HStack(alignment: .top, spacing: 8) {
         ForEach(declarations, id: \.self) { declaration in

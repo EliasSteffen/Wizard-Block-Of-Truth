@@ -142,7 +142,8 @@ final class CardTableTests: XCTestCase {
     )
     let table = try XCTUnwrap(coordinator.cardTable(for: game.id))
     play(table) { view in
-      guard view.roundIndex == 2, case .play = view.options else { return false }
+      // Whoever leads every trick of a round never comes second, so this may take until a later one.
+      guard view.roundIndex >= 2, case .play = view.options else { return false }
       return view.trick?.plays.isEmpty == false
     }
     let before = table.view
@@ -153,7 +154,7 @@ final class CardTableTests: XCTestCase {
     )
     let resumed = try XCTUnwrap(relaunched.cardTable(for: game.id))
     XCTAssertEqual(resumed.view, before, "same hand, same trick, same bets")
-    play(resumed) { $0.roundIndex == 3 }
+    play(resumed) { $0.roundIndex > before.roundIndex }
   }
 
   func testAnotherGameMayStartWhileASoloTableIsOpen() throws {
@@ -384,6 +385,34 @@ final class CardTableTests: XCTestCase {
     try table.apply(action, by: seat, shuffler: SystemShuffler())
   }
 
+  func testEveryoneAndTheirCardsFitAroundTheTable() {
+    let phones: [(CGSize, Bool)] = [
+      (CGSize(width: 343, height: 268), true), (CGSize(width: 343, height: 330), true),
+      (CGSize(width: 361, height: 293), false), (CGSize(width: 361, height: 377), false),
+      (CGSize(width: 408, height: 440), false), (CGSize(width: 460, height: 440), false),
+    ]
+    for (size, isCompact) in phones {
+      for count in 2...6 {
+        let ring = TableRing(size: size, count: count, isCompact: isCompact)
+        let card = CGSize(width: ring.cardWidth, height: ring.cardWidth * TableRing.cardRatio)
+        func rect(_ center: CGPoint, _ size: CGSize) -> CGRect {
+          CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height)
+            .insetBy(dx: 0.5, dy: 0.5)
+        }
+        let places = ring.seats.enumerated().map { rect($1, ring.size(ofSeat: $0)) } + ring.cards.map { rect($0, card) }
+        let place = "\(count) players on \(size)"
+        XCTAssertGreaterThanOrEqual(ring.cardWidth, 36, place)
+        for (index, first) in places.enumerated() {
+          XCTAssertTrue(CGRect(origin: .zero, size: size).contains(first), place)
+          for second in places.dropFirst(index + 1) {
+            XCTAssertFalse(first.intersects(second), "\(place): \(first) and \(second)")
+          }
+        }
+        XCTAssertLessThan(ring.seats[1].x, size.width / 2 + 1, "play goes clockwise, so the next one sits on the left")
+      }
+    }
+  }
+
   func testOnlyPossiblePicksBecomeMoves() {
     let red = PlayingCard.number(.red, 7), blue = PlayingCard.number(.blue, 2)
     var selection = TableSelection()
@@ -396,9 +425,6 @@ final class CardTableTests: XCTestCase {
     XCTAssertNil(selection.action(for: .exchange(give: [red], take: [blue])))
     selection.trickCard = blue
     XCTAssertEqual(selection.action(for: .exchange(give: [red], take: [blue])), .exchange(give: red, take: blue))
-    selection.bet = 2
-    XCTAssertNil(selection.action(for: .bet([0, 1])))
-    XCTAssertEqual(selection.action(for: .bet([0, 1, 2])), .bet(2))
     XCTAssertNil(selection.action(for: .nothing))
   }
 
@@ -407,7 +433,7 @@ final class CardTableTests: XCTestCase {
     var table = start
     try step(&table)
     let card = try XCTUnwrap(table.view(for: me).hand.first)
-    let picked = TableSelection(handCard: card, bet: 1)
+    let picked = TableSelection(handCard: card, trickCard: card)
     XCTAssertEqual(picked.carried(to: table.view(for: me)), TableSelection(handCard: card))
     while table.view(for: me).options != .play([card]) { try step(&table) }
     XCTAssertEqual(picked.carried(to: table.view(for: me)).action(for: .play([card])), .play(card))
@@ -423,7 +449,9 @@ final class CardTableTests: XCTestCase {
     }
     XCTAssertEqual(TableTexts.index(of: .number(.red, 13)), "13")
     XCTAssertEqual(TableTexts.index(of: .special(.cloud)), "9¾")
-    XCTAssertNil(TableTexts.index(of: .special(.bomb)))
+    for card in deck where card.number == nil && card != .special(.cloud) && card != .special(.juggler) {
+      XCTAssertEqual(TableTexts.index(of: card), String(TableTexts.name(of: card).prefix(1)))
+    }
     let hand: [PlayingCard] = [.wizard(.red), .number(.blue, 2), .special(.bomb), .wizard(.blue)]
     XCTAssertEqual(TableTexts.cardsToExplain(in: hand), [.wizard(.red), .special(.bomb)])
   }

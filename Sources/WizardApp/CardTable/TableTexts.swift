@@ -23,22 +23,17 @@ enum TableTexts {
     }
   }
 
-  /// What the corner of a card says: its value, or the letter of a Wizard or Jester. `nil` for special cards without a
-  /// value.
-  static func index(of card: PlayingCard) -> String? {
+  /// What the corner of a card says: the value it counts as, otherwise the first letter of its name.
+  static func index(of card: PlayingCard) -> String {
     switch card {
     case .number(_, let value):
       return "\(value)"
-    case .wizard:
-      return AppText.string("UI.Card.Wizard.Index", fallback: "W")
-    case .jester:
-      return AppText.string("UI.Card.Jester.Index", fallback: "J")
     case .special(.juggler):
       return "7½"
     case .special(.cloud):
       return "9¾"
-    case .special:
-      return nil
+    case .wizard, .jester, .special:
+      return String(name(of: card).prefix(1))
     }
   }
 
@@ -148,24 +143,18 @@ enum TableTexts {
     return game.players[(index + 1) % game.players.count]
   }
 
-  /// The button that sends the picked card or number.
+  /// The button that sends the picked card.
   static func confirmTitle(for options: SeatOptions, selection: TableSelection) -> String {
     switch options {
     case .play:
-      guard let card = selection.handCard else {
-        return AppText.string("UI.CardTable.PickCard", fallback: "Pick a card")
-      }
-      return AppText.format("UI.CardTable.PlayCard", fallback: "Play %@", name(of: card))
+      return selection.handCard.map {
+        AppText.format("UI.CardTable.PlayCard", fallback: "Play %@", name(of: $0))
+      } ?? ""
     case .pass:
       return AppText.string("UI.CardTable.PassCard", fallback: "Pass the card")
     case .exchange:
       return AppText.string("UI.CardTable.Exchange", fallback: "Swap")
-    case .bet:
-      guard let bet = selection.bet else {
-        return AppText.string("UI.CardTable.PickBet", fallback: "Pick a number")
-      }
-      return AppText.format("UI.CardTable.Bet", fallback: "Bet %lld", bet)
-    case .nothing, .deal, .chooseTrump, .declare, .changeBet:
+    case .nothing, .deal, .chooseTrump, .bet, .declare, .changeBet:
       return ""
     }
   }
@@ -221,16 +210,6 @@ enum TableTexts {
       )
     }
     return nil
-  }
-
-  /// How close the own bet is. `missing`: tricks still to win, negative with too many.
-  static func progress(missing: Int) -> String {
-    if missing == 0 {
-      return AppText.string("UI.CardTable.Progress.Exact", fallback: "Right on your bet")
-    }
-    return missing > 0
-      ? AppText.format("UI.CardTable.Progress.Missing", fallback: "%lld to go", missing)
-      : AppText.format("UI.CardTable.Progress.TooMany", fallback: "%lld too many", -missing)
   }
 
   /// "Round 3 of 15" for the round on the table, also while its result is shown.

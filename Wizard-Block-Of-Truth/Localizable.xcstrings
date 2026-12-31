@@ -1683,22 +1683,6 @@
         }
       }
     },
-    "UI.Card.Jester.Index" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "N"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "J"
-          }
-        }
-      }
-    },
     "UI.Card.Juggler" : {
       "localizations" : {
         "de" : {
@@ -1907,22 +1891,6 @@
         }
       }
     },
-    "UI.Card.Wizard.Index" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Z"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "W"
-          }
-        }
-      }
-    },
     "UI.CardTable.Away" : {
       "localizations" : {
         "de" : {
@@ -2015,6 +1983,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Secret bet"
+          }
+        }
+      }
+    },
+    "UI.CardTable.BetReminder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe unten auf eine Zahl."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap one of the numbers below."
           }
         }
       }
@@ -2419,38 +2403,6 @@
         }
       }
     },
-    "UI.CardTable.PickBet" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle eine Zahl"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick a number"
-          }
-        }
-      }
-    },
-    "UI.CardTable.PickCard" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle eine Karte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick a card"
-          }
-        }
-      }
-    },
     "UI.CardTable.PlayCard" : {
       "localizations" : {
         "de" : {
@@ -2463,54 +2415,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Play %@"
-          }
-        }
-      }
-    },
-    "UI.CardTable.Progress.Exact" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Genau deine Ansage"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Right on your bet"
-          }
-        }
-      }
-    },
-    "UI.CardTable.Progress.Missing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "noch %lld"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld to go"
-          }
-        }
-      }
-    },
-    "UI.CardTable.Progress.TooMany" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld zu viel"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld too many"
           }
         }
       }

@@ -23,7 +23,6 @@ extension Suit {
 /// The front of a card. All cards are built the same way: what it counts as in the upper left corner, so it can be read
 /// in a fanned hand, and one picture in the middle. Cards without a suit also have their name on them.
 struct CardFaceView: View {
-  static let heightRatio: CGFloat = 1.45
   /// Below this width a name could not be read.
   private static let minimumWidthForName: CGFloat = 40
 
@@ -45,7 +44,7 @@ struct CardFaceView: View {
           .resizable()
           .scaledToFit()
           .frame(width: width * 0.7, height: width * 0.7)
-          .offset(y: TableTexts.index(of: card) == nil ? -width * 0.04 : width * 0.08)
+          .offset(y: width * 0.08)
           // The drawings for a light background, whatever the app looks like.
           .environment(\.colorScheme, .light)
         if width >= Self.minimumWidthForName {
@@ -55,7 +54,7 @@ struct CardFaceView: View {
       corner
     }
     .foregroundStyle(WizardColor.avatarInk)
-    .frame(width: width, height: width * Self.heightRatio)
+    .frame(width: width, height: width * TableRing.cardRatio)
     .clipShape(outline)
     .overlay { outline.strokeBorder(WizardColor.line, lineWidth: 1) }
     .accessibilityElement(children: .ignore)
@@ -66,18 +65,15 @@ struct CardFaceView: View {
     RoundedRectangle(cornerRadius: width * 0.14, style: .continuous)
   }
 
-  @ViewBuilder
   private var corner: some View {
-    if let index = TableTexts.index(of: card) {
-      Text(verbatim: index)
-        .font(WizardFont.fixedDisplay(width * 0.48))
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
-        .frame(width: width * 0.5, height: width * 0.46, alignment: .leading)
-        .padding(.leading, width * 0.08)
-        .padding(.top, width * 0.04)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
+    Text(verbatim: TableTexts.index(of: card))
+      .font(WizardFont.fixedDisplay(width * 0.48))
+      .lineLimit(1)
+      .minimumScaleFactor(0.5)
+      .frame(width: width * 0.5, height: width * 0.46, alignment: .leading)
+      .padding(.leading, width * 0.08)
+      .padding(.top, width * 0.04)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
 
   private var name: some View {

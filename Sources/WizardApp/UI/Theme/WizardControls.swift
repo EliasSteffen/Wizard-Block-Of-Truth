@@ -261,55 +261,104 @@ struct NumberGrid: View {
   var forbidden: Int?
   var suggested: Int?
   var isDisabled = false
-  /// Smaller keys, for a screen that also has to show the cards.
-  var isCompact = false
   let onSelect: (Int) -> Void
 
   private var columns: [GridItem] {
-    let count = isCompact ? max(4, min(maximum + 1, 7)) : maximum > 11 ? 5 : 4
-    return Array(repeating: GridItem(.flexible(), spacing: 8), count: count)
+    Array(repeating: GridItem(.flexible(), spacing: 8), count: maximum > 11 ? 5 : 4)
   }
 
   var body: some View {
     LazyVGrid(columns: columns, spacing: 8) {
       ForEach(0...max(0, maximum), id: \.self) { number in
-        key(number)
+        NumberKey(
+          number: number,
+          maxWidth: 59,
+          isSelected: number == selected,
+          isForbidden: number == forbidden,
+          isSuggested: number == suggested
+        ) { onSelect(number) }
+        .disabled(isDisabled)
+        .opacity(isDisabled ? 0.45 : 1)
       }
     }
     .sensoryFeedback(.impact(weight: .light), trigger: selected)
   }
+}
 
-  private func key(_ number: Int) -> some View {
-    let isSelected = number == selected
-    let isForbidden = number == forbidden
-    return Button {
-      onSelect(number)
-    } label: {
-      Text(verbatim: "\(number)")
-        .font(isCompact ? WizardFont.section : WizardFont.title)
-        .minimumScaleFactor(0.6)
-        .foregroundStyle(isSelected ? WizardColor.onAccent : isForbidden ? WizardColor.muted : WizardColor.text)
-        .frame(maxWidth: .infinity)
-        .frame(height: isCompact ? 46 : 66)
-        .background(isSelected ? WizardColor.accent : WizardColor.raised, in: HexagonShape())
+/// Keys for 0…`maximum` in centered rows, for a screen that also has to show the cards. A tap is the decision.
+struct NumberRows: View {
+  let maximum: Int
+  var forbidden: Int?
+  let onSelect: (Int) -> Void
+
+  private static let maximumPerRow = 7
+
+  private var rows: [[Int]] {
+    let numbers = Array(0...max(0, maximum))
+    let rowCount = (numbers.count + Self.maximumPerRow - 1) / Self.maximumPerRow
+    let perRow = (numbers.count + rowCount - 1) / rowCount
+    return stride(from: 0, to: numbers.count, by: perRow).map { Array(numbers[$0..<min($0 + perRow, numbers.count)]) }
+  }
+
+  var body: some View {
+    let rows = rows
+    VStack(spacing: 6) {
+      ForEach(rows, id: \.first) { row in
+        HStack(spacing: 6) {
+          ForEach(row, id: \.self) { number in
+            NumberKey(number: number, maxWidth: rows.count > 1 ? 44 : 60, isForbidden: number == forbidden) {
+              onSelect(number)
+            }
+          }
+        }
+      }
+    }
+    // The keys are as high as their width asks for.
+    .fixedSize(horizontal: false, vertical: true)
+  }
+}
+
+/// A regular hexagon with a number.
+private struct NumberKey: View {
+  let number: Int
+  let maxWidth: CGFloat
+  var isSelected = false
+  var isForbidden = false
+  var isSuggested = false
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      HexagonShape()
+        .fill(isSelected ? WizardColor.accent : WizardColor.raised)
         .overlay {
-          if number == suggested, !isSelected {
+          if isSuggested, !isSelected {
             HexagonShape().strokeBorder(WizardColor.amber, lineWidth: 2)
           }
+        }
+        .overlay {
+          Text(verbatim: "\(number)")
+            .font(maxWidth > 50 ? WizardFont.title : WizardFont.section)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .foregroundStyle(isSelected ? WizardColor.onAccent : isForbidden ? WizardColor.muted : WizardColor.text)
+            .padding(.horizontal, 6)
         }
         .overlay {
           if isForbidden {
             Capsule()
               .fill(WizardColor.ember)
-              .frame(width: isCompact ? 30 : 44, height: 4)
+              .frame(width: maxWidth * 0.7, height: 4)
               .rotationEffect(.degrees(-38))
           }
         }
-        .contentShape(HexagonShape())
+        .aspectRatio(1 / 1.12, contentMode: .fit)
+        .frame(maxWidth: maxWidth, maxHeight: maxWidth * 1.12)
+        .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
-    .disabled(isDisabled || isForbidden)
-    .opacity(isDisabled ? 0.45 : 1)
+    .disabled(isForbidden)
+    .accessibilityLabel(Text(verbatim: "\(number)"))
     .accessibilityAddTraits(isSelected ? .isSelected : [])
     .accessibilityHint(isForbidden ? Text("UI.NumberGrid.Forbidden.AccessibilityHint") : Text(verbatim: ""))
   }

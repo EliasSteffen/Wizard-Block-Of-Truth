@@ -5,7 +5,6 @@ struct TableSelection: Equatable {
   var handCard: PlayingCard?
   /// Witch: the card of the trick to take.
   var trickCard: PlayingCard?
-  var bet: Int?
 
   /// The move the picks add up to; `nil` while something is missing or not possible.
   func action(for options: SeatOptions) -> SeatAction? {
@@ -14,11 +13,9 @@ struct TableSelection: Equatable {
       handCard.map(SeatAction.play)
     case .pass:
       handCard.map(SeatAction.pass)
-    case .bet:
-      bet.map(SeatAction.bet)
     case .exchange:
       if let handCard, let trickCard { .exchange(give: handCard, take: trickCard) } else { nil }
-    case .nothing, .deal, .chooseTrump, .declare, .changeBet:
+    case .nothing, .deal, .chooseTrump, .bet, .declare, .changeBet:
       nil
     }
     return action.flatMap { options.allows($0) ? $0 : nil }
