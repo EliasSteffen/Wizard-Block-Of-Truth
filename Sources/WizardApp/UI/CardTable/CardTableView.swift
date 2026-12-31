@@ -275,7 +275,7 @@ struct CardTableView<Banner: View>: View {
   }
 
   /// Two rows of cards have to fit between the seats and the hand.
-  private var trickCardWidth: CGFloat { min(80, max(42, (height - 560) / 2.9)) }
+  private var trickCardWidth: CGFloat { min(80, max(42, (height - 520) / 2.9)) }
 
   private var nextSeat: UUID? {
     guard !isPaused, case .playing(let seat) = view.stage else { return nil }
