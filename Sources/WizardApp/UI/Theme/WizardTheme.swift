@@ -29,6 +29,9 @@ enum WizardColor {
   static let avatarInk = Color(hex: 0x140D22)
   /// Playing cards without a suit. Like the suits the same in light and dark.
   static let cardPaper = Color(hex: 0xF4F0FF)
+  static let cardBack = Color(hex: 0x53349A)
+  static let cardBackLine = Color(hex: 0xA896FF)
+  static let cardBackMark = Color(hex: 0xFFB64A)
 
   static func player(_ color: PlayerColor) -> Color {
     switch color {

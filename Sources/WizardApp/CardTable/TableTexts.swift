@@ -183,18 +183,6 @@ enum TableTexts {
       : AppText.format("UI.CardTable.Trump.Beats", fallback: "%@ beats every other suit.", trump.name)
   }
 
-  /// "Merlin plays Red 7."
-  static func news(of play: PlayedCard, in view: SeatView) -> String {
-    play.seat == view.seat
-      ? AppText.format("UI.CardTable.News.YouPlayed", fallback: "You play %@.", name(of: play))
-      : AppText.format(
-        "UI.CardTable.News.Played",
-        fallback: "%1$@ plays %2$@.",
-        name(of: play.seat, in: view),
-        name(of: play)
-      )
-  }
-
   /// Swaps everybody at the table would see.
   static func swapNote(for view: SeatView) -> String? {
     if let exchange = view.lastTrick?.exchange, view.trick?.plays.isEmpty == true {

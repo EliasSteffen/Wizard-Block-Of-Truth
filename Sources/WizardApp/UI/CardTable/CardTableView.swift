@@ -36,6 +36,12 @@ struct CardTableView<Banner: View>: View {
   /// Of the whole screen between the bars.
   @State private var height: CGFloat = 720
   @State private var ownSideHeight: CGFloat = 240
+  /// Of what is above and below the table.
+  @State private var factsHeight: CGFloat = 60
+  @State private var notesHeight: CGFloat = 0
+  /// Of the table on the screen.
+  @State private var tableFrame = CGRect.zero
+  @State private var handCenters: [PlayingCard: CGPoint] = [:]
   @State private var isRemindedToBet = false
   /// The round of the last reminder. One per round is enough.
   @State private var remindedRound: Int?
@@ -59,6 +65,18 @@ struct CardTableView<Banner: View>: View {
   /// Small phones: the places around the table are drawn smaller, so that the cards stay in sight.
   private var isCompact: Bool { height < 700 }
 
+  private var spacing: CGFloat { isCompact ? 8 : 10 }
+
+  /// The table takes the space the rest leaves. With large texts the screen scrolls.
+  private var tableHeight: CGFloat {
+    let free = height - ownSideHeight - factsHeight - notesHeight - 2 * spacing - 16
+    let hasCards = presenter.scene != nil || !TableRingView.showsTurnedUp(in: view, hasTrick: false)
+    return min(max(free, isCompact ? 280 : hasCards ? 340 : 293), 440)
+  }
+
+  /// The deck is still in the middle.
+  private var dealing: TrickPresenter.Dealing? { presenter.dealing(in: view) }
+
   /// The screen still shows what happened before.
   private var isPaused: Bool { presenter.isBehind(view) }
   private var showsResult: Bool { isRoundOver && !isPaused }
@@ -72,46 +90,69 @@ struct CardTableView<Banner: View>: View {
 
   var body: some View {
     ScrollView {
-      VStack(spacing: isCompact ? 8 : 10) {
-        Group {
+      VStack(spacing: spacing) {
+        VStack(spacing: spacing) {
           banner()
           ForEach(awayPlayers, id: \.id) { awayNotice($0) }
           if showsResult {
             RoundResultView(view: view)
           } else if view.trump != nil {
+            // Keeps its place until everyone has their cards.
             roundFacts
+              .opacity(dealing == nil ? 1 : 0)
+              .accessibilityHidden(dealing != nil)
           }
         }
-        .fixedSize(horizontal: false, vertical: true)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { factsHeight = $0 }
         if !showsResult {
           TableRingView(
             snapshot: table.snapshot,
             players: players,
-            scene: presenter.scene,
-            wonTricks: wonTricks,
+            dealing: dealing,
+            hasTrick: presenter.scene != nil,
+            heldCards: counts { presenter.heldCards(of: $0, in: view) },
+            wonTricks: counts { presenter.wonTricks(of: $0, in: view) },
             waitingFor: isPaused ? [] : view.stage.waitingFor,
-            choices: isPaused ? [] : view.options.trickCards,
             isCompact: isCompact,
-            selection: $selection.trickCard,
             onTapPlayer: { sheet = .player($0) },
             onExplain: explain
           )
-          // Takes the space the rest leaves.
-          .frame(minHeight: isCompact ? 268 : presenter.scene == nil ? 293 : 320, maxHeight: 440)
-          Group { notes }
-            .fixedSize(horizontal: false, vertical: true)
+          .frame(maxWidth: 460)
+          .frame(height: tableHeight)
+          .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(TableSpace.name)) } action: { tableFrame = $0 }
+          VStack(spacing: spacing) { notes }
+            .opacity(dealing == nil ? 1 : 0)
+            .accessibilityHidden(dealing != nil)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { notesHeight = $0 }
         }
       }
       .padding(.horizontal, 16)
       .padding(.vertical, 8)
       .frame(maxWidth: 720)
-      .frame(maxWidth: .infinity, minHeight: showsResult ? nil : max(0, height - ownSideHeight), alignment: .top)
+      .frame(maxWidth: .infinity)
     }
     .scrollBounceBehavior(.basedOnSize)
     .safeAreaInset(edge: .bottom, spacing: 0) {
       ownSide
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { ownSideHeight = $0 }
     }
+    .overlay {
+      if !showsResult {
+        TrickView(
+          scene: presenter.scene,
+          view: view,
+          players: players,
+          tableFrame: tableFrame,
+          handCenters: handCenters,
+          handCardWidth: handCardWidth,
+          choices: isPaused ? [] : view.options.trickCards,
+          isCompact: isCompact,
+          selection: $selection.trickCard,
+          onExplain: explain
+        )
+      }
+    }
+    .coordinateSpace(.named(TableSpace.name))
     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
     .wizardBackground()
     .navigationTitle(TableTexts.title(for: view))
@@ -165,6 +206,7 @@ struct CardTableView<Banner: View>: View {
     .sensoryFeedback(.impact(weight: .light), trigger: presenter.scene?.trick.plays.count) { _, count in
       (count ?? 0) > 0
     }
+    .sensoryFeedback(.impact(weight: .light), trigger: dealing?.cards(of: view.seat)) { _, count in (count ?? 0) > 0 }
     .keepsScreenAwake(true)
     .reviewPromptOnGameFinish(gameId: view.game.id, isFinished: view.game.isFinished)
   }
@@ -176,19 +218,19 @@ struct CardTableView<Banner: View>: View {
     return Array(players[own...] + players[..<own])
   }
 
-  /// Tricks won in this round; `nil` as long as nobody has any.
-  private var wonTricks: [UUID: Int]? {
-    guard view.lastTrick != nil else { return nil }
-    return Dictionary(uniqueKeysWithValues: players.map { ($0.id, presenter.wonTricks(of: $0.id, in: view)) })
+  private func counts(_ count: (UUID) -> Int) -> [UUID: Int] {
+    Dictionary(uniqueKeysWithValues: players.map { ($0.id, count($0.id)) })
   }
+
+  private var handCardWidth: CGFloat { HandView.cardWidth(for: view.hand.count, isCompact: isCompact) }
 
   // MARK: - Round
 
   /// Trump, before the first trick with what that means, then with the turned-up card and the suit to follow.
   private var roundFacts: some View {
-    let isExplained = view.stage.isBeforeFirstTrick && !isPaused
+    let isExplained = view.stage.isBeforeFirstTrick && (!isPaused || dealing != nil)
     return HStack(spacing: 12) {
-      if let card = view.turnedUp, !TableRingView.showsTurnedUp(in: view, scene: presenter.scene) {
+      if let card = view.turnedUp, !TableRingView.showsTurnedUp(in: view, hasTrick: presenter.scene != nil) {
         CardFaceView(card: card, width: 28)
           .onTapGesture { explain(card) }
           .accessibilityAddTraits(.isButton)
@@ -283,7 +325,7 @@ struct CardTableView<Banner: View>: View {
       }
       .wizardCard(padding: 10)
     }
-    if !view.hand.isEmpty {
+    if cards.isEmpty, !view.hand.isEmpty {
       Text("UI.CardTable.Guide.Hint")
         .font(.footnote)
         .foregroundStyle(WizardColor.muted)
@@ -332,8 +374,12 @@ struct CardTableView<Banner: View>: View {
       if !view.hand.isEmpty {
         HandView(
           cards: view.hand,
+          dealtCount: dealing?.cards(of: view.seat) ?? view.hand.count,
           choices: handChoices,
+          cardWidth: handCardWidth,
+          deck: CGPoint(x: tableFrame.midX, y: tableFrame.midY),
           selection: $selection.handCard,
+          centers: $handCenters,
           onPlay: playFromHand,
           onExplain: explain
         )
@@ -350,8 +396,6 @@ struct CardTableView<Banner: View>: View {
       } else {
         TableActionPanel(
           view: view,
-          news: news,
-          isResult: presenter.scene?.result != nil,
           isPaused: isPaused,
           selection: $selection,
           isEnabled: table.isReady,
@@ -366,13 +410,6 @@ struct CardTableView<Banner: View>: View {
     .frame(maxWidth: .infinity)
     .background(WizardColor.background)
     .animation(.snappy, value: view.options)
-  }
-
-  /// What the last step on the table was.
-  private var news: String? {
-    guard let scene = presenter.scene else { return nil }
-    if let result = scene.result { return TableTexts.result(of: result, in: view) }
-    return scene.trick.plays.last.map { TableTexts.news(of: $0, in: view) }
   }
 
   /// While cards are played, one can be picked early. Before that a tap explains the card.

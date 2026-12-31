@@ -280,6 +280,8 @@ final class CardTableTests: XCTestCase {
       await withCheckedContinuation { waiting = $0 }
     }
 
+    func forget() { beats = [] }
+
     /// Ends the current pause and waits for what the presenter does next.
     func next(_ presenter: TrickPresenter) async throws {
       for _ in 0..<400 where waiting == nil { try await Task.sleep(for: .milliseconds(5)) }
@@ -292,6 +294,45 @@ final class CardTableTests: XCTestCase {
     }
   }
 
+  func testANewRoundIsShuffledAndDealt() async throws {
+    let (start, me) = try makeTable()
+    var table = start
+    let stepper = Stepper()
+    let presenter = TrickPresenter { await stepper.pause($0) }
+    presenter.update(table.view(for: me))
+    try step(&table)
+    let view = table.view(for: me)
+    let first = try XCTUnwrap(view.stage.waitingFor.first)
+    func held() -> [Int] { [first, me].map { presenter.heldCards(of: $0, in: view) } }
+    XCTAssertTrue(presenter.isBehind(view), "even before the update")
+    presenter.update(view)
+    XCTAssertNil(try XCTUnwrap(presenter.dealing(in: view)).packets, "first the deck is shuffled")
+    XCTAssertEqual(held(), [0, 0])
+    try await stepper.next(presenter)
+    XCTAssertEqual(held(), [1, 0], "whoever is after the dealer gets the first card")
+    for _ in 0..<2 { try await stepper.next(presenter) }
+    XCTAssertEqual(held(), [1, 1])
+    try await stepper.next(presenter)
+    XCTAssertNil(presenter.dealing(in: view))
+    XCTAssertFalse(presenter.isBehind(view))
+    XCTAssertEqual(stepper.beats, [.shuffling, .packet(of: 3), .packet(of: 3), .packet(of: 3)])
+
+    let late = TrickPresenter { _ in }
+    late.update(view)
+    XCTAssertFalse(late.isBehind(view), "it was dealt before the screen opened")
+    XCTAssertEqual(late.heldCards(of: me, in: view), 1)
+  }
+
+  func testLargeHandsAreDealtInPackets() {
+    let seats = (0..<3).map { _ in UUID() }
+    var dealing = TrickPresenter.Dealing(seats: seats, handSize: 12)
+    XCTAssertEqual(dealing.packetCount, 12)
+    dealing.packets = 4
+    XCTAssertEqual(seats.map(dealing.cards), [6, 3, 3])
+    dealing.packets = dealing.packetCount
+    XCTAssertEqual(seats.map(dealing.cards), [12, 12, 12])
+  }
+
   func testEveryCardOfATrickGetsItsMoment() async throws {
     let (start, me) = try makeTable()
     var table = start
@@ -301,6 +342,8 @@ final class CardTableTests: XCTestCase {
     while case .readyToDeal = table.stage { try step(&table) }
     while table.stage.isBeforeFirstTrick { try step(&table) }
     presenter.update(table.view(for: me))
+    for _ in 0..<4 { try await stepper.next(presenter) }
+    stepper.forget()
     XCTAssertEqual(presenter.scene?.trick.plays, [], "the table is ready for cards")
     XCTAssertFalse(presenter.isBehind(table.view(for: me)))
 
@@ -316,17 +359,23 @@ final class CardTableTests: XCTestCase {
       XCTAssertNil(presenter.scene?.result)
       XCTAssertTrue(presenter.isBehind(view))
       XCTAssertEqual(presenter.wonTricks(of: winner, in: view), 0, "nothing is given away")
+      let held = view.game.players.reduce(0) { $0 + presenter.heldCards(of: $1.id, in: view) }
+      XCTAssertEqual(held, 3 - count, "a card stays in the hand until it is shown")
       try await stepper.next(presenter)
     }
     XCTAssertEqual(presenter.scene?.result, last)
-    XCTAssertEqual(presenter.wonTricks(of: winner, in: view), 1)
+    XCTAssertEqual(presenter.scene?.isGathered, false)
+    try await stepper.next(presenter)
+    XCTAssertEqual(presenter.scene?.isGathered, true)
+    XCTAssertEqual(presenter.wonTricks(of: winner, in: view), 0, "the trick is still in the middle")
     try await stepper.next(presenter)
     XCTAssertEqual(presenter.scene?.trick.plays, [], "the cards go to the winner")
+    XCTAssertEqual(presenter.wonTricks(of: winner, in: view), 1)
     XCTAssertTrue(presenter.isBehind(view))
     try await stepper.next(presenter)
     XCTAssertFalse(presenter.isBehind(view))
     XCTAssertNil(presenter.scene, "the round had only one trick")
-    XCTAssertEqual(stepper.beats, [.card, .card, .card, .result, .collecting])
+    XCTAssertEqual(stepper.beats, [.card, .card, .card, .result, .gathering, .collecting])
     presenter.update(view)
     XCTAssertFalse(presenter.isBehind(view), "shown once")
 
@@ -343,14 +392,18 @@ final class CardTableTests: XCTestCase {
     let stepper = Stepper()
     let presenter = TrickPresenter { await stepper.pause($0) }
     presenter.update(table.view(for: me))
+    try step(&table)
+    presenter.update(table.view(for: me))
+    for _ in 0..<4 { try await stepper.next(presenter) }
+    stepper.forget()
     // The table plays the only trick by itself after the last bet.
     while table.deal?.completedTricks.isEmpty ?? true {
       try step(&table)
       presenter.update(table.view(for: me))
     }
     XCTAssertEqual(presenter.scene?.trick.plays.count, 1)
-    for _ in 0..<5 { try await stepper.next(presenter) }
-    XCTAssertEqual(stepper.beats, [.card, .card, .card, .result, .collecting])
+    for _ in 0..<6 { try await stepper.next(presenter) }
+    XCTAssertEqual(stepper.beats, [.card, .card, .card, .result, .gathering, .collecting])
   }
 
   /// Whole rounds with every special card: the screen always catches up and keeps a trick as long as it is needed.
@@ -373,7 +426,11 @@ final class CardTableTests: XCTestCase {
           XCTAssertNil(presenter.scene?.result)
         }
         for player in table.game.players {
-          XCTAssertEqual(presenter.wonTricks(of: player.id, in: view), view.seats[player.id]?.wonTricks)
+          XCTAssertEqual(presenter.heldCards(of: player.id, in: view), view.seats[player.id]?.cardCount)
+          let isOnTheTable = view.stage.isAfterTrick && view.lastTrick?.winner == player.id
+          XCTAssertEqual(
+            presenter.wonTricks(of: player.id, in: view) + (isOnTheTable ? 1 : 0), view.seats[player.id]?.wonTricks
+          )
         }
       }
     }
@@ -387,30 +444,63 @@ final class CardTableTests: XCTestCase {
 
   func testEveryoneAndTheirCardsFitAroundTheTable() {
     let phones: [(CGSize, Bool)] = [
-      (CGSize(width: 343, height: 268), true), (CGSize(width: 343, height: 330), true),
-      (CGSize(width: 361, height: 320), false), (CGSize(width: 361, height: 377), false),
+      (CGSize(width: 343, height: 280), true), (CGSize(width: 343, height: 330), true),
+      (CGSize(width: 361, height: 340), false), (CGSize(width: 361, height: 377), false),
       (CGSize(width: 408, height: 440), false), (CGSize(width: 460, height: 440), false),
     ]
     for (size, isCompact) in phones {
       for count in 2...6 {
-        let ring = TableRing(size: size, count: count, isCompact: isCompact)
-        let card = CGSize(width: ring.cardWidth, height: ring.cardWidth * TableRing.cardRatio)
-        func rect(_ center: CGPoint, _ size: CGSize) -> CGRect {
-          CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height)
-            .insetBy(dx: 0.5, dy: 0.5)
-        }
-        let places = ring.seats.map { rect($0, ring.seatSize) } + ring.cards.map { rect($0, card) }
         let place = "\(count) players on \(size)"
+        let ring = TableRing(size: size, count: count, isCompact: isCompact)
         XCTAssertGreaterThanOrEqual(ring.cardWidth, 36, place)
-        for (index, first) in places.enumerated() {
-          XCTAssertTrue(CGRect(origin: .zero, size: size).contains(first), place)
-          for second in places.dropFirst(index + 1) {
-            XCTAssertFalse(first.intersects(second), "\(place): \(first) and \(second)")
+        XCTAssertLessThan(ring.seats[1].x, size.width / 2 + 1, "play goes clockwise, so the next one sits on the left")
+
+        let seats = ring.seats.map {
+          CGRect(
+            x: $0.x - ring.seatSize.width / 2, y: $0.y - ring.seatSize.height / 2,
+            width: ring.seatSize.width, height: ring.seatSize.height
+          )
+        }
+        let cards = ring.cards.map {
+          CGRect(
+            x: ring.center.x + $0.offset.width - ring.cardWidth / 2,
+            y: ring.center.y + $0.offset.height - ring.cardWidth * TableRing.cardRatio / 2,
+            width: ring.cardWidth, height: ring.cardWidth * TableRing.cardRatio
+          )
+        }
+        for (index, seat) in seats.enumerated() {
+          XCTAssertTrue(CGRect(origin: .zero, size: size).insetBy(dx: -0.5, dy: -0.5).contains(seat), place)
+          for other in seats.dropFirst(index + 1) { XCTAssertFalse(seat.intersects(other), place) }
+          for card in cards { XCTAssertFalse(seat.insetBy(dx: 1, dy: 1).intersects(card), place) }
+        }
+        // The upper left corners stay readable, whichever card lies on top.
+        for (index, card) in cards.enumerated() {
+          let corner = CGRect(
+            x: card.minX, y: card.minY + ring.cardWidth * 0.06, width: ring.cardWidth * 0.5, height: ring.cardWidth * 0.4
+          )
+          for (other, cover) in cards.enumerated() where other != index {
+            let hidden = corner.intersection(cover)
+            let share = hidden.isNull ? 0 : hidden.width * hidden.height / (corner.width * corner.height)
+            XCTAssertLessThan(share, 0.3, "\(place): card \(other) covers card \(index)")
           }
         }
-        XCTAssertLessThan(ring.seats[1].x, size.width / 2 + 1, "play goes clockwise, so the next one sits on the left")
       }
     }
+  }
+
+  func testAHandIsHeldAsAFan() {
+    let card = CGSize(width: 62, height: 90)
+    for count in 1...10 {
+      let fan = CardFan(count: count, card: card, maxWidth: 343, lean: 6, spread: 30)
+      XCTAssertEqual(fan.centers.count, count)
+      XCTAssertLessThanOrEqual(fan.size.width, 343.5)
+      XCTAssertLessThan(fan.size.height, 125)
+      for (left, right) in zip(fan.centers, fan.centers.dropFirst()) {
+        XCTAssertGreaterThan(right.x - left.x, 24, "\(count) cards: the value in the corner stays in sight")
+      }
+      XCTAssertEqual(fan.centers.map(\.x).reduce(0, +) / CGFloat(count), fan.size.width / 2, accuracy: 0.01)
+    }
+    XCTAssertEqual(CardFan(count: 0, card: card, maxWidth: 343, lean: 6, spread: 30).size, .zero)
   }
 
   func testOnlyPossiblePicksBecomeMoves() {

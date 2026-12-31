@@ -1,17 +1,27 @@
 import SwiftUI
 import WizardCardPlay
 
-/// The player's own cards, up to twenty in two fanned rows. The first tap raises a card, a second tap or dragging it
+/// The player's own cards as a fan, up to twenty in two rows. The first tap raises a card, a second tap or dragging it
 /// up plays it. A card that can't be picked right now explains itself instead.
 struct HandView: View {
   let cards: [PlayingCard]
+  /// So many of them have been dealt.
+  let dealtCount: Int
   /// Cards to pick from; the others are dimmed. `nil`: nothing to pick, all look normal.
   let choices: [PlayingCard]?
+  let cardWidth: CGFloat
+  /// Where the deck is on the screen.
+  let deck: CGPoint
   @Binding var selection: PlayingCard?
+  /// Where each card is on the screen. Keeps those that were played, because they start from there.
+  @Binding var centers: [PlayingCard: CGPoint]
   let onPlay: (PlayingCard) -> Void
   let onExplain: (PlayingCard) -> Void
 
   private static let maximumPerRow = 10
+
+  @State private var center = CGPoint.zero
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private var rows: [[PlayingCard]] {
     guard cards.count > Self.maximumPerRow else { return [cards] }
@@ -19,35 +29,64 @@ struct HandView: View {
     return [Array(cards.prefix(half)), Array(cards.dropFirst(half))]
   }
 
-  private var cardWidth: CGFloat { cards.count > 5 ? 62 : 74 }
+  static func cardWidth(for count: Int, isCompact: Bool) -> CGFloat { isCompact || count > 5 ? 62 : 74 }
 
   var body: some View {
+    let dealt = Set(cards.prefix(dealtCount))
+    ZStack {
+      if dealt.count < cards.count {
+        // As high as with all cards from the start.
+        fans { _ in true }
+          .hidden()
+      }
+      fans { dealt.contains($0) }
+    }
+    .frame(maxWidth: 620)
+    .frame(maxWidth: .infinity)
+    // Room for the raised card.
+    .padding(.top, HandCard.lift)
+    .onGeometryChange(for: CGPoint.self) { $0.frame(in: .named(TableSpace.name)).center } action: { center = $0 }
+    .animation(.smooth(duration: 0.35), value: dealtCount)
+    .animation(.snappy, value: cards)
+    .sensoryFeedback(.selection, trigger: selection)
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(Text("UI.CardTable.Hand"))
+  }
+
+  private func fans(where isShown: @escaping (PlayingCard) -> Bool) -> some View {
+    let fan = FanLayout()
     let rows = rows
-    VStack(spacing: rows.count > 1 ? -cardWidth * 0.5 : 0) {
+    // The front row leaves the upper corners of the back row in sight.
+    return VStack(spacing: -cardWidth * 1.25) {
       ForEach(rows.indices, id: \.self) { index in
-        FanLayout(spacing: 6) {
-          ForEach(rows[index], id: \.self) { card in
+        let row = rows[index].filter(isShown)
+        fan {
+          ForEach(Array(row.enumerated()), id: \.element) { position, card in
             HandCard(
               card: card,
               width: cardWidth,
+              lean: fan.angle(of: position, in: row.count),
               isChoice: choices?.contains(card) ?? false,
               isDimmed: choices.map { !$0.contains(card) } ?? false,
               isSelected: selection == card,
               onTap: { tap(card) },
               onDragOut: { onPlay(card) }
             )
+            .onGeometryChange(for: CGPoint.self) { $0.frame(in: .named(TableSpace.name)).center } action: {
+              centers[card] = $0
+            }
+            .transition(.asymmetric(insertion: arrival, removal: .identity))
           }
         }
       }
     }
-    .frame(maxWidth: 620)
-    .frame(maxWidth: .infinity)
-    // Room for the raised card.
-    .padding(.top, HandCard.lift)
-    .animation(.snappy, value: cards)
-    .sensoryFeedback(.selection, trigger: selection)
-    .accessibilityElement(children: .contain)
-    .accessibilityLabel(Text("UI.CardTable.Hand"))
+  }
+
+  /// New cards come from the deck.
+  private var arrival: AnyTransition {
+    guard !reduceMotion else { return .opacity }
+    let way = CGSize(width: deck.x - center.x, height: deck.y - center.y)
+    return AnyTransition(CardFlight(start: CardPose(offset: way, scale: DeckView.width / cardWidth)))
   }
 
   private func tap(_ card: PlayingCard) {
@@ -67,6 +106,7 @@ private struct HandCard: View {
 
   let card: PlayingCard
   let width: CGFloat
+  let lean: Angle
   let isChoice: Bool
   let isDimmed: Bool
   let isSelected: Bool
@@ -90,6 +130,7 @@ private struct HandCard: View {
         }
       }
       .offset(y: isSelected ? -Self.lift : 0)
+      .rotationEffect(lean)
       .offset(drag)
       .animation(.snappy(duration: 0.2), value: isSelected)
       .animation(.snappy(duration: 0.2), value: drag)
@@ -111,25 +152,48 @@ private struct HandCard: View {
   }
 }
 
-/// Cards side by side; they overlap when there is not enough room.
+/// Cards held like in a hand, see `CardFan`. The layout only puts them in their places; turn each one by `angle(of:in:)`.
 struct FanLayout: Layout {
-  var spacing: CGFloat
+  /// Between two neighbours, in degrees.
+  var lean: Double = 6
+  /// At most between the first and the last card.
+  var spread: Double = 30
+
+  func angle(of index: Int, in count: Int) -> Angle {
+    .radians(CardFan.angle(of: index, in: count, lean: lean, spread: spread))
+  }
+
+  private func fan(_ subviews: Subviews, maxWidth: CGFloat?) -> CardFan {
+    CardFan(
+      count: subviews.count,
+      card: subviews.first?.sizeThatFits(.unspecified) ?? .zero,
+      maxWidth: maxWidth ?? .infinity,
+      lean: lean,
+      spread: spread
+    )
+  }
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-    let natural = sizes.reduce(0) { $0 + $1.width } + spacing * CGFloat(max(0, sizes.count - 1))
-    return CGSize(width: min(natural, proposal.width ?? natural), height: sizes.map(\.height).max() ?? 0)
+    fan(subviews, maxWidth: proposal.width).size
   }
 
   func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-    guard let last = subviews.last?.sizeThatFits(.unspecified) else { return }
-    let step = subviews.count > 1
-      ? min(last.width + spacing, (bounds.width - last.width) / CGFloat(subviews.count - 1))
-      : 0
-    for (index, subview) in subviews.enumerated() {
-      subview.place(at: CGPoint(x: bounds.minX + step * CGFloat(index), y: bounds.minY), proposal: .unspecified)
+    let centers = fan(subviews, maxWidth: proposal.width).centers
+    for (subview, center) in zip(subviews, centers) {
+      subview.place(
+        at: CGPoint(x: bounds.minX + center.x, y: bounds.minY + center.y), anchor: .center, proposal: .unspecified
+      )
     }
   }
+}
+
+/// The table screen between its bars, for cards that fly across it.
+enum TableSpace {
+  static let name = "cardTable"
+}
+
+extension CGRect {
+  fileprivate var center: CGPoint { CGPoint(x: midX, y: midY) }
 }
 
 #Preview("Hands") {
@@ -140,8 +204,12 @@ struct FanLayout: Layout {
       ForEach([1, 5, 10, 20], id: \.self) { count in
         HandView(
           cards: Array(deck.suffix(count)),
+          dealtCount: count,
           choices: Array(deck.suffix(count / 2 + 1)),
+          cardWidth: HandView.cardWidth(for: count, isCompact: false),
+          deck: .zero,
           selection: $selection,
+          centers: .constant([:]),
           onPlay: { _ in },
           onExplain: { _ in }
         )

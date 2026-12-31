@@ -5,7 +5,15 @@ import WizardCardPlay
 /// session like everyone else's.
 @MainActor
 public final class SeatAutopilot {
-  public typealias Pace = @MainActor (TableStage, _ isNewTrick: Bool) -> Duration
+  /// What the screens still show when it is the computer's turn.
+  public enum Opening {
+    /// The cards are shuffled and dealt.
+    case round
+    /// The last trick goes to its winner.
+    case trick
+  }
+
+  public typealias Pace = @MainActor (TableStage, Opening?) -> Duration
 
   private let session: HostSessionService
   private let authority: CardTableAuthority
@@ -25,25 +33,43 @@ public final class SeatAutopilot {
     self.pace = pace
   }
 
-  /// Everyone should see who is thinking before the card comes. After a trick the screens first show who gets it, so the
-  /// next one starts later.
-  public static let comfortablePace: Pace = { stage, isNewTrick in
-    if isNewTrick { return .milliseconds(3800) }
-    if case .bidding = stage { return .milliseconds(1100) }
-    return .milliseconds(1400)
+  /// Everyone should see who is thinking before the card comes. The screens need longer to deal a round and to show who
+  /// gets a trick.
+  public static let comfortablePace: Pace = { stage, opening in
+    switch opening {
+    case .round:
+      return .milliseconds(4800)
+    case .trick:
+      return .milliseconds(3800)
+    case nil:
+      if case .bidding = stage { return .milliseconds(1100) }
+      return .milliseconds(1400)
+    }
   }
 
   /// Call after every change. Plays on when the table waits for the computer.
   public func tableDidChange() {
     guard task == nil, nextSeat != nil else { return }
-    let isNewTrick = authority.table.moment.trick > 0 && authority.table.isBetweenTricks
-    let pause = pace(authority.table.stage, isNewTrick)
+    let pause = pace(authority.table.stage, opening)
     task = Task { [weak self] in
       try? await Task.sleep(for: pause)
       guard !Task.isCancelled, let self else { return }
       self.task = nil
       self.playOneSeat()
       self.tableDidChange()
+    }
+  }
+
+  private var opening: Opening? {
+    let table = authority.table
+    switch table.stage {
+    case .choosingTrump:
+      return .round
+    case .bidding(let waiting):
+      let isFirst = waiting.count == table.game.players.count
+      return isFirst && table.deal?.turnedUp?.letsPlayerChooseTrump != true ? .round : nil
+    default:
+      return table.moment.trick > 0 && table.isBetweenTricks ? .trick : nil
     }
   }
 

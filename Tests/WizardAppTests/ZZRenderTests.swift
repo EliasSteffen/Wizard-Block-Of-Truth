@@ -11,7 +11,7 @@ import XCTest
 final class ZZRenderTests: XCTestCase {
   @Observable
   final class StillTable: CardTablePlaying {
-    let snapshot: TableSnapshot
+    var snapshot: TableSnapshot
     let isReady = true
     let refusal: String? = nil
     let hosting: (any CardTableHosting)? = nil
@@ -41,8 +41,24 @@ final class ZZRenderTests: XCTestCase {
     throw XCTSkip("no such moment")
   }
 
-  private func render(_ name: String, _ view: SeatView, _ size: CGSize) throws {
-    let screen = CardTableView(table: StillTable(view), onShowFinalStandings: {}) { EmptyView() }
+  private func picture(_ name: String, of host: NSView) throws {
+    host.layoutSubtreeIfNeeded()
+    let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+    host.cacheDisplay(in: host.bounds, to: rep)
+    let text = try XCTUnwrap(rep.representation(using: .jpeg, properties: [.compressionFactor: 0.6])).base64EncodedString()
+    var start = text.startIndex
+    var part = 0
+    while start < text.endIndex {
+      let end = text.index(start, offsetBy: 3000, limitedBy: text.endIndex) ?? text.endIndex
+      print("PIC \(name) \(part) \(text[start..<end]) END")
+      start = end
+      part += 1
+    }
+  }
+
+  private func render(_ name: String, _ view: SeatView, _ size: CGSize, then next: [(TimeInterval, SeatView)] = []) throws {
+    let table = StillTable(view)
+    let screen = CardTableView(table: table, onShowFinalStandings: {}) { EmptyView() }
       .frame(width: size.width, height: size.height)
       .environment(\.colorScheme, .dark)
     let host = NSHostingView(rootView: screen)
@@ -50,18 +66,32 @@ final class ZZRenderTests: XCTestCase {
     let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
     window.appearance = NSAppearance(named: .darkAqua)
     window.contentView = host
-    RunLoop.main.run(until: Date().addingTimeInterval(1.5))
-    host.layoutSubtreeIfNeeded()
-    let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-    host.cacheDisplay(in: host.bounds, to: rep)
-    let data = try XCTUnwrap(rep.representation(using: .jpeg, properties: [.compressionFactor: 0.6]))
-    let text = data.base64EncodedString()
-    var start = text.startIndex
-    while start < text.endIndex {
-      let end = text.index(start, offsetBy: 3000, limitedBy: text.endIndex) ?? text.endIndex
-      print("PIC \(name) \(text[start..<end])")
-      start = end
+    window.orderFrontRegardless()
+    RunLoop.main.run(until: Date().addingTimeInterval(1.2))
+    if next.isEmpty { try picture(name, of: host) }
+    for (index, step) in next.enumerated() {
+      if table.snapshot.view != step.1 { table.snapshot = TableSnapshot(view: step.1, presence: [:]) }
+      RunLoop.main.run(until: Date().addingTimeInterval(step.0))
+      try picture("\(name)\(index)", of: host)
     }
+  }
+
+  /// The views from the first seat, from `isDone` on for some more moves.
+  private func views(players count: Int, round: Int, moves: Int, from isDone: (SeatView) -> Bool) throws -> [SeatView] {
+    let players = (0..<count).map { Player(id: UUID(), name: ["Host", "Merlin", "Morgana", "Circe"][$0]) }
+    var game = try Game(id: UUID(), name: "Test", mode: .cardPlay, players: players, rules: GameRules())
+    try game.apply(.startNewGame(startingDealer: players[0].id))
+    var table = try CardTable(game: game)
+    var found: [SeatView] = []
+    while table.stage != .finished, found.count <= moves {
+      let own = table.view(for: players[0].id)
+      if !found.isEmpty || (own.roundIndex >= round && isDone(own)) { found.append(own) }
+      let seat = try XCTUnwrap(table.stage.waitingFor.first)
+      try table.apply(
+        try XCTUnwrap(HeuristicAgent().action(for: table.view(for: seat))), by: seat, shuffler: SystemShuffler()
+      )
+    }
+    return found
   }
 
   func testRender() throws {
@@ -78,6 +108,12 @@ final class ZZRenderTests: XCTestCase {
     try render("b", view(players: 4, round: 2, until: isPlaying), phone)
     try render("c", view(players: 6, round: 8, until: isPlaying), phone)
     try render("d", view(players: 5, round: 7, until: isBetting), small)
-    try render("e", view(players: 3, round: 5, until: isPlaying), small)
+    try render("e", view(players: 3, round: 12, until: isPlaying), phone)
+    let deal = try views(players: 4, round: 4, moves: 1) { if case .readyToDeal = $0.stage { true } else { false } }
+    try render("f", deal[0], phone, then: [(0.5, deal[1]), (1.6, deal[1]), (3, deal[1])])
+    let trick = try views(players: 4, round: 4, moves: 4) {
+      if case .playing = $0.stage { $0.trick?.plays.isEmpty == true && $0.lastTrick != nil } else { false }
+    }
+    try render("g", trick[0], phone, then: [(0.25, trick[4]), (2.9, trick[4]), (1.25, trick[4]), (0.5, trick[4]), (2, trick[4])])
   }
 }

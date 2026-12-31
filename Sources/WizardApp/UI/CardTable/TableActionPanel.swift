@@ -2,13 +2,9 @@ import SwiftUI
 import WizardCardPlay
 import WizardDomain
 
-/// What just happened and what the player does next. Only offers what `SeatView.options` allows.
+/// What the player does next. Only offers what `SeatView.options` allows.
 struct TableActionPanel: View {
   let view: SeatView
-  /// The last card, or who got the trick.
-  let news: String?
-  /// `news` is about a finished trick.
-  let isResult: Bool
   /// The screen still shows what happened before.
   let isPaused: Bool
   @Binding var selection: TableSelection
@@ -22,15 +18,15 @@ struct TableActionPanel: View {
   private var isWaiting: Bool { view.options == .nothing }
   private var handSize: Int { view.round?.handSize ?? 0 }
 
-  private var isBidding: Bool { view.stage.isBidding && !isPaused }
-
   /// While cards are played the panel is always as high as on the own turn, so that the hand stays where it is.
   private var keepsHeight: Bool {
     switch view.stage {
     case .playing, .declaring, .changingBet, .passing, .exchanging:
       return true
-    case .notStarted, .readyToDeal, .choosingTrump, .bidding, .finished:
+    case .choosingTrump:
       return isPaused
+    case .notStarted, .readyToDeal, .bidding, .finished:
+      return false
     }
   }
 
@@ -43,25 +39,22 @@ struct TableActionPanel: View {
             .buttonStyle(.wizardPrimary)
         }
         .hidden()
-      } else if isBidding {
+      } else if view.stage.isBidding {
         // The same while everyone bets.
         NumberRows(maximum: handSize) { _ in }
           .hidden()
       }
       VStack(spacing: 10) {
         if isPaused {
-          newsLine
+          EmptyView()
         } else if case .bet = view.options {
           controls
             .disabled(!isEnabled)
         } else if isWaiting {
-          VStack(spacing: 4) {
-            newsLine
-            if let explanation {
-              line(explanation, font: .footnote, color: WizardColor.muted)
-            } else {
-              line(TableTexts.prompt(for: view), font: .subheadline, color: WizardColor.muted)
-            }
+          if let explanation {
+            line(explanation, font: .footnote, color: WizardColor.muted)
+          } else {
+            line(TableTexts.prompt(for: view), font: .subheadline, color: WizardColor.muted)
           }
           controls
             .disabled(!isEnabled)
@@ -83,13 +76,6 @@ struct TableActionPanel: View {
 
   private var twoLines: some View {
     Text(verbatim: "\n").font(.footnote)
-  }
-
-  @ViewBuilder
-  private var newsLine: some View {
-    if let news {
-      line(news, font: .headline, color: isResult ? WizardColor.amber : WizardColor.text)
-    }
   }
 
   @ViewBuilder
@@ -166,6 +152,8 @@ struct TableActionPanel: View {
     }
     .buttonStyle(.wizardPrimary)
     .disabled(action == nil)
+    // Nothing to press before there is something to send.
+    .opacity(action == nil ? 0 : 1)
   }
 
   private func suitButton(_ trump: Trump, action: @escaping () -> Void) -> some View {
