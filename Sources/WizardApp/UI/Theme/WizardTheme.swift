@@ -25,8 +25,10 @@ enum WizardColor {
   static let amber = adaptive(light: 0x8A4E00, dark: 0xFFB64A)
   /// Lost points, forbidden numbers and warnings.
   static let ember = adaptive(light: 0xA83210, dark: 0xFF8C6B)
-  /// Pictures on a player's hexagon.
+  /// Pictures on a player's hexagon and everything printed on a playing card.
   static let avatarInk = Color(hex: 0x140D22)
+  /// Playing cards without a suit. Like the suits the same in light and dark.
+  static let cardPaper = Color(hex: 0xF4F0FF)
 
   static func player(_ color: PlayerColor) -> Color {
     switch color {

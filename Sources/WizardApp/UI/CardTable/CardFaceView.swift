@@ -20,21 +20,41 @@ extension Suit {
   var color: Color { WizardColor.trump(trump) ?? WizardColor.raised }
 }
 
-/// The front of a card. Its upper left corner says what it is, so it can be read in a fanned hand.
+/// The front of a card. All cards are built the same way: what it counts as in the upper left corner, so it can be read
+/// in a fanned hand, and one picture in the middle. Cards without a suit also have their name on them.
 struct CardFaceView: View {
   static let heightRatio: CGFloat = 1.45
+  /// Below this width a name could not be read.
+  private static let minimumWidthForName: CGFloat = 40
 
   let card: PlayingCard
   let width: CGFloat
 
+  @Environment(\.locale) private var locale
+
   var body: some View {
-    Group {
+    ZStack {
       if let number = card.number {
-        numberFace(number.suit, number.value)
+        number.suit.color
+        Image(systemName: number.suit.symbolName)
+          .font(.system(size: width * 0.5))
+          .offset(y: width * 0.2)
       } else {
-        pictureFace
+        WizardColor.cardPaper
+        Image(assetName)
+          .resizable()
+          .scaledToFit()
+          .frame(width: width * 0.7, height: width * 0.7)
+          .offset(y: TableTexts.index(of: card) == nil ? -width * 0.04 : width * 0.08)
+          // The drawings for a light background, whatever the app looks like.
+          .environment(\.colorScheme, .light)
+        if width >= Self.minimumWidthForName {
+          name
+        }
       }
+      corner
     }
+    .foregroundStyle(WizardColor.avatarInk)
     .frame(width: width, height: width * Self.heightRatio)
     .clipShape(outline)
     .overlay { outline.strokeBorder(WizardColor.line, lineWidth: 1) }
@@ -46,46 +66,28 @@ struct CardFaceView: View {
     RoundedRectangle(cornerRadius: width * 0.14, style: .continuous)
   }
 
-  private func numberFace(_ suit: Suit, _ value: Int) -> some View {
-    ZStack {
-      suit.color
-      VStack(spacing: 0) {
-        Text(verbatim: "\(value)")
-          .font(WizardFont.fixedDisplay(width * 0.5))
-          .lineLimit(1)
-          .minimumScaleFactor(0.6)
-          .frame(width: width * 0.48, height: width * 0.46)
-        Image(systemName: suit.symbolName)
-          .font(.system(size: width * 0.2))
-      }
-      .padding(width * 0.05)
-      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-      Image(systemName: suit.symbolName)
-        .font(.system(size: width * 0.5))
-        .opacity(0.3)
-        .padding(width * 0.08)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-    }
-    .foregroundStyle(WizardColor.avatarInk)
-  }
-
-  private var pictureFace: some View {
-    ZStack {
-      WizardColor.raised
-      picture(size: width * 0.42)
+  @ViewBuilder
+  private var corner: some View {
+    if let index = TableTexts.index(of: card) {
+      Text(verbatim: index)
+        .font(WizardFont.fixedDisplay(width * 0.48))
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
+        .frame(width: width * 0.5, height: width * 0.46, alignment: .leading)
+        .padding(.leading, width * 0.08)
+        .padding(.top, width * 0.04)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .padding(width * 0.03)
-      picture(size: width * 0.8)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-        .padding(width * 0.04)
     }
   }
 
-  private func picture(size: CGFloat) -> some View {
-    Image(assetName)
-      .resizable()
-      .scaledToFit()
-      .frame(width: size, height: size)
+  private var name: some View {
+    Text(verbatim: TableTexts.name(of: card))
+      .font(.system(size: width * 0.17, weight: .bold))
+      .lineLimit(1)
+      .minimumScaleFactor(0.5)
+      .padding(.horizontal, width * 0.05)
+      .padding(.bottom, width * 0.07)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
   }
 
   private var assetName: String {
@@ -151,7 +153,7 @@ struct PlayedCardView: View {
 
 #Preview("Cards") {
   HStack {
-    ForEach([PlayingCard.number(.red, 13), .number(.blue, 7), .wizard(.red), .jester(.blue), .special(.dragon)], id: \.self) {
+    ForEach([PlayingCard.number(.red, 13), .wizard(.red), .jester(.blue), .special(.dragon), .special(.cloud)], id: \.self) {
       CardFaceView(card: $0, width: 62)
     }
   }

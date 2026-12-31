@@ -23,6 +23,53 @@ enum TableTexts {
     }
   }
 
+  /// What the corner of a card says: its value, or the letter of a Wizard or Jester. `nil` for special cards without a
+  /// value.
+  static func index(of card: PlayingCard) -> String? {
+    switch card {
+    case .number(_, let value):
+      return "\(value)"
+    case .wizard:
+      return AppText.string("UI.Card.Wizard.Index", fallback: "W")
+    case .jester:
+      return AppText.string("UI.Card.Jester.Index", fallback: "J")
+    case .special(.juggler):
+      return "7½"
+    case .special(.cloud):
+      return "9¾"
+    case .special:
+      return nil
+    }
+  }
+
+  static func explanation(of card: PlayingCard) -> String {
+    switch card {
+    case .number:
+      return AppText.string(
+        "UI.Card.Number.Explanation",
+        fallback: "The highest card of the suit led wins the trick, but trump beats every other suit. If you have the suit led, you must play it."
+      )
+    case .wizard:
+      return AppText.string(
+        "UI.Card.Wizard.Explanation",
+        fallback: "Beats every number, trump too. With several Wizards, the first one wins. You may always play it."
+      )
+    case .jester:
+      return AppText.string(
+        "UI.Card.Jester.Explanation",
+        fallback: "Loses to every number. If there are only Jesters, the first one wins. You may always play it."
+      )
+    case .special(let card):
+      return RuleTexts.explanation(of: card)
+    }
+  }
+
+  /// The cards of a hand that are more than a number, each kind once.
+  static func cardsToExplain(in hand: [PlayingCard]) -> [PlayingCard] {
+    var names: Set<String> = []
+    return hand.filter { $0.number == nil && names.insert(name(of: $0)).inserted }
+  }
+
   static func name(of declaration: Declaration) -> String {
     switch declaration {
     case .suit(let suit):
@@ -135,6 +182,25 @@ enum TableTexts {
     return AppText.format("UI.CardTable.Trick.Won", fallback: "%@ wins the trick", name(of: winner, in: view))
   }
 
+  /// What the trump of the round means.
+  static func explanation(of trump: Trump) -> String {
+    trump == .noTrump
+      ? AppText.string("UI.CardTable.Trump.None", fallback: "No suit beats the others in this round.")
+      : AppText.format("UI.CardTable.Trump.Beats", fallback: "%@ beats every other suit.", trump.name)
+  }
+
+  /// "Merlin plays Red 7."
+  static func news(of play: PlayedCard, in view: SeatView) -> String {
+    play.seat == view.seat
+      ? AppText.format("UI.CardTable.News.YouPlayed", fallback: "You play %@.", name(of: play))
+      : AppText.format(
+        "UI.CardTable.News.Played",
+        fallback: "%1$@ plays %2$@.",
+        name(of: play.seat, in: view),
+        name(of: play)
+      )
+  }
+
   /// Swaps everybody at the table would see.
   static func swapNote(for view: SeatView) -> String? {
     if let exchange = view.lastTrick?.exchange, view.trick?.plays.isEmpty == true {
@@ -157,9 +223,8 @@ enum TableTexts {
     return nil
   }
 
-  /// How close the own bet is.
-  static func progress(for view: SeatView) -> String? {
-    guard let missing = view.missingTricks else { return nil }
+  /// How close the own bet is. `missing`: tricks still to win, negative with too many.
+  static func progress(missing: Int) -> String {
     if missing == 0 {
       return AppText.string("UI.CardTable.Progress.Exact", fallback: "Right on your bet")
     }

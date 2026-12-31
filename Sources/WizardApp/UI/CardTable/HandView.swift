@@ -2,13 +2,14 @@ import SwiftUI
 import WizardCardPlay
 
 /// The player's own cards, up to twenty in two fanned rows. The first tap raises a card, a second tap or dragging it
-/// up plays it.
+/// up plays it. A card that can't be picked right now explains itself instead.
 struct HandView: View {
   let cards: [PlayingCard]
   /// Cards to pick from; the others are dimmed. `nil`: nothing to pick, all look normal.
   let choices: [PlayingCard]?
   @Binding var selection: PlayingCard?
   let onPlay: (PlayingCard) -> Void
+  let onExplain: (PlayingCard) -> Void
 
   private static let maximumPerRow = 10
 
@@ -50,7 +51,9 @@ struct HandView: View {
   }
 
   private func tap(_ card: PlayingCard) {
-    if selection == card {
+    if choices?.contains(card) != true {
+      onExplain(card)
+    } else if selection == card {
       onPlay(card)
     } else {
       selection = card
@@ -91,14 +94,12 @@ private struct HandCard: View {
       .animation(.snappy(duration: 0.2), value: isSelected)
       .animation(.snappy(duration: 0.2), value: drag)
       .contentShape(Rectangle())
-      .onTapGesture {
-        if isChoice { onTap() }
-      }
+      .onTapGesture(perform: onTap)
       .gesture(dragOut, isEnabled: isChoice)
       .zIndex(drag == .zero ? 0 : 1)
       .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
       .accessibilityHint(isDimmed ? Text("UI.CardTable.Card.NotAllowed") : Text(verbatim: ""))
-      .accessibilityAction { if isChoice { onTap() } }
+      .accessibilityAction(.default, onTap)
   }
 
   private var dragOut: some Gesture {
@@ -141,7 +142,8 @@ struct FanLayout: Layout {
           cards: Array(deck.suffix(count)),
           choices: Array(deck.suffix(count / 2 + 1)),
           selection: $selection,
-          onPlay: { _ in }
+          onPlay: { _ in },
+          onExplain: { _ in }
         )
       }
     }

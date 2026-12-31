@@ -3,11 +3,36 @@ import WizardCardPlay
 import WizardDomain
 import WizardNet
 
-/// The other players in the order they follow, with bet, tricks and how many cards they still have.
+/// Everything on the table is measured in this coordinate space, so that cards know the way to a player.
+enum TableSpace {
+  static let name = "cardTable"
+}
+
+extension View {
+  /// Reports where the middle of this view is on the table.
+  func onTableCenterChange(_ action: @escaping (CGPoint) -> Void) -> some View {
+    onGeometryChange(for: CGPoint.self) { proxy in
+      let frame = proxy.frame(in: .named(TableSpace.name))
+      return CGPoint(x: frame.midX, y: frame.midY)
+    } action: {
+      action($0)
+    }
+  }
+}
+
+/// The other players in the order they follow, with what they bet.
 struct TableSeatsView: View {
+  static let spacing: CGFloat = 6
+
   let snapshot: TableSnapshot
-  /// Smaller and without the number of cards.
+  let players: [Player]
+  /// Tricks won in this round; `nil` as long as nobody has any.
+  let wonTricks: [UUID: Int]?
+  /// Whose turn it is, once this screen has shown everything before.
+  let waitingFor: [UUID]
   var isCompact = false
+  /// Middle of each player's avatar.
+  @Binding var centers: [UUID: CGPoint]
   let onTap: (UUID) -> Void
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -15,22 +40,16 @@ struct TableSeatsView: View {
 
   private var view: SeatView { snapshot.view }
 
-  private var others: [Player] {
-    let players = view.game.players
-    guard let own = players.firstIndex(where: { $0.id == view.seat }) else { return players }
-    return Array(players[(own + 1)...] + players[..<own])
-  }
-
   var body: some View {
     if dynamicTypeSize.isAccessibilitySize {
       LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) { seats }
     } else {
-      HStack(alignment: .top, spacing: 6) { seats }
+      HStack(alignment: .top, spacing: Self.spacing) { seats }
     }
   }
 
   private var seats: some View {
-    ForEach(others, id: \.id) { player in
+    ForEach(players, id: \.id) { player in
       Button {
         onTap(player.id)
       } label: {
@@ -41,8 +60,7 @@ struct TableSeatsView: View {
   }
 
   private func seat(_ player: Player) -> some View {
-    let seat = view.seats[player.id]
-    let isWaitedFor = view.stage.waitingFor.contains(player.id)
+    let isWaitedFor = waitingFor.contains(player.id)
     return VStack(spacing: isCompact ? 1 : 4) {
       PlayerBadge(
         player: player,
@@ -51,25 +69,18 @@ struct TableSeatsView: View {
         isDealer: view.round?.dealer == player.id
       )
       .overlay(alignment: .topTrailing) { presenceMark(of: player) }
+      .onTableCenterChange { centers[player.id] = $0 }
       Text(verbatim: player.name)
         .font(.caption.weight(.semibold))
         .foregroundStyle(WizardColor.text)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
-      TricksOfBetLabel(view: view, seat: player.id)
-      if let open = seat?.openCards.first {
-        CardFaceView(card: open, width: isCompact ? 32 : 40)
-      } else if !isCompact, let count = seat?.cardCount, count > 0 {
-        Label {
-          Text(verbatim: "\(count)")
-        } icon: {
-          Image(systemName: "rectangle.portrait.on.rectangle.portrait.fill")
-        }
-        .font(.caption2)
-        .foregroundStyle(WizardColor.muted)
-        .accessibilityLabel(
-          Text(verbatim: AppText.format("UI.CardTable.Cards.Accessibility", fallback: "%lld cards", count))
-        )
+      BetLabel(view: view, seat: player.id)
+      if let won = wonTricks?[player.id] {
+        WonTricksLabel(won: won, bet: view.round?.entries[player.id]?.bet)
+      }
+      if let open = view.seats[player.id]?.openCards.first {
+        CardFaceView(card: open, width: isCompact ? 32 : 44)
       }
     }
     .padding(.vertical, isCompact ? 5 : 8)
@@ -110,45 +121,72 @@ struct TableSeatsView: View {
   }
 }
 
-/// "1 of 2": tricks won and the bet. A secret bet is only a seal.
-struct TricksOfBetLabel: View {
+/// "Bet 1". Empty before the bet; a secret one is only a seal.
+struct BetLabel: View {
   let view: SeatView
   let seat: UUID
 
   @Environment(\.locale) private var locale
 
   var body: some View {
-    let won = view.seats[seat]?.wonTricks ?? 0
     let bet = view.round?.entries[seat]?.bet
     let hasBet = view.seats[seat]?.hasBet ?? false
-    HStack(spacing: 2) {
-      Text(verbatim: "\(won)/")
+    HStack(alignment: .firstTextBaseline, spacing: 4) {
+      Text("UI.GameSession.Entry.Bet")
+        .font(.caption)
+        .foregroundStyle(WizardColor.muted)
       if let bet {
         Text(verbatim: "\(bet)")
-      } else if hasBet {
-        Glyph("sealed", size: 16)
+          .font(WizardFont.section)
+          .foregroundStyle(WizardColor.text)
       } else {
-        Text(verbatim: "–")
+        // Keeps the height of the line.
+        Text(verbatim: "0")
+          .font(WizardFont.section)
+          .hidden()
+          .overlay { Glyph("sealed", size: 16).foregroundStyle(WizardColor.text) }
       }
     }
-    .font(WizardFont.section)
-    .foregroundStyle(color(won: won, bet: bet))
+    .lineLimit(1)
+    .minimumScaleFactor(0.7)
+    .opacity(hasBet ? 1 : 0)
+    .animation(.snappy, value: hasBet)
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text(verbatim: spoken(won: won, bet: bet, hasBet: hasBet)))
+    .accessibilityLabel(Text(verbatim: spoken(bet: bet, hasBet: hasBet)))
   }
 
-  private func color(won: Int, bet: Int?) -> Color {
-    guard let bet, won > 0 || view.lastTrick != nil else { return WizardColor.text }
-    if won > bet { return WizardColor.ember }
-    return won == bet ? WizardColor.accent : WizardColor.text
-  }
-
-  private func spoken(won: Int, bet: Int?, hasBet: Bool) -> String {
+  private func spoken(bet: Int?, hasBet: Bool) -> String {
     if let bet {
-      return AppText.format("UI.CardTable.Tricks.Accessibility", fallback: "Bet %1$lld, tricks %2$lld", bet, won)
+      return AppText.format("UI.CardTable.Bet.Accessibility", fallback: "Bet %lld", bet)
     }
     return hasBet
-      ? AppText.format("UI.CardTable.Tricks.Sealed.Accessibility", fallback: "Secret bet, tricks %lld", won)
+      ? AppText.string("UI.CardTable.Bet.Sealed.Accessibility", fallback: "Secret bet")
       : AppText.string("UI.CardTable.Tricks.NoBet.Accessibility", fallback: "No bet yet")
+  }
+}
+
+/// "Won 1", colored once the bet is hit or missed.
+private struct WonTricksLabel: View {
+  let won: Int
+  let bet: Int?
+
+  var body: some View {
+    HStack(spacing: 4) {
+      Text("UI.GameSession.Entry.Won")
+      Text(verbatim: "\(won)")
+        .fontWeight(.bold)
+        .contentTransition(.numericText(value: Double(won)))
+    }
+    .font(.caption)
+    .foregroundStyle(color)
+    .lineLimit(1)
+    .minimumScaleFactor(0.7)
+    .animation(.snappy, value: won)
+    .accessibilityElement(children: .combine)
+  }
+
+  private var color: Color {
+    guard let bet, won >= bet else { return WizardColor.muted }
+    return won == bet ? WizardColor.accent : WizardColor.ember
   }
 }

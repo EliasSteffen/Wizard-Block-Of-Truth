@@ -1667,6 +1667,38 @@
         }
       }
     },
+    "UI.Card.Jester.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verliert gegen jede Zahl. Liegen nur Narren, gewinnt der erste. Du darfst ihn immer spielen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loses to every number. If there are only Jesters, the first one wins. You may always play it."
+          }
+        }
+      }
+    },
+    "UI.Card.Jester.Index" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "N"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J"
+          }
+        }
+      }
+    },
     "UI.Card.Juggler" : {
       "localizations" : {
         "de" : {
@@ -1695,6 +1727,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Counts as a 7½ in a suit you name. After the trick everyone passes one card to the left."
+          }
+        }
+      }
+    },
+    "UI.Card.Number.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die höchste Karte der angespielten Farbe gewinnt den Stich, aber Trumpf schlägt jede andere Farbe. Hast du die angespielte Farbe, musst du sie bedienen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The highest card of the suit led wins the trick, but trump beats every other suit. If you have the suit led, you must play it."
           }
         }
       }
@@ -1843,6 +1891,38 @@
         }
       }
     },
+    "UI.Card.Wizard.Explanation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlägt jede Zahl, auch Trumpf. Bei mehreren Zauberern gewinnt der erste. Du darfst ihn immer spielen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beats every number, trump too. With several Wizards, the first one wins. You may always play it."
+          }
+        }
+      }
+    },
+    "UI.Card.Wizard.Index" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W"
+          }
+        }
+      }
+    },
     "UI.CardTable.Away" : {
       "localizations" : {
         "de" : {
@@ -1907,6 +1987,38 @@
         }
       }
     },
+    "UI.CardTable.Bet.Accessibility" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansage %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bet %lld"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Bet.Sealed.Accessibility" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geheime Ansage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secret bet"
+          }
+        }
+      }
+    },
     "UI.CardTable.Card.NotAllowed" : {
       "localizations" : {
         "de" : {
@@ -1919,22 +2031,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not allowed now, you have to follow suit"
-          }
-        }
-      }
-    },
-    "UI.CardTable.Cards.Accessibility" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Karten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld cards"
           }
         }
       }
@@ -2051,6 +2147,70 @@
         }
       }
     },
+    "UI.CardTable.Guide.All" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Karten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All cards"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Guide.Hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf eine Karte, um zu lesen, was sie macht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a card to read what it does."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Guide.Numbers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahlen 1 bis 13"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numbers 1 to 13"
+          }
+        }
+      }
+    },
+    "UI.CardTable.Guide.Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Karten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cards"
+          }
+        }
+      }
+    },
     "UI.CardTable.Hand" : {
       "localizations" : {
         "de" : {
@@ -2063,6 +2223,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your cards"
+          }
+        }
+      }
+    },
+    "UI.CardTable.LeadSuit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "angespielt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "suit led"
           }
         }
       }
@@ -2143,6 +2319,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You can start once every seat has a phone or the computer."
+          }
+        }
+      }
+    },
+    "UI.CardTable.News.Played" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ spielt %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ plays %2$@."
+          }
+        }
+      }
+    },
+    "UI.CardTable.News.YouPlayed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du spielst %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You play %@."
           }
         }
       }
@@ -2435,18 +2643,34 @@
         }
       }
     },
-    "UI.CardTable.Tricks.Sealed.Accessibility" : {
+    "UI.CardTable.Trump.Beats" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geheime Ansage, Stiche %lld"
+            "value" : "%@ schlägt jede andere Farbe."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Secret bet, tricks %lld"
+            "value" : "%@ beats every other suit."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Trump.None" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In dieser Runde sticht keine Farbe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No suit beats the others in this round."
           }
         }
       }

@@ -25,9 +25,12 @@ public final class SeatAutopilot {
     self.pace = pace
   }
 
-  /// A finished trick stays on the table for a moment, so the next one starts later.
-  public static let comfortablePace: Pace = { _, isNewTrick in
-    isNewTrick ? .milliseconds(2600) : .milliseconds(900)
+  /// Everyone should see who is thinking before the card comes. After a trick the screens first show who gets it, so the
+  /// next one starts later.
+  public static let comfortablePace: Pace = { stage, isNewTrick in
+    if isNewTrick { return .milliseconds(3800) }
+    if case .bidding = stage { return .milliseconds(1100) }
+    return .milliseconds(1400)
   }
 
   /// Call after every change. Plays on when the table waits for the computer.

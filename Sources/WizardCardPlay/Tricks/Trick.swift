@@ -38,6 +38,11 @@ public struct Trick: Hashable, Codable, Sendable {
     plays.contains { $0.role == .bomb }
   }
 
+  /// The trick as it was after its first `count` cards, to show it one card at a time.
+  public func prefix(_ count: Int) -> Trick {
+    Trick(leader: leader, plays: Array(plays.prefix(count)))
+  }
+
   mutating func declareLastPlay(_ declaration: Declaration) {
     guard let last = plays.indices.last else { return }
     plays[last].declaration = declaration

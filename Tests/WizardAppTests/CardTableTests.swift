@@ -259,38 +259,123 @@ final class CardTableTests: XCTestCase {
 
   // MARK: - Screen logic
 
-  func testAFinishedTrickStaysForAMoment() async throws {
-    let players = (0..<3).map { Player(id: UUID(), name: "P\($0)") }
-    var game = try Game(id: UUID(), name: "Test", mode: .cardPlay, players: players, rules: GameRules())
+  private func makeTable(
+    players count: Int = 3, rules: GameRules = GameRules()
+  ) throws -> (table: CardTable, me: UUID) {
+    let players = (0..<count).map { Player(id: UUID(), name: "P\($0)") }
+    var game = try Game(id: UUID(), name: "Test", mode: .cardPlay, players: players, rules: rules)
     try game.apply(.startNewGame(startingDealer: players[0].id))
-    var table = try CardTable(game: game)
-    let shown = expectation(description: "trick shown")
-    let (gate, open) = AsyncStream<Void>.makeStream()
-    let presenter = TrickPresenter {
-      shown.fulfill()
-      for await _ in gate { return }
+    return (try CardTable(game: game), players[0].id)
+  }
+
+  /// Lets the presenter take one step at a time and notes which ones it took.
+  @MainActor
+  private final class Stepper {
+    private(set) var beats: [TrickPresenter.Beat] = []
+    private var waiting: CheckedContinuation<Void, Never>?
+
+    func pause(_ beat: TrickPresenter.Beat) async {
+      beats.append(beat)
+      await withCheckedContinuation { waiting = $0 }
     }
-    let me = players[0].id
+
+    /// Ends the current pause and waits for what the presenter does next.
+    func next(_ presenter: TrickPresenter) async throws {
+      for _ in 0..<400 where waiting == nil { try await Task.sleep(for: .milliseconds(5)) }
+      let before = (presenter.scene, beats.count)
+      try XCTUnwrap(waiting).resume()
+      waiting = nil
+      for _ in 0..<40 where presenter.scene == before.0 && beats.count == before.1 {
+        try await Task.sleep(for: .milliseconds(5))
+      }
+    }
+  }
+
+  func testEveryCardOfATrickGetsItsMoment() async throws {
+    let (start, me) = try makeTable()
+    var table = start
+    let stepper = Stepper()
+    let presenter = TrickPresenter { await stepper.pause($0) }
     presenter.update(table.view(for: me))
-    while case .bidding = table.stage { try step(&table) }
+    while case .readyToDeal = table.stage { try step(&table) }
+    while table.stage.isBeforeFirstTrick { try step(&table) }
+    presenter.update(table.view(for: me))
+    XCTAssertEqual(presenter.scene?.trick.plays, [], "the table is ready for cards")
+    XCTAssertFalse(presenter.isBehind(table.view(for: me)))
+
+    // All cards arrive at once, as after a bad connection.
+    while table.deal?.completedTricks.isEmpty ?? true { try step(&table) }
+    let view = table.view(for: me)
+    let last = try XCTUnwrap(view.lastTrick)
+    let winner = try XCTUnwrap(last.winner)
+    XCTAssertTrue(presenter.isBehind(view), "even before the update")
+    presenter.update(view)
+    for count in 1...3 {
+      XCTAssertEqual(presenter.scene?.trick, last.trick.prefix(count))
+      XCTAssertNil(presenter.scene?.result)
+      XCTAssertTrue(presenter.isBehind(view))
+      XCTAssertEqual(presenter.wonTricks(of: winner, in: view), 0, "nothing is given away")
+      try await stepper.next(presenter)
+    }
+    XCTAssertEqual(presenter.scene?.result, last)
+    XCTAssertEqual(presenter.wonTricks(of: winner, in: view), 1)
+    try await stepper.next(presenter)
+    XCTAssertEqual(presenter.scene?.trick.plays, [], "the cards go to the winner")
+    XCTAssertTrue(presenter.isBehind(view))
+    try await stepper.next(presenter)
+    XCTAssertFalse(presenter.isBehind(view))
+    XCTAssertNil(presenter.scene, "the round had only one trick")
+    XCTAssertEqual(stepper.beats, [.card, .card, .card, .result, .collecting])
+    presenter.update(view)
+    XCTAssertFalse(presenter.isBehind(view), "shown once")
+
+    let late = TrickPresenter { _ in }
+    XCTAssertFalse(late.isBehind(view))
+    late.update(view)
+    XCTAssertFalse(late.isBehind(view), "it was over before the screen opened")
+    XCTAssertEqual(late.wonTricks(of: winner, in: view), 1)
+  }
+
+  func testAForesightTrickIsNotShownAllAtOnce() async throws {
+    let (start, me) = try makeTable(rules: GameRules(foresight: true))
+    var table = start
+    let stepper = Stepper()
+    let presenter = TrickPresenter { await stepper.pause($0) }
+    presenter.update(table.view(for: me))
+    // The table plays the only trick by itself after the last bet.
     while table.deal?.completedTricks.isEmpty ?? true {
-      XCTAssertNil(presenter.finishedTrick)
       try step(&table)
       presenter.update(table.view(for: me))
     }
-    XCTAssertEqual(presenter.finishedTrick, table.view(for: me).lastTrick)
-    await fulfillment(of: [shown], timeout: 2)
-    open.yield()
-    for _ in 0..<200 where presenter.finishedTrick != nil {
-      try await Task.sleep(for: .milliseconds(5))
-    }
-    XCTAssertNil(presenter.finishedTrick)
-    presenter.update(table.view(for: me))
-    XCTAssertNil(presenter.finishedTrick, "shown once")
+    XCTAssertEqual(presenter.scene?.trick.plays.count, 1)
+    for _ in 0..<5 { try await stepper.next(presenter) }
+    XCTAssertEqual(stepper.beats, [.card, .card, .card, .result, .collecting])
+  }
 
-    let late = TrickPresenter {}
-    late.update(table.view(for: me))
-    XCTAssertNil(late.finishedTrick, "it was over before the screen opened")
+  /// Whole rounds with every special card: the screen always catches up and keeps a trick as long as it is needed.
+  func testTheScreenCatchesUpWithEveryMove() async throws {
+    for _ in 0..<5 {
+      let (start, me) = try makeTable(players: 4, rules: GameRules(specialCards: SpecialCard.edition30))
+      var table = start
+      let presenter = TrickPresenter { _ in }
+      presenter.update(table.view(for: me))
+      while table.game.currentRoundIndex < 6 {
+        try step(&table)
+        let view = table.view(for: me)
+        presenter.update(view)
+        for _ in 0..<400 where presenter.isBehind(view) { await Task.yield() }
+        XCTAssertFalse(presenter.isBehind(view))
+        if view.stage.isAfterTrick {
+          XCTAssertEqual(presenter.scene?.result?.trick, view.lastTrick?.trick, "\(view.stage)")
+        } else {
+          XCTAssertEqual(presenter.scene?.trick, view.trick)
+          XCTAssertNil(presenter.scene?.result)
+        }
+        for player in table.game.players {
+          XCTAssertEqual(presenter.wonTricks(of: player.id, in: view), view.seats[player.id]?.wonTricks)
+        }
+      }
+    }
   }
 
   private func step(_ table: inout CardTable) throws {
@@ -315,5 +400,31 @@ final class CardTableTests: XCTestCase {
     XCTAssertNil(selection.action(for: .bet([0, 1])))
     XCTAssertEqual(selection.action(for: .bet([0, 1, 2])), .bet(2))
     XCTAssertNil(selection.action(for: .nothing))
+  }
+
+  func testACardPickedEarlyStaysPickedIfItMayBePlayed() throws {
+    let (start, me) = try makeTable()
+    var table = start
+    try step(&table)
+    let card = try XCTUnwrap(table.view(for: me).hand.first)
+    let picked = TableSelection(handCard: card, bet: 1)
+    XCTAssertEqual(picked.carried(to: table.view(for: me)), TableSelection(handCard: card))
+    while table.view(for: me).options != .play([card]) { try step(&table) }
+    XCTAssertEqual(picked.carried(to: table.view(for: me)).action(for: .play([card])), .play(card))
+    try step(&table)
+    XCTAssertEqual(picked.carried(to: table.view(for: me)), TableSelection(), "it has left the hand")
+  }
+
+  func testEveryCardSaysWhatItIs() {
+    let deck = Deck.cards(with: SpecialCard.edition30)
+    for card in deck {
+      XCTAssertFalse(TableTexts.name(of: card).isEmpty)
+      XCTAssertFalse(TableTexts.explanation(of: card).isEmpty)
+    }
+    XCTAssertEqual(TableTexts.index(of: .number(.red, 13)), "13")
+    XCTAssertEqual(TableTexts.index(of: .special(.cloud)), "9¾")
+    XCTAssertNil(TableTexts.index(of: .special(.bomb)))
+    let hand: [PlayingCard] = [.wizard(.red), .number(.blue, 2), .special(.bomb), .wizard(.blue)]
+    XCTAssertEqual(TableTexts.cardsToExplain(in: hand), [.wizard(.red), .special(.bomb)])
   }
 }

@@ -50,6 +50,14 @@ final class TrickTests: XCTestCase {
     XCTAssertEqual(winner(["Jy", "Jr", "Jb"]), 0)
   }
 
+  func testPrefixIsTheTrickAsItWas() {
+    let whole = trick(["Jb", "r7", "b3"])
+    XCTAssertEqual(whole.prefix(0), trick([]))
+    XCTAssertEqual(whole.prefix(1).leadSuit, .open)
+    XCTAssertEqual(whole.prefix(2), trick(["Jb", "r7"]))
+    XCTAssertEqual(whole.prefix(3), whole)
+  }
+
   func testLeadSuit() {
     XCTAssertEqual(trick([]).leadSuit, .open)
     XCTAssertEqual(trick(["b5", "r3"]).leadSuit, .suit(.blue))

@@ -23,6 +23,12 @@ struct TableSelection: Equatable {
     }
     return action.flatMap { options.allows($0) ? $0 : nil }
   }
+
+  /// What is left when the table moves on: a card picked while waiting stays picked if it may be played then.
+  func carried(to view: SeatView) -> TableSelection {
+    let cards = view.options.handCards ?? view.hand
+    return TableSelection(handCard: handCard.flatMap { cards.contains($0) ? $0 : nil })
+  }
 }
 
 extension SeatOptions {

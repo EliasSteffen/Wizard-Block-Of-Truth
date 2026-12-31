@@ -2,9 +2,15 @@ import SwiftUI
 import WizardCardPlay
 import WizardDomain
 
-/// What the player does next. Only offers what `SeatView.options` allows.
+/// What just happened and what the player does next. Only offers what `SeatView.options` allows.
 struct TableActionPanel: View {
   let view: SeatView
+  /// The last card, or who got the trick.
+  let news: String?
+  /// `news` is about a finished trick.
+  let isResult: Bool
+  /// The screen still shows what happened before.
+  let isPaused: Bool
   @Binding var selection: TableSelection
   let isEnabled: Bool
   /// The host may deal for a dealer who doesn't.
@@ -15,20 +21,83 @@ struct TableActionPanel: View {
 
   private var isWaiting: Bool { view.options == .nothing }
 
-  var body: some View {
-    VStack(spacing: 10) {
-      let prompt = TableTexts.prompt(for: view)
-      if !prompt.isEmpty {
-        Text(verbatim: prompt)
-          .font(isWaiting ? .subheadline : .headline)
-          .foregroundStyle(isWaiting ? WizardColor.muted : WizardColor.text)
-          .multilineTextAlignment(.center)
-          .fixedSize(horizontal: false, vertical: true)
-          .frame(maxWidth: .infinity)
-      }
-      controls
-        .disabled(!isEnabled)
+  /// While cards are played the panel is always as high as on the own turn, so that the hand stays where it is.
+  private var keepsHeight: Bool {
+    switch view.stage {
+    case .playing, .declaring, .changingBet, .passing, .exchanging:
+      return true
+    case .notStarted, .readyToDeal, .choosingTrump, .bidding, .finished:
+      return isPaused
     }
+  }
+
+  var body: some View {
+    ZStack {
+      if keepsHeight {
+        VStack(spacing: 10) {
+          twoLines
+          Button {} label: { Text(verbatim: " ") }
+            .buttonStyle(.wizardPrimary)
+        }
+        .hidden()
+      }
+      VStack(spacing: 10) {
+        if isPaused {
+          newsLine
+        } else if isWaiting {
+          VStack(spacing: 4) {
+            newsLine
+            if let explanation {
+              line(explanation, font: .footnote, color: WizardColor.muted)
+            } else {
+              line(TableTexts.prompt(for: view), font: .subheadline, color: WizardColor.muted)
+            }
+          }
+          controls
+            .disabled(!isEnabled)
+        } else {
+          ZStack {
+            if keepsHeight { twoLines.hidden() }
+            if let explanation {
+              line(explanation, font: .footnote, color: WizardColor.muted)
+            } else {
+              line(TableTexts.prompt(for: view), font: .headline, color: WizardColor.text)
+            }
+          }
+          controls
+            .disabled(!isEnabled)
+        }
+      }
+    }
+  }
+
+  private var twoLines: some View {
+    Text(verbatim: "\n").font(.footnote)
+  }
+
+  @ViewBuilder
+  private var newsLine: some View {
+    if let news {
+      line(news, font: .headline, color: isResult ? WizardColor.amber : WizardColor.text)
+    }
+  }
+
+  @ViewBuilder
+  private func line(_ text: String, font: Font, color: Color) -> some View {
+    if !text.isEmpty {
+      Text(verbatim: text)
+        .font(font)
+        .foregroundStyle(color)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
+    }
+  }
+
+  /// What the picked card does, unless it is just a number. The Witch's two picks need their prompt all the time.
+  private var explanation: String? {
+    if case .exchange = view.options { return nil }
+    return selection.handCard.flatMap { $0.number == nil ? TableTexts.explanation(of: $0) : nil }
   }
 
   @ViewBuilder
@@ -73,13 +142,6 @@ struct TableActionPanel: View {
         }
       }
     case .play, .pass, .exchange:
-      if case .special(let card)? = selection.handCard {
-        Text(verbatim: RuleTexts.explanation(of: card))
-          .font(.footnote)
-          .foregroundStyle(WizardColor.muted)
-          .multilineTextAlignment(.center)
-          .fixedSize(horizontal: false, vertical: true)
-      }
       confirmButton
     }
   }
