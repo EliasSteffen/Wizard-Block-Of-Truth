@@ -61,6 +61,7 @@ final class ZZRenderTests: XCTestCase {
     let screen = CardTableView(table: table, onShowFinalStandings: {}) { EmptyView() }
       .frame(width: size.width, height: size.height)
       .environment(\.colorScheme, .dark)
+      .environment(\._accessibilityReduceMotion, false)
     let host = NSHostingView(rootView: screen)
     host.frame = CGRect(origin: .zero, size: size)
     let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
@@ -110,10 +111,10 @@ final class ZZRenderTests: XCTestCase {
     try render("d", view(players: 5, round: 7, until: isBetting), small)
     try render("e", view(players: 3, round: 12, until: isPlaying), phone)
     let deal = try views(players: 4, round: 4, moves: 1) { if case .readyToDeal = $0.stage { true } else { false } }
-    try render("f", deal[0], phone, then: [(0.5, deal[1]), (1.6, deal[1]), (3, deal[1])])
+    try render("f", deal[0], phone, then: [(0.25, deal[1]), (1.5, deal[1]), (0.5, deal[1]), (3, deal[1])])
     let trick = try views(players: 4, round: 4, moves: 4) {
       if case .playing = $0.stage { $0.trick?.plays.isEmpty == true && $0.lastTrick != nil } else { false }
     }
-    try render("g", trick[0], phone, then: [(0.25, trick[4]), (2.9, trick[4]), (1.25, trick[4]), (0.5, trick[4]), (2, trick[4])])
+    try render("g", trick[0], phone, then: [(0.15, trick[4]), (2.9, trick[4]), (1.25, trick[4]), (0.2, trick[4]), (0.2, trick[4]), (0.2, trick[4]), (2, trick[4])])
   }
 }

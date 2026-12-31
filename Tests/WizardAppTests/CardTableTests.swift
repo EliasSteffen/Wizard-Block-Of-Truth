@@ -462,10 +462,11 @@ final class CardTableTests: XCTestCase {
           )
         }
         let cards = ring.cards.map {
-          CGRect(
-            x: ring.center.x + $0.offset.width - ring.cardWidth / 2,
-            y: ring.center.y + $0.offset.height - ring.cardWidth * TableRing.cardRatio / 2,
-            width: ring.cardWidth, height: ring.cardWidth * TableRing.cardRatio
+          // As high as a card looks on the tilted table.
+          let height = ring.cardWidth * TableRing.cardRatio * cos(TableRing.tableTilt * .pi / 180)
+          return CGRect(
+            x: ring.center.x + $0.offset.width - ring.cardWidth / 2, y: ring.center.y + $0.offset.height - height / 2,
+            width: ring.cardWidth, height: height
           )
         }
         for (index, seat) in seats.enumerated() {
@@ -476,7 +477,7 @@ final class CardTableTests: XCTestCase {
         // The upper left corners stay readable, whichever card lies on top.
         for (index, card) in cards.enumerated() {
           let corner = CGRect(
-            x: card.minX, y: card.minY + ring.cardWidth * 0.06, width: ring.cardWidth * 0.5, height: ring.cardWidth * 0.4
+            x: card.minX, y: card.minY + ring.cardWidth * 0.06, width: ring.cardWidth * 0.5, height: ring.cardWidth * 0.33
           )
           for (other, cover) in cards.enumerated() where other != index {
             let hidden = corner.intersection(cover)

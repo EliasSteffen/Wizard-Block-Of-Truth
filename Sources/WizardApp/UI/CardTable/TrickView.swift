@@ -62,6 +62,8 @@ struct TrickView: View {
       .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
       .accessibilityAction(.default) { tap(play.card) }
       .rotationEffect(.degrees(isGathered ? place.tilt / 3 : place.tilt))
+      .lyingOnTheTable()
+      .scaleEffect(isGathered ? 1 : place.scale)
       .offset(isGathered ? .zero : place.offset)
   }
 
@@ -79,12 +81,13 @@ struct TrickView: View {
     func way(to point: CGPoint) -> CGSize {
       CGSize(width: point.x - ring.center.x, height: point.y - ring.center.y)
     }
-    var start = CardPose(offset: way(to: ring.hand(ofSeat: index)), scale: TableRingView.cardWidthInHand / ring.cardWidth)
+    var start = CardPose(offset: way(to: ring.hand(ofSeat: index)), scale: TableRingView.cardWidthInHand / ring.cardWidth, isUpright: true)
     if index == 0 {
       let hand = handCenters[play.card].map { CGPoint(x: $0.x - tableFrame.minX, y: $0.y - tableFrame.minY) }
       start = CardPose(
         offset: way(to: hand ?? CGPoint(x: ring.center.x, y: tableFrame.height + 80)),
-        scale: handCardWidth / ring.cardWidth
+        scale: handCardWidth / ring.cardWidth,
+        isUpright: true
       )
     }
     // The flight scales the card together with its distance from the center.
@@ -105,6 +108,15 @@ struct CardPose {
   var offset = CGSize.zero
   var scale: CGFloat = 1
   var opacity: Double = 1
+  /// Held in a hand, although it lies on the table otherwise.
+  var isUpright = false
+}
+
+extension View {
+  /// Tilted away like the table itself.
+  func lyingOnTheTable(_ isLying: Bool = true) -> some View {
+    rotation3DEffect(.degrees(isLying ? TableRing.tableTilt : 0), axis: (x: 1, y: 0, z: 0), perspective: 0.35)
+  }
 }
 
 /// A card on its way.
@@ -115,6 +127,7 @@ struct CardFlight: Transition {
   func body(content: Content, phase: TransitionPhase) -> some View {
     let pose = pose(in: phase)
     content
+      .rotation3DEffect(.degrees(pose.isUpright ? -TableRing.tableTilt : 0), axis: (x: 1, y: 0, z: 0), perspective: 0.35)
       .scaleEffect(pose.scale)
       .opacity(pose.opacity)
       .offset(pose.offset)

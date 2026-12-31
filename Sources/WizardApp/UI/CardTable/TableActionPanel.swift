@@ -23,9 +23,7 @@ struct TableActionPanel: View {
     switch view.stage {
     case .playing, .declaring, .changingBet, .passing, .exchanging:
       return true
-    case .choosingTrump:
-      return isPaused
-    case .notStarted, .readyToDeal, .bidding, .finished:
+    case .notStarted, .readyToDeal, .choosingTrump, .bidding, .finished:
       return false
     }
   }
@@ -45,9 +43,7 @@ struct TableActionPanel: View {
           .hidden()
       }
       VStack(spacing: 10) {
-        if isPaused {
-          EmptyView()
-        } else if case .bet = view.options {
+        if case .bet = view.options {
           controls
             .disabled(!isEnabled)
         } else if isWaiting {
@@ -71,6 +67,10 @@ struct TableActionPanel: View {
             .disabled(!isEnabled)
         }
       }
+      // Already in its place, so that nothing jumps.
+      .opacity(isPaused ? 0 : 1)
+      .allowsHitTesting(!isPaused)
+      .accessibilityHidden(isPaused)
     }
   }
 

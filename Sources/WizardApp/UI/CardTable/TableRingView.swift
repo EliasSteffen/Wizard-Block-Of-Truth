@@ -55,16 +55,18 @@ struct TableRingView: View {
     .dynamicTypeSize(...DynamicTypeSize.xLarge)
   }
 
+  /// The table top, tilted away, with its edge and shadow below.
   private func surface(_ ring: TableRing) -> some View {
-    Path { path in
+    let top = Path { path in
       path.addLines((0..<120).map { ring.edge(at: Double($0) / 120) })
       path.closeSubpath()
     }
-    .fill(
-      RadialGradient(
-        colors: [WizardColor.raised, WizardColor.card], center: .center, startRadius: 0, endRadius: 190
-      )
-    )
+    return ZStack {
+      top.fill(.black.opacity(0.55)).offset(y: 22).blur(radius: 10)
+      top.fill(WizardColor.tableEdge).offset(y: 10)
+      top.fill(LinearGradient(colors: WizardColor.tableTop, startPoint: .top, endPoint: .bottom))
+      top.stroke(WizardColor.line, lineWidth: 1.5)
+    }
     .accessibilityHidden(true)
   }
 
@@ -73,8 +75,9 @@ struct TableRingView: View {
     if let dealing {
       DeckView(isShuffling: dealing.packets == nil)
     } else if let card = view.turnedUp, Self.showsTurnedUp(in: view, hasTrick: hasTrick) {
-      CardFaceView(card: card, width: 54)
+      CardFaceView(card: card, width: 58)
         .rotationEffect(.degrees(-4))
+        .lyingOnTheTable()
         .transition(.scale(scale: 0.8).combined(with: .opacity))
         .onTapGesture { onExplain(card) }
         .accessibilityAddTraits(.isButton)
@@ -113,6 +116,8 @@ struct TableRingView: View {
             Text(verbatim: "\(TableTexts.label(of: player, in: view)): \(TableTexts.name(of: open))")
           )
           .rotationEffect(.degrees(ring.cards[index].tilt))
+          .lyingOnTheTable()
+          .scaleEffect(ring.cards[index].scale)
           .offset(ring.cards[index].offset)
           .position(ring.center)
       }

@@ -34,6 +34,10 @@ enum WizardColor {
   static let cardBackLine = Color(hex: 0x4FE3E6)
   static let cardBackMark = Color(hex: 0xFFB64A)
 
+  /// The card table, from the far end to the near one.
+  static let tableTop = [adaptive(light: 0xDCD0F0, dark: 0x291D45), adaptive(light: 0xC9B9E8, dark: 0x403064)]
+  static let tableEdge = adaptive(light: 0x9C88C4, dark: 0x1D1232)
+
   static func player(_ color: PlayerColor) -> Color {
     switch color {
     case .cyan:

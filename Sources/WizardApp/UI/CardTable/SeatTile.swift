@@ -35,11 +35,11 @@ struct SeatTile: View {
             .shadow(color: WizardColor.accent, radius: 8)
         }
       }
-      .scaleEffect(isTurn ? 1.1 : 1)
+      .scaleEffect(isTurn && !isCompact ? 1.1 : 1)
       Text(verbatim: name)
         .font(.caption.weight(.semibold))
         .foregroundStyle(isTurn ? WizardColor.accent : WizardColor.text)
-        .padding(.top, isCompact ? 0 : 2)
+        .padding(.top, isCompact ? 1 : 2)
       if view.seats[player.id]?.hasBet == true {
         betLabel
       }
@@ -131,6 +131,7 @@ private struct WonTricksPile: View {
       ForEach(0..<count, id: \.self) { index in
         CardBackView(width: TableRing.wonCardWidth)
           .rotationEffect(.degrees(index.isMultiple(of: 2) ? -6 : 7))
+          .lyingOnTheTable()
           .offset(x: (CGFloat(index) - CGFloat(count - 1) / 2) * step)
           .transition(.opacity)
       }

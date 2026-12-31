@@ -22,7 +22,7 @@ struct CardBackView: View {
 /// The deck in the middle of the table. While it is shuffled, two halves slide into each other again and again.
 struct DeckView: View {
   private static let cardCount = 8
-  static let width: CGFloat = 44
+  static let width: CGFloat = 48
 
   let isShuffling: Bool
 
@@ -35,6 +35,7 @@ struct DeckView: View {
         let side: CGFloat = isSplit ? (index.isMultiple(of: 2) ? -1 : 1) : 0
         CardBackView(width: Self.width)
           .rotationEffect(.degrees(side * 9))
+          .lyingOnTheTable()
           .offset(x: side * Self.width * 0.6, y: -CGFloat(index) * 1.2)
           .animation(.snappy(duration: 0.26).delay(Double(index) * 0.012), value: isSplit)
       }
