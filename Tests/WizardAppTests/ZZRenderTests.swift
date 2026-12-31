@@ -130,11 +130,9 @@ final class ZZRenderTests: XCTestCase {
     print("MOTION system reduces: \(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)")
     try render("b", view(players: 4, round: 2, until: isPlaying), phone)
     try render("c", view(players: 6, round: 8, until: isPlaying), phone)
-    let deal = try views(players: 4, round: 4, moves: 1) { if case .readyToDeal = $0.stage { true } else { false } }
-    try render("f", deal[0], phone, then: Array(repeating: (0.03, deal[1]), count: 16))
     let trick = try views(players: 4, round: 4, moves: 4) {
       if case .playing = $0.stage { $0.trick?.plays.isEmpty == true && $0.lastTrick != nil } else { false }
     }
-    try render("g", trick[0], phone, then: Array(repeating: (0.03, trick[4]), count: 24))
+    try render("g", trick[0], phone, then: [(3.9, trick[4])] + Array(repeating: (0.02, trick[4]), count: 16))
   }
 }
