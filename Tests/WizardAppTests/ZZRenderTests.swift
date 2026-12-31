@@ -7,6 +7,24 @@ import XCTest
 @testable import WizardDomain
 @testable import WizardNet
 
+/// Reads the German texts straight from the catalog, which only the Xcode project compiles.
+private final class GermanBundle: Bundle, @unchecked Sendable {
+  nonisolated(unsafe) static var texts: [String: String] = [:]
+
+  static func load(from file: URL) throws {
+    let catalog = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any]
+    for (key, entry) in catalog?["strings"] as? [String: [String: Any]] ?? [:] {
+      let german = (entry["localizations"] as? [String: [String: Any]])?["de"]
+      texts[key] = (german?["stringUnit"] as? [String: Any])?["value"] as? String
+    }
+    object_setClass(Bundle.main, GermanBundle.self)
+  }
+
+  override func localizedString(forKey key: String, value: String?, table tableName: String?) -> String {
+    Self.texts[key] ?? super.localizedString(forKey: key, value: value, table: tableName)
+  }
+}
+
 @MainActor
 final class ZZRenderTests: XCTestCase {
   @Observable
@@ -146,6 +164,9 @@ final class ZZRenderTests: XCTestCase {
     let font = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
       .deletingLastPathComponent().appendingPathComponent("Wizard-Block-Of-Truth/Fonts/GrenzeGotischLining-SemiBold.ttf")
     CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil)
+    try GermanBundle.load(
+      from: font.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Localizable.xcstrings")
+    )
     let isBetting: (SeatView) -> Bool = { if case .bet = $0.options { true } else { false } }
     let isPlaying: (SeatView) -> Bool = {
       if case .play = $0.options { ($0.trick?.plays.count ?? 0) >= 2 && $0.lastTrick != nil } else { false }
@@ -157,6 +178,13 @@ final class ZZRenderTests: XCTestCase {
     }, phone)
     try render("c", view(players: 6, round: 8, until: isPlaying), phone, tapping: CGPoint(x: 196, y: 650))
     try render("d", view(players: 6, round: 4, until: isPlaying), small, tapping: CGPoint(x: 187, y: 540))
+    try render("b", view(players: 4, round: 4) {
+      if case .choosingTrump(let seat) = $0.stage { seat != $0.seat } else { false }
+    }, phone)
+    try render("e", view(players: 4, round: 4) {
+      if case .playing(let seat) = $0.stage { seat != $0.seat && $0.trick?.plays.isEmpty == true } else { false }
+    }, phone)
+    try render("h", view(players: 3, round: 6) { if case .pass = $0.options { true } else { false } }, small)
     let over = try views(players: 4, round: 4, moves: 1, from: isOver)
     try render("f", over[0], phone)
     try render("g", view(players: 6, round: 6, until: isOver), small)

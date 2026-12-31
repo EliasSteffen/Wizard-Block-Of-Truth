@@ -84,7 +84,9 @@ struct CardTableView<Banner: View>: View {
   private var showsResult: Bool { isRoundOver && !isPaused && closedResult != view.roundIndex }
   /// What this screen has shown to the end; `nil` while there is something to watch.
   private var shownView: SeatView? { isPaused || showsResult ? nil : view }
-  private var isMyTurn: Bool { !isPaused && view.stage.waitingFor.contains(view.seat) }
+  /// Whose turn it is, once everything before has been shown. Dealing is nobody's turn, it happens by itself.
+  private var waitingFor: [UUID] { isPaused || !view.stage.isDealt ? [] : view.stage.waitingFor }
+  private var isMyTurn: Bool { waitingFor.contains(view.seat) }
 
   /// The numbers are on the screen and nothing covers them.
   private var isAskedForBet: Bool {
@@ -113,7 +115,7 @@ struct CardTableView<Banner: View>: View {
           hasTrick: presenter.scene != nil,
           heldCards: counts { presenter.heldCards(of: $0, in: view) },
           wonTricks: counts { presenter.wonTricks(of: $0, in: view) },
-          waitingFor: isPaused || !view.stage.isDealt ? [] : view.stage.waitingFor,
+          waitingFor: waitingFor,
           beginner: isPaused && dealing == nil ? nil : view.beginner,
           isCompact: isCompact,
           onTapPlayer: { if !isPaused { sheet = .player($0) } },
@@ -153,8 +155,8 @@ struct CardTableView<Banner: View>: View {
       )
     }
     .contentShape(Rectangle())
-    // Wherever the tap lands: it ends the animation.
-    .simultaneousGesture(TapGesture().onEnded { presenter.skip() }, isEnabled: isPaused)
+    // Wherever the tap lands: it ends the animation. Later, so that whatever was tapped still finds the table paused.
+    .simultaneousGesture(TapGesture().onEnded { Task { presenter.skip() } }, isEnabled: isPaused)
     .overlay {
       if showsResult {
         RoundResultView(view: view, onClose: closeResult)
