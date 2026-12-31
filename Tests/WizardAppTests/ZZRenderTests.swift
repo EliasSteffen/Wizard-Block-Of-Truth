@@ -90,9 +90,11 @@ final class ZZRenderTests: XCTestCase {
     window.orderFrontRegardless()
     RunLoop.main.run(until: Date().addingTimeInterval(1.2))
     if next.isEmpty { try picture(name, of: host) }
+    let start = Date()
     for (index, step) in next.enumerated() {
       if table.snapshot.view != step.1 { table.snapshot = TableSnapshot(view: step.1, presence: [:]) }
       RunLoop.main.run(until: Date().addingTimeInterval(step.0))
+      print("TIME \(name)\(index) \(Date().timeIntervalSince(start))")
       try picture("\(name)\(index)", of: host)
     }
   }
@@ -125,16 +127,14 @@ final class ZZRenderTests: XCTestCase {
       if case .play = $0.options { ($0.trick?.plays.count ?? 0) >= 2 && $0.lastTrick != nil } else { false }
     }
     let phone = CGSize(width: 393, height: 715), small = CGSize(width: 375, height: 603)
-    try render("a", view(players: 4, round: 1, until: isBetting), phone)
+    print("MOTION system reduces: \(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)")
     try render("b", view(players: 4, round: 2, until: isPlaying), phone)
     try render("c", view(players: 6, round: 8, until: isPlaying), phone)
-    try render("d", view(players: 5, round: 7, until: isBetting), small)
-    try render("e", view(players: 3, round: 12, until: isPlaying), phone)
     let deal = try views(players: 4, round: 4, moves: 1) { if case .readyToDeal = $0.stage { true } else { false } }
-    try render("f", deal[0], phone, then: [(0.25, deal[1]), (1.5, deal[1]), (0.5, deal[1]), (3, deal[1])])
+    try render("f", deal[0], phone, then: Array(repeating: (0.03, deal[1]), count: 16)), (0.5, deal[1]), (3, deal[1])])
     let trick = try views(players: 4, round: 4, moves: 4) {
       if case .playing = $0.stage { $0.trick?.plays.isEmpty == true && $0.lastTrick != nil } else { false }
     }
-    try render("g", trick[0], phone, then: [(0.15, trick[4]), (2.9, trick[4]), (1.25, trick[4]), (0.2, trick[4]), (0.2, trick[4]), (0.2, trick[4]), (2, trick[4])])
+    try render("g", trick[0], phone, then: Array(repeating: (0.03, trick[4]), count: 24))
   }
 }

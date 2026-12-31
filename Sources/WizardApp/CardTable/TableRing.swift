@@ -48,7 +48,8 @@ struct TableRing {
     func hasNoRoom(_ spot: (x: CGFloat, y: CGFloat, tilt: Double)) -> Bool {
       let height = width * Self.cardRatio * Self.foreshortening
       let x = spot.x * width * Self.scale(at: spot.y), y = center.y + spot.y * height
-      return abs(x) + width / 2 > surface.halfWidth(at: y) - Self.frameWidth
+      // A little more than half a card, because they are turned.
+      return abs(x) + width * 0.56 > surface.halfWidth(at: y) - Self.frameWidth
         || seats.contains {
           abs(center.x + x - $0.x) < (width + seatSize.width) / 2 && abs(y - $0.y) < (height + seatSize.height) / 2
         }

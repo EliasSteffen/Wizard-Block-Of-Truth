@@ -113,7 +113,7 @@ struct PlayedCardView: View {
             .padding(.horizontal, 5)
             .frame(minHeight: width * 0.36)
             .frame(maxWidth: .infinity)
-            .background(WizardColor.background.opacity(0.9))
+            .background(WizardColor.background)
             .clipShape(.rect(bottomLeadingRadius: width * 0.14, bottomTrailingRadius: width * 0.14))
         }
       }
