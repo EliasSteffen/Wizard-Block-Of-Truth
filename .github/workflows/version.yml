@@ -12,4 +12,4 @@ permissions:
 jobs:
   version:
     name: Version
-    uses: EliasSteffen/App-Store-App-Release-Template/.github/workflows/version.yml@cc661107d91554ca1b9df5fe502eacdd50668d0b
+    uses: EliasSteffen/App-Store-App-Release-Template/.github/workflows/version.yml@62fcf1def755b26d9520da2322d91e322611c75a

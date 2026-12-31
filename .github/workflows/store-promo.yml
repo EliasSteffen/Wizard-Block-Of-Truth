@@ -15,7 +15,7 @@ permissions:
 jobs:
   promo:
     name: Promotional text
-    uses: EliasSteffen/App-Store-App-Release-Template/.github/workflows/store-promo.yml@cc661107d91554ca1b9df5fe502eacdd50668d0b
+    uses: EliasSteffen/App-Store-App-Release-Template/.github/workflows/store-promo.yml@62fcf1def755b26d9520da2322d91e322611c75a
     secrets:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}

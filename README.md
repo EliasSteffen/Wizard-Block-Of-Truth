@@ -97,7 +97,7 @@ Build, TestFlight, submission to Apple, versions and tags come from the shared p
 ### Shipping a new version
 
 1. **Merge to `develop`.** The first push after a release sets the next minor version in `version.json` (1.2.0 → 1.3.0, on `hotfix/*` 1.2.1). Set a major version there by hand; the automation never lowers it.
-2. **Write the release notes:** a new entry at the top of [`release-notes.json`](release-notes.json) with `version`, `date`, and `title` and `highlights` in German and English. The App Store and the website both use it.
+2. **Write the release notes:** a new entry at the top of [`release-notes.json`](release-notes.json) with `version`, `date`, and `title` and `highlights` in German and English. The App Store and the website both use it. Update [`review_notes.txt`](fastlane/review_notes.txt) for Apple's review too.
 3. **Open a pull request `develop` → `release`.** ⚠️ This submits the version to Apple. A draft submits nothing until it is marked ready.
 4. **Wait.** The check *Apple-Prüfung* shows the state. After the approval the pull request is merged, the website deployed, the version released in the App Store and tagged. After a rejection there is a comment; a new commit submits again.
 5. After a **hotfix**, merge `release` into `develop`.
@@ -132,6 +132,10 @@ Check them:
 ```bash
 node ../App-Store-App-Release-Template/scripts/store-metadata.ts
 ```
+
+### Notes for Apple's review
+
+`fastlane/review_notes.txt` tells Apple what is new, where to find it and how to try it with one device. Every submission puts it into *Notes* of the App Review information, so update it together with the release notes. At most 4000 bytes. The repository is public: contact data stays in App Store Connect.
 
 ### One-time setup
 

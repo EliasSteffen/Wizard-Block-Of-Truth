@@ -26,7 +26,7 @@ jobs:
     name: App
     # Pull requests to release: the same code is already in TestFlight, the release gate checks that
     if: github.event_name != 'pull_request' || github.base_ref != 'release'
-    uses: EliasSteffen/App-Store-App-Release-Template/.github/workflows/ios.yml@cc661107d91554ca1b9df5fe502eacdd50668d0b
+    uses: EliasSteffen/App-Store-App-Release-Template/.github/workflows/ios.yml@62fcf1def755b26d9520da2322d91e322611c75a
     with:
       upload: ${{ inputs.upload || false }}
       team-id: ${{ vars.APPLE_TEAM_ID }}

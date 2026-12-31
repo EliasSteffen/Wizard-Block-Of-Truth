@@ -22,7 +22,7 @@ permissions:
 jobs:
   store:
     name: App Store
-    uses: EliasSteffen/App-Store-App-Release-Template/.github/workflows/app-store.yml@cc661107d91554ca1b9df5fe502eacdd50668d0b
+    uses: EliasSteffen/App-Store-App-Release-Template/.github/workflows/app-store.yml@62fcf1def755b26d9520da2322d91e322611c75a
     with:
       screenshots: ${{ inputs.screenshots || false }}
     secrets:
