@@ -3,13 +3,15 @@ import WizardCardPlay
 import WizardDomain
 import WizardNet
 
-/// Someone at the table: picture, name, bet and the tricks won so far as a small pile. Glows when it is their turn.
+/// Someone at the table: picture, name, bet and the tricks won so far as a small pile. Shines when it is their turn.
 struct SeatTile: View {
   let player: Player
   let view: SeatView
   let presence: SeatPresence?
   let wonTricks: Int
   let isTurn: Bool
+  /// Leads the next trick.
+  let begins: Bool
   let isCompact: Bool
 
   @Environment(\.locale) private var locale
@@ -28,18 +30,30 @@ struct SeatTile: View {
       )
       .overlay(alignment: .topTrailing) { presenceMark }
       .background {
-        if isTurn {
-          HexagonShape()
-            .fill(WizardColor.accent)
-            .padding(-3)
-            .shadow(color: WizardColor.accent, radius: 8)
+        if isTurn { TurnLight() }
+      }
+      .overlay(alignment: .top) {
+        if begins {
+          Text("UI.CardTable.Begins")
+            .font(.caption2.weight(.heavy))
+            .foregroundStyle(WizardColor.avatarInk)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 1)
+            .background(WizardColor.beginner, in: Capsule())
+            .fixedSize()
+            .offset(y: -9)
+            .transition(.scale.combined(with: .opacity))
         }
       }
       .scaleEffect(isTurn && !isCompact ? 1.1 : 1)
       Text(verbatim: name)
         .font(.caption.weight(.semibold))
-        .foregroundStyle(isTurn ? WizardColor.accent : WizardColor.text)
-        .padding(.top, isCompact ? 1 : 2)
+        .foregroundStyle(isTurn ? WizardColor.onAccent : WizardColor.text)
+        .padding(.horizontal, 8)
+        .background {
+          if isTurn { Capsule().fill(WizardColor.accent) }
+        }
+        .padding(.top, isCompact ? 1 : 3)
       if view.seats[player.id]?.hasBet == true {
         betLabel
       }
@@ -51,6 +65,7 @@ struct SeatTile: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .contentShape(Rectangle())
     .animation(.snappy, value: isTurn)
+    .animation(.snappy, value: begins)
     .animation(.snappy, value: bet)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text(verbatim: spoken))
@@ -104,6 +119,9 @@ struct SeatTile: View {
     case .present, nil:
       break
     }
+    if begins {
+      parts.append(AppText.string("UI.CardTable.Begins", fallback: "Start"))
+    }
     if let bet {
       parts.append(
         view.stage.isBeforeFirstTrick
@@ -116,6 +134,30 @@ struct SeatTile: View {
       parts.append(AppText.string("UI.CardTable.Tricks.NoBet.Accessibility", fallback: "No bet yet"))
     }
     return parts.joined(separator: ", ")
+  }
+}
+
+/// Behind whoever everybody waits for: a bright edge from which a ring spreads again and again.
+private struct TurnLight: View {
+  @State private var isSpread = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    ZStack {
+      if !reduceMotion {
+        HexagonShape()
+          .stroke(WizardColor.accent, lineWidth: 3)
+          .scaleEffect(isSpread ? 1.8 : 1)
+          .opacity(isSpread ? 0 : 1)
+          .onAppear {
+            withAnimation(.easeOut(duration: 1.3).repeatForever(autoreverses: false)) { isSpread = true }
+          }
+      }
+      HexagonShape()
+        .fill(WizardColor.accent)
+        .padding(-4)
+        .shadow(color: WizardColor.accent, radius: 10)
+    }
   }
 }
 

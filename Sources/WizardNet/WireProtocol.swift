@@ -98,6 +98,8 @@ public enum WirePayload: Sendable, Equatable {
   case seatAction(SeatActionMessage)
   /// Host → joined guests of a card table after every change, for each their own.
   case tableSnapshot(TableSnapshotMessage)
+  /// Guest → host: this phone has shown the table up to a revision. Not answered.
+  case tableShown(TableShownMessage)
   case commandResult(CommandResultMessage)
   /// Host → guests: session over (`hostEnded`, `gameFinished`) or this guest was removed (`kicked`).
   case sessionEnded(SessionEndedMessage)
@@ -120,6 +122,7 @@ extension WirePayload: Codable {
     case guestCommand
     case seatAction
     case tableSnapshot
+    case tableShown
     case commandResult
     case sessionEnded
     case leaveSession
@@ -138,6 +141,7 @@ extension WirePayload: Codable {
     case guestCommand
     case seatAction
     case tableSnapshot
+    case tableShown
     case commandResult
     case sessionEnded
     case leaveSession
@@ -169,6 +173,8 @@ extension WirePayload: Codable {
       self = .seatAction(try container.decode(SeatActionMessage.self, forKey: .seatAction))
     case .tableSnapshot:
       self = .tableSnapshot(try container.decode(TableSnapshotMessage.self, forKey: .tableSnapshot))
+    case .tableShown:
+      self = .tableShown(try container.decode(TableShownMessage.self, forKey: .tableShown))
     case .commandResult:
       self = .commandResult(try container.decode(CommandResultMessage.self, forKey: .commandResult))
     case .sessionEnded:
@@ -215,6 +221,9 @@ extension WirePayload: Codable {
     case .tableSnapshot(let message):
       try container.encode(PayloadType.tableSnapshot, forKey: .type)
       try container.encode(message, forKey: .tableSnapshot)
+    case .tableShown(let message):
+      try container.encode(PayloadType.tableShown, forKey: .type)
+      try container.encode(message, forKey: .tableShown)
     case .commandResult(let message):
       try container.encode(PayloadType.commandResult, forKey: .type)
       try container.encode(message, forKey: .commandResult)
@@ -407,6 +416,17 @@ public struct TableSnapshotMessage: Codable, Sendable, Equatable {
   public init(revision: Int, table: TableSnapshot) {
     self.revision = revision
     self.table = table
+  }
+}
+
+public struct TableShownMessage: Codable, Sendable, Equatable {
+  public var guestToken: String
+  /// Of the last snapshot the guest's screen has caught up with.
+  public var revision: Int
+
+  public init(guestToken: String, revision: Int) {
+    self.guestToken = guestToken
+    self.revision = revision
   }
 }
 

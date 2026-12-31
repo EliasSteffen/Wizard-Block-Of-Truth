@@ -1,14 +1,16 @@
 import SwiftUI
 import WizardCardPlay
 
-/// The player's own cards as a fan, up to twenty in two rows. The first tap raises a card, a second tap or dragging it
-/// up plays it. A card that can't be picked right now explains itself instead.
+/// The player's own cards as a fan, up to twenty in two rows. The first tap raises a card, a second tap, dragging it up or
+/// the button next to it plays it. A card that can't be picked right now explains itself instead.
 struct HandView: View {
   let cards: [PlayingCard]
   /// So many of them have been dealt.
   let dealtCount: Int
   /// Cards to pick from; the others are dimmed. `nil`: nothing to pick, all look normal.
   let choices: [PlayingCard]?
+  /// The raised card may be played now.
+  let canPlay: Bool
   let cardWidth: CGFloat
   /// Where the deck is on the screen.
   let deck: CGPoint
@@ -46,11 +48,50 @@ struct HandView: View {
     // Room for the raised card.
     .padding(.top, HandCard.lift)
     .onGeometryChange(for: CGPoint.self) { $0.frame(in: .named(TableSpace.name)).center } action: { center = $0 }
+    .overlay(alignment: .top) {
+      if let selection, cards.contains(selection) {
+        // In the free corners between the own place and the others, so that it takes no space.
+        controls(for: selection)
+          .alignmentGuide(.top) { $0[.bottom] + 4 }
+          .transition(.opacity)
+      }
+    }
+    .animation(.snappy, value: selection)
     .animation(.smooth(duration: 0.35), value: dealtCount)
     .animation(.snappy, value: cards)
     .sensoryFeedback(.selection, trigger: selection)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text("UI.CardTable.Hand"))
+  }
+
+  /// Explains and plays the raised card.
+  private func controls(for card: PlayingCard) -> some View {
+    HStack {
+      Button {
+        onExplain(card)
+      } label: {
+        Label("UI.CardTable.Guide.Title", systemImage: "questionmark")
+          .labelStyle(.iconOnly)
+          .frame(width: 36, height: 36)
+          .foregroundStyle(WizardColor.text)
+          .background(WizardColor.raised, in: Circle())
+      }
+      Spacer(minLength: 0)
+      if canPlay {
+        Button {
+          onPlay(card)
+        } label: {
+          Text("UI.CardTable.Play")
+            .padding(.horizontal, 16)
+            .frame(height: 36)
+            .foregroundStyle(WizardColor.onAccent)
+            .background(WizardColor.accent, in: Capsule())
+        }
+      }
+    }
+    .font(.subheadline.weight(.bold))
+    .buttonStyle(.plain)
+    .dynamicTypeSize(...DynamicTypeSize.xLarge)
   }
 
   private func fans(where isShown: @escaping (PlayingCard) -> Bool) -> some View {
@@ -206,6 +247,7 @@ extension CGRect {
           cards: Array(deck.suffix(count)),
           dealtCount: count,
           choices: Array(deck.suffix(count / 2 + 1)),
+          canPlay: true,
           cardWidth: HandView.cardWidth(for: count, isCompact: false),
           deck: .zero,
           selection: $selection,

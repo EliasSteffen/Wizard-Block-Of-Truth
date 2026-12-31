@@ -83,7 +83,7 @@ final class MultiplayerCoordinator: ObservableObject {
     defaults: UserDefaults = .standard,
     transportFactory: MultiplayerTransportFactory = .network,
     timing: SessionTiming = .standard,
-    computerPace: @escaping SeatAutopilot.Pace = SeatAutopilot.comfortablePace,
+    computerPace: SeatAutopilot.Pace = .comfortable,
     makeSessionCode: @escaping () -> String = { SessionCode.random() }
   ) {
     self.defaults = defaults

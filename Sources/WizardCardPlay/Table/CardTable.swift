@@ -87,12 +87,6 @@ public struct CardTable: Hashable, Sendable {
     TableMoment(round: game.currentRoundIndex, trick: openDeal?.completedTricks.count ?? 0)
   }
 
-  /// The last trick is over and nobody has played to the next one.
-  public var isBetweenTricks: Bool {
-    guard let deal = openDeal, !deal.completedTricks.isEmpty else { return false }
-    return deal.trick?.plays.isEmpty ?? true
-  }
-
   /// The deal of the round being played; `nil` between rounds.
   private var openDeal: Deal? {
     guard let deal, deal.roundIndex == game.currentRoundIndex, game.currentRound?.isFinalized == false else { return nil }
@@ -152,6 +146,7 @@ public struct CardTable: Hashable, Sendable {
     case .chooseTrump(let trump):
       deal?.trump = trump
       deal?.trumpChoice = nil
+      deal?.trumpChooser = seat
     case .bet(let bet):
       try game.apply(.submitBet(playerId: seat, roundIndex: game.currentRoundIndex, bet: bet))
     case .play(let card):

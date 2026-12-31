@@ -4,8 +4,8 @@ import WizardCardPlay
 import WizardDomain
 import WizardNet
 
-/// The table on the phone that hosts the game: plays the host's seat, runs the computer players and stores the cards
-/// after every move.
+/// The table on the phone that hosts the game: plays the host's seat, keeps the table going (`SeatAutopilot`) and stores
+/// the cards after every move.
 @MainActor
 @Observable
 final class HostCardTableStore: CardTablePlaying, CardTableHosting {
@@ -18,12 +18,13 @@ final class HostCardTableStore: CardTablePlaying, CardTableHosting {
   @ObservationIgnored private let storage: CardTableStorage
   @ObservationIgnored private let autopilot: SeatAutopilot
   @ObservationIgnored private var stored: CardTableStorage.Record?
+  @ObservationIgnored private var progress = ScreenProgress()
 
   init(
     session: HostSessionService,
     authority: CardTableAuthority,
     storage: CardTableStorage,
-    pace: @escaping SeatAutopilot.Pace = SeatAutopilot.comfortablePace
+    pace: SeatAutopilot.Pace = .comfortable
   ) {
     self.session = session
     self.authority = authority
@@ -31,6 +32,7 @@ final class HostCardTableStore: CardTablePlaying, CardTableHosting {
     self.autopilot = SeatAutopilot(session: session, authority: authority, pace: pace)
     self.snapshot = Self.snapshot(of: authority, seat: session.hostReservedPlayerId)
     self.isReady = session.isActive
+    session.onTableShown = { [weak autopilot] in autopilot?.tableDidChange() }
   }
 
   var hosting: (any CardTableHosting)? { self }
@@ -39,21 +41,27 @@ final class HostCardTableStore: CardTablePlaying, CardTableHosting {
   var isSolo: Bool { authority.isSolo }
 
   func send(_ action: SeatAction) {
-    submit(action, from: snapshot.view.seat)
+    let code = session.submit(.action(action, at: snapshot.view.moment), from: snapshot.view.seat)
+    refusal = code.map { MultiplayerReasonText.message(for: $0, languageCode: AppLanguage.catalogLookupLanguageCode) }
   }
 
-  func dealForDealer() {
-    guard case .readyToDeal(let dealer) = snapshot.view.stage else { return }
-    submit(.deal, from: dealer)
+  func screenDidChange(isOpen: Bool) {
+    progress.isOpen = isOpen
+    confirmShown()
+  }
+
+  func screenDidShow(_ view: SeatView) {
+    progress.shown = view
+    confirmShown()
   }
 
   func setStandIn(for seat: UUID, _ isPlaying: Bool) {
     session.setStandIn(for: seat, isPlaying)
   }
 
-  private func submit(_ action: SeatAction, from seat: UUID) {
-    let code = session.submit(.action(action, at: snapshot.view.moment), from: seat)
-    refusal = code.map { MultiplayerReasonText.message(for: $0, languageCode: AppLanguage.catalogLookupLanguageCode) }
+  private func confirmShown() {
+    guard let seat = session.hostReservedPlayerId, progress.hasShown(snapshot.view) else { return }
+    session.seatDidShowTable(seat, revision: session.revision)
   }
 
   // MARK: - Session
@@ -67,6 +75,7 @@ final class HostCardTableStore: CardTablePlaying, CardTableHosting {
       snapshot = next
       refusal = nil
     }
+    confirmShown()
     autopilot.tableDidChange()
   }
 

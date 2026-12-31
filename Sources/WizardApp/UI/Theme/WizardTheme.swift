@@ -27,6 +27,8 @@ enum WizardColor {
   static let ember = adaptive(light: 0xA83210, dark: 0xFF8C6B)
   /// Pictures on a player's hexagon and everything printed on a suit's playing card.
   static let avatarInk = Color(hex: 0x140D22)
+  /// Behind `avatarInk`: marks who begins.
+  static let beginner = Color(hex: 0xFFB64A)
   /// Playing cards without a suit, from top to bottom. Like the suits the same in light and dark.
   static let specialCard = [Color(hex: 0x5B3AA8), Color(hex: 0x33205F)]
   static let specialCardInk = Color(hex: 0xF4F0FF)

@@ -4,7 +4,7 @@ import WizardCardPlay
 
 /// Shows the round one step at a time: the deck is shuffled and dealt, every card of a trick gets its moment, then
 /// everyone sees who gets the trick, then the cards are pushed together and go there. The engine is usually further by
-/// then.
+/// then. Who doesn't want to watch can `skip()`.
 @MainActor
 @Observable
 final class TrickPresenter {
@@ -46,6 +46,22 @@ final class TrickPresenter {
     case gathering
     case collecting
 
+    /// Beats that are skipped together.
+    enum Phase {
+      case dealing, playing, collecting
+    }
+
+    var phase: Phase {
+      switch self {
+      case .shuffling, .packet:
+        return .dealing
+      case .card:
+        return .playing
+      case .result, .gathering, .collecting:
+        return .collecting
+      }
+    }
+
     var duration: Duration {
       switch self {
       case .shuffling:
@@ -69,7 +85,8 @@ final class TrickPresenter {
   private var dealing: Dealing?
   /// The round whose cards everyone has.
   private var dealtRound: Int?
-  private var isPlayingBack = false
+  /// What is being shown right now.
+  private var current: Beat?
 
   /// A round index and the trick, because two rounds could have the same trick.
   private struct Seen: Equatable {
@@ -113,7 +130,15 @@ final class TrickPresenter {
 
   /// The screen still has something to show before it is up to date with `view`. Nobody plays on this phone until then.
   func isBehind(_ view: SeatView) -> Bool {
-    isPlayingBack || (latest != nil && nextStep(to: view)?.beat != nil)
+    current != nil || (latest != nil && nextStep(to: view)?.beat != nil)
+  }
+
+  /// Ends what is being shown right now: the deal, cards being played or the trick on its way to the winner.
+  func skip() {
+    guard let current else { return }
+    task?.cancel()
+    task = nil
+    playBack(skipping: current.phase)
   }
 
   /// Where the cards of the round are; `nil` once everyone has theirs.
@@ -139,7 +164,7 @@ final class TrickPresenter {
     return isOnTheTable && view.lastTrick?.winner == seat ? won - 1 : won
   }
 
-  private func playBack() {
+  private func playBack(skipping skipped: Beat.Phase? = nil) {
     while let latest, let step = nextStep(to: latest) {
       scene = step.scene
       if dealing != nil, step.dealing == nil { dealtRound = latest.roundIndex }
@@ -147,16 +172,17 @@ final class TrickPresenter {
       if let result = step.scene?.result {
         lastSeen = Seen(roundIndex: latest.roundIndex, trick: result.trick)
       }
-      guard let beat = step.beat else { continue }
-      isPlayingBack = true
+      guard let beat = step.beat, beat.phase != skipped else { continue }
+      current = beat
       task = Task { [weak self, pause] in
         await pause(beat)
+        guard !Task.isCancelled else { return }
         self?.task = nil
         self?.playBack()
       }
       return
     }
-    isPlayingBack = false
+    current = nil
   }
 
   private func nextStep(to view: SeatView) -> Step? {

@@ -215,6 +215,12 @@ public final class GuestSessionService {
     return commandID
   }
 
+  /// Card tables: the screen has caught up with the latest snapshot, the host need not wait for this phone any longer.
+  public func confirmTableShown() {
+    guard let guestToken, table != nil, connectionState == .connected, transportConnected else { return }
+    try? transport.send(WireEnvelope(payload: .tableShown(TableShownMessage(guestToken: guestToken, revision: revision))))
+  }
+
   /// Leaves for good: tells the host to release the seat, then closes.
   public func leave() {
     guard !connectionState.isEnded else { return }
@@ -526,7 +532,7 @@ public final class GuestSessionService {
       try? transport.send(WireEnvelope(payload: .pong(PongMessage(nonce: ping.nonce))))
     case .pong:
       break
-    case .hello, .claimPlayer, .guestCommand, .seatAction, .leaveSession:
+    case .hello, .claimPlayer, .guestCommand, .seatAction, .tableShown, .leaveSession:
       break
     }
   }

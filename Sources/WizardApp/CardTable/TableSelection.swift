@@ -39,6 +39,12 @@ extension SeatOptions {
     }
   }
 
+  /// `nil` when no bet is asked for.
+  var bets: [Int]? {
+    if case .bet(let bets) = self { return bets }
+    return nil
+  }
+
   /// Cards of the trick to pick from.
   var trickCards: [PlayingCard] {
     if case .exchange(_, let cards) = self { return cards }

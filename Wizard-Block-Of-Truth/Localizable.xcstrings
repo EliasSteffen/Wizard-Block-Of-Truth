@@ -1939,6 +1939,23 @@
         }
       }
     },
+    "UI.CardTable.Begins" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
+    },
     "UI.CardTable.Bet" : {
       "localizations" : {
         "de" : {
@@ -2067,22 +2084,6 @@
         }
       }
     },
-    "UI.CardTable.Deal" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Karten geben"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deal the cards"
-          }
-        }
-      }
-    },
     "UI.CardTable.EndSession.Message" : {
       "localizations" : {
         "de" : {
@@ -2115,22 +2116,6 @@
         }
       }
     },
-    "UI.CardTable.FinalStandings" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zum Endstand"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Final standings"
-          }
-        }
-      }
-    },
     "UI.CardTable.Guide.All" : {
       "localizations" : {
         "de" : {
@@ -2143,22 +2128,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All cards"
-          }
-        }
-      }
-    },
-    "UI.CardTable.Guide.Hint" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf eine Karte, um zu lesen, was sie macht."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap a card to read what it does."
           }
         }
       }
@@ -2403,18 +2372,19 @@
         }
       }
     },
-    "UI.CardTable.PlayCard" : {
+    "UI.CardTable.Play" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ spielen"
+            "value" : "Ausspielen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Play %@"
+            "value" : "Play"
           }
         }
       }
@@ -2547,34 +2517,36 @@
         }
       }
     },
-    "UI.CardTable.Trump.Beats" : {
+    "UI.CardTable.Trump.Chosen" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ schlägt jede andere Farbe."
+            "value" : "%1$@ hat %2$@ als Trumpf gewählt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ beats every other suit."
+            "value" : "%1$@ picked %2$@ as trump."
           }
         }
       }
     },
-    "UI.CardTable.Trump.None" : {
+    "UI.CardTable.Trump.ChosenNone" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In dieser Runde sticht keine Farbe."
+            "value" : "%@ hat keinen Trumpf gewählt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No suit beats the others in this round."
+            "value" : "%@ picked no trump."
           }
         }
       }
@@ -2591,54 +2563,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ picks the trump suit."
-          }
-        }
-      }
-    },
-    "UI.CardTable.Turn.Deals" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ gibt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ deals."
-          }
-        }
-      }
-    },
-    "UI.CardTable.Turn.Plays" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ist an der Reihe."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It’s %@’s turn."
-          }
-        }
-      }
-    },
-    "UI.CardTable.Turn.Waiting" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warten auf %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Waiting for %@"
           }
         }
       }
@@ -2687,22 +2611,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick the trump suit."
-          }
-        }
-      }
-    },
-    "UI.CardTable.You.Deal" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du gibst."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You deal."
           }
         }
       }

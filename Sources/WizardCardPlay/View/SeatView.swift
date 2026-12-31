@@ -27,6 +27,8 @@ public struct SeatView: Hashable, Codable, Sendable {
   public let seats: [UUID: PublicSeat]
   public let turnedUp: PlayingCard?
   public let trump: Trump?
+  /// Who picked it; `nil` when the turned-up card decided.
+  public let trumpChooser: UUID?
   public let werewolfSwap: Deal.Swap?
   /// The trick being played.
   public let trick: Trick?
@@ -36,6 +38,18 @@ public struct SeatView: Hashable, Codable, Sendable {
   /// The round on the table with its bets.
   public var round: Round? {
     game.rounds.indices.contains(roundIndex) ? game.rounds[roundIndex] : nil
+  }
+
+  /// Who leads the next trick, until its first card is played. For the first trick that is also who bets first.
+  public var beginner: UUID? {
+    switch stage {
+    case .choosingTrump, .bidding:
+      return round.flatMap { game.playersInBettingOrder(for: $0).first?.id }
+    case .playing(let seat):
+      return trick?.plays.isEmpty == true ? seat : nil
+    case .notStarted, .readyToDeal, .declaring, .changingBet, .passing, .exchanging, .finished:
+      return nil
+    }
   }
 
   /// Tricks the player still needs for their bet; negative with too many. `nil` before the bet.
@@ -70,6 +84,7 @@ extension CardTable {
       seats: seats,
       turnedUp: deal?.turnedUp,
       trump: deal?.trump,
+      trumpChooser: deal?.trumpChooser,
       werewolfSwap: deal?.swap,
       trick: deal?.trick,
       lastTrick: deal?.completedTricks.last

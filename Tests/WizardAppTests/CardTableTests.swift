@@ -44,7 +44,7 @@ final class CardTableTests: XCTestCase {
         makeGuestTransport: { _ in MockGuestTransport(host: transports.hosts.last ?? MockHostTransport()) }
       ),
       timing: SessionTiming(pingInterval: 3600, silenceTimeout: 3600, reconnectDelays: [0.05]),
-      computerPace: { _, _ in .zero },
+      computerPace: .init(patience: .seconds(3600)) { _ in .zero },
       makeSessionCode: { "ABCD12" }
     )
   }
@@ -67,7 +67,7 @@ final class CardTableTests: XCTestCase {
     return store.currentGame
   }
 
-  /// Plays the own seat (and deals for the others) until `isDone`.
+  /// Plays the own seat until `isDone`. The rest happens by itself.
   private func play(
     _ table: any CardTablePlaying, timeout: TimeInterval = 20, until isDone: (SeatView) -> Bool,
     file: StaticString = #filePath, line: UInt = #line
@@ -77,15 +77,17 @@ final class CardTableTests: XCTestCase {
       guard Date() < deadline else {
         return XCTFail("stuck at \(table.view.stage)", file: file, line: line)
       }
-      if let action = HeuristicAgent().action(for: table.view), table.isReady {
+      if table.view.options != .deal, let action = HeuristicAgent().action(for: table.view), table.isReady {
         table.send(action)
         XCTAssertNil(table.refusal, file: file, line: line)
-      } else if case .readyToDeal = table.view.stage, let hosting = table.hosting {
-        hosting.dealForDealer()
       } else {
         RunLoop.main.run(until: Date().addingTimeInterval(0.002))
       }
     }
+  }
+
+  private func drain() {
+    RunLoop.main.run(until: Date().addingTimeInterval(0.1))
   }
 
   // MARK: - Solo
@@ -103,7 +105,15 @@ final class CardTableTests: XCTestCase {
     XCTAssertTrue(transports.hosts.isEmpty, "nothing is announced in the network")
     XCTAssertTrue(coordinator.isSoloTable(gameID: game.id))
     let table = try XCTUnwrap(coordinator.cardTable(for: game.id))
+
+    // Nothing happens while the open screen has something to show.
+    table.screenDidChange(isOpen: true)
+    drain()
     XCTAssertEqual(table.view.options, .deal)
+    table.screenDidShow(table.view)
+    drain()
+    XCTAssertNotEqual(table.view.options, .deal)
+    table.screenDidChange(isOpen: false)
 
     play(table) { $0.game.rounds.count == 3 }
     let saved = try XCTUnwrap(savedGame(game.id, in: container))
@@ -323,6 +333,34 @@ final class CardTableTests: XCTestCase {
     XCTAssertEqual(late.heldCards(of: me, in: view), 1)
   }
 
+  func testATapSkipsWhatIsBeingShown() async throws {
+    let (start, me) = try makeTable()
+    var table = start
+    let stepper = Stepper()
+    let presenter = TrickPresenter { await stepper.pause($0) }
+    presenter.update(table.view(for: me))
+    presenter.skip()
+    try step(&table)
+    presenter.update(table.view(for: me))
+    presenter.skip()
+    XCTAssertFalse(presenter.isBehind(table.view(for: me)), "everyone has their cards")
+    XCTAssertNil(presenter.dealing(in: table.view(for: me)))
+
+    while table.stage.isBeforeFirstTrick { try step(&table) }
+    presenter.update(table.view(for: me))
+    while table.deal?.completedTricks.isEmpty ?? true { try step(&table) }
+    let view = table.view(for: me)
+    presenter.update(view)
+    XCTAssertEqual(presenter.scene?.trick.plays.count, 1)
+    presenter.skip()
+    XCTAssertEqual(presenter.scene?.result, view.lastTrick, "who gets the trick is shown in any case")
+    XCTAssertTrue(presenter.isBehind(view))
+    presenter.skip()
+    XCTAssertFalse(presenter.isBehind(view))
+    XCTAssertNil(presenter.scene)
+    XCTAssertEqual(presenter.wonTricks(of: try XCTUnwrap(view.lastTrick?.winner), in: view), 1)
+  }
+
   func testLargeHandsAreDealtInPackets() {
     let seats = (0..<3).map { _ in UUID() }
     var dealing = TrickPresenter.Dealing(seats: seats, handSize: 12)
@@ -447,6 +485,7 @@ final class CardTableTests: XCTestCase {
       (CGSize(width: 343, height: 280), true), (CGSize(width: 343, height: 330), true),
       (CGSize(width: 361, height: 340), false), (CGSize(width: 361, height: 377), false),
       (CGSize(width: 408, height: 440), false), (CGSize(width: 460, height: 440), false),
+      (CGSize(width: 361, height: 480), false), (CGSize(width: 460, height: 480), false),
     ]
     for (size, isCompact) in phones {
       for count in 2...6 {
@@ -560,7 +599,31 @@ final class CardTableTests: XCTestCase {
     for card in deck where card.number == nil && card != .special(.cloud) && card != .special(.juggler) {
       XCTAssertEqual(TableTexts.index(of: card), String(TableTexts.name(of: card).prefix(1)))
     }
-    let hand: [PlayingCard] = [.wizard(.red), .number(.blue, 2), .special(.bomb), .wizard(.blue)]
-    XCTAssertEqual(TableTexts.cardsToExplain(in: hand), [.wizard(.red), .special(.bomb)])
+  }
+
+  /// The given cards on top of the deck.
+  private struct StackedDeck: DeckShuffling {
+    let top: [PlayingCard]
+
+    func shuffled(_ deck: [PlayingCard]) -> [PlayingCard] { top + deck.filter { !top.contains($0) } }
+  }
+
+  func testTheTableSaysWhoPickedTheTrump() throws {
+    let (start, me) = try makeTable(rules: GameRules(specialCards: [.werewolf]))
+    let owner = start.game.players[1].id
+    // The one after the dealer gets the Werewolf, Green 5 is turned up.
+    let deck = StackedDeck(top: [.special(.werewolf), .number(.red, 1), .number(.red, 2), .number(.green, 5)])
+    var dealt = start
+    try dealt.apply(.deal, by: me, shuffler: deck)
+    let swap = "P1 swapped the Werewolf for Green 5."
+    XCTAssertEqual(TableTexts.trumpNote(for: dealt.view(for: me)), "\(swap) P1 picks the trump suit.")
+    XCTAssertEqual(TableTexts.trumpNote(for: dealt.view(for: owner)), "You swapped the Werewolf for Green 5.")
+    XCTAssertEqual(dealt.view(for: me).beginner, owner)
+
+    for (trump, news) in [(Trump.blue, "P1 picked Blue as trump."), (.noTrump, "P1 picked no trump.")] {
+      var table = dealt
+      try table.apply(.chooseTrump(trump), by: owner, shuffler: deck)
+      XCTAssertEqual(TableTexts.trumpNote(for: table.view(for: me)), "\(swap) \(news)")
+    }
   }
 }

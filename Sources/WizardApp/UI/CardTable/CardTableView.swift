@@ -7,7 +7,7 @@ import WizardNet
 /// sends moves; it knows no rules.
 struct CardTableView<Banner: View>: View {
   let table: any CardTablePlaying
-  /// Leaves the last round for the final standings.
+  /// Follows the result of the last round.
   let onShowFinalStandings: () -> Void
   /// Connection problems.
   @ViewBuilder let banner: () -> Banner
@@ -45,6 +45,8 @@ struct CardTableView<Banner: View>: View {
   @State private var isRemindedToBet = false
   /// The round of the last reminder. One per round is enough.
   @State private var remindedRound: Int?
+  /// The round whose result was on show.
+  @State private var closedResult: Int?
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.locale) private var locale
 
@@ -71,7 +73,7 @@ struct CardTableView<Banner: View>: View {
   private var tableHeight: CGFloat {
     let free = height - ownSideHeight - factsHeight - notesHeight - 2 * spacing - 16
     let hasCards = presenter.scene != nil || !TableRingView.showsTurnedUp(in: view, hasTrick: false)
-    return min(max(free, isCompact ? 280 : hasCards ? 340 : 293), 440)
+    return min(max(free, isCompact ? 280 : hasCards ? 340 : 293), 480)
   }
 
   /// The deck is still in the middle.
@@ -79,7 +81,9 @@ struct CardTableView<Banner: View>: View {
 
   /// The screen still shows what happened before.
   private var isPaused: Bool { presenter.isBehind(view) }
-  private var showsResult: Bool { isRoundOver && !isPaused }
+  private var showsResult: Bool { isRoundOver && !isPaused && closedResult != view.roundIndex }
+  /// What this screen has shown to the end; `nil` while there is something to watch.
+  private var shownView: SeatView? { isPaused || showsResult ? nil : view }
   private var isMyTurn: Bool { !isPaused && view.stage.waitingFor.contains(view.seat) }
 
   /// The numbers are on the screen and nothing covers them.
@@ -94,9 +98,7 @@ struct CardTableView<Banner: View>: View {
         VStack(spacing: spacing) {
           banner()
           ForEach(awayPlayers, id: \.id) { awayNotice($0) }
-          if showsResult {
-            RoundResultView(view: view)
-          } else if view.trump != nil {
+          if view.trump != nil || TableTexts.trumpNote(for: view) != nil {
             // Keeps its place until everyone has their cards.
             roundFacts
               .opacity(dealing == nil ? 1 : 0)
@@ -104,27 +106,26 @@ struct CardTableView<Banner: View>: View {
           }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { factsHeight = $0 }
-        if !showsResult {
-          TableRingView(
-            snapshot: table.snapshot,
-            players: players,
-            dealing: dealing,
-            hasTrick: presenter.scene != nil,
-            heldCards: counts { presenter.heldCards(of: $0, in: view) },
-            wonTricks: counts { presenter.wonTricks(of: $0, in: view) },
-            waitingFor: isPaused ? [] : view.stage.waitingFor,
-            isCompact: isCompact,
-            onTapPlayer: { sheet = .player($0) },
-            onExplain: explain
-          )
-          .frame(maxWidth: 460)
-          .frame(height: tableHeight)
-          .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(TableSpace.name)) } action: { tableFrame = $0 }
-          VStack(spacing: spacing) { notes }
-            .opacity(dealing == nil ? 1 : 0)
-            .accessibilityHidden(dealing != nil)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { notesHeight = $0 }
-        }
+        TableRingView(
+          snapshot: table.snapshot,
+          players: players,
+          dealing: dealing,
+          hasTrick: presenter.scene != nil,
+          heldCards: counts { presenter.heldCards(of: $0, in: view) },
+          wonTricks: counts { presenter.wonTricks(of: $0, in: view) },
+          waitingFor: isPaused || !view.stage.isDealt ? [] : view.stage.waitingFor,
+          beginner: isPaused && dealing == nil ? nil : view.beginner,
+          isCompact: isCompact,
+          onTapPlayer: { if !isPaused { sheet = .player($0) } },
+          onExplain: explain
+        )
+        .frame(maxWidth: 460)
+        .frame(height: tableHeight)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(TableSpace.name)) } action: { tableFrame = $0 }
+        VStack(spacing: spacing) { notes }
+          .opacity(dealing == nil ? 1 : 0)
+          .accessibilityHidden(dealing != nil)
+          .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { notesHeight = $0 }
       }
       .padding(.horizontal, 16)
       .padding(.vertical, 8)
@@ -137,21 +138,29 @@ struct CardTableView<Banner: View>: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { ownSideHeight = $0 }
     }
     .overlay {
-      if !showsResult {
-        TrickView(
-          scene: presenter.scene,
-          view: view,
-          players: players,
-          tableFrame: tableFrame,
-          handCenters: handCenters,
-          handCardWidth: handCardWidth,
-          choices: isPaused ? [] : view.options.trickCards,
-          isCompact: isCompact,
-          selection: $selection.trickCard,
-          onExplain: explain
-        )
+      TrickView(
+        scene: presenter.scene,
+        view: view,
+        players: players,
+        tableFrame: tableFrame,
+        handCenters: handCenters,
+        handCardWidth: handCardWidth,
+        choices: isPaused ? [] : view.options.trickCards,
+        isCompact: isCompact,
+        selection: $selection.trickCard,
+        onExplain: explain
+      )
+    }
+    .contentShape(Rectangle())
+    // Wherever the tap lands: it ends the animation.
+    .simultaneousGesture(TapGesture().onEnded { presenter.skip() }, isEnabled: isPaused)
+    .overlay {
+      if showsResult {
+        RoundResultView(view: view, onClose: closeResult)
+          .transition(.opacity)
       }
     }
+    .animation(.smooth(duration: 0.3), value: showsResult)
     .coordinateSpace(.named(TableSpace.name))
     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
     .wizardBackground()
@@ -190,7 +199,7 @@ struct CardTableView<Banner: View>: View {
       remindedRound = view.roundIndex
       isRemindedToBet = true
     }
-    .alert(TableTexts.prompt(for: view), isPresented: $isRemindedToBet) {
+    .alert(TableTexts.prompt(for: view) ?? "", isPresented: $isRemindedToBet) {
       Button("UI.Common.OK", role: .cancel) {}
     } message: {
       Text("UI.CardTable.BetReminder")
@@ -202,6 +211,15 @@ struct CardTableView<Banner: View>: View {
         selection = selection.carried(to: new)
       }
     }
+    .onChange(of: shownView, initial: true) { _, shown in
+      if let shown { table.screenDidShow(shown) }
+    }
+    .onChange(of: isMyTurn) { _, isMyTurn in
+      guard isMyTurn else { return }
+      AccessibilityNotification.Announcement(AppText.string("UI.CardTable.You.Play", fallback: "Your turn")).post()
+    }
+    .onAppear { table.screenDidChange(isOpen: true) }
+    .onDisappear { table.screenDidChange(isOpen: false) }
     .sensoryFeedback(.impact(weight: .medium), trigger: isMyTurn) { _, isMyTurn in isMyTurn }
     .sensoryFeedback(.impact(weight: .light), trigger: presenter.scene?.trick.plays.count) { _, count in
       (count ?? 0) > 0
@@ -226,10 +244,9 @@ struct CardTableView<Banner: View>: View {
 
   // MARK: - Round
 
-  /// Trump, before the first trick with what that means, then with the turned-up card and the suit to follow.
+  /// Trump, before the first trick with who picked it, then with the turned-up card and the suit to follow.
   private var roundFacts: some View {
-    let isExplained = view.stage.isBeforeFirstTrick && (!isPaused || dealing != nil)
-    return HStack(spacing: 12) {
+    HStack(spacing: 12) {
       if let card = view.turnedUp, !TableRingView.showsTurnedUp(in: view, hasTrick: presenter.scene != nil) {
         CardFaceView(card: card, width: 28)
           .onTapGesture { explain(card) }
@@ -238,19 +255,22 @@ struct CardTableView<Banner: View>: View {
       }
       if let trump = view.trump {
         HStack(spacing: 8) {
-          suitMark(trump)
+          SuitMark(trump: trump, size: 26)
+            .accessibilityHidden(true)
           fact(trump.name, title: "UI.GameSession.Header.Trump")
         }
-        if isExplained {
-          Text(verbatim: TableTexts.explanation(of: trump))
-            .font(.footnote)
-            .foregroundStyle(WizardColor.muted)
-        }
+      }
+      if let note = TableTexts.trumpNote(for: view) {
+        Text(verbatim: note)
+          .font(.subheadline.weight(.semibold))
+          .foregroundStyle(WizardColor.text)
+          .fixedSize(horizontal: false, vertical: true)
       }
       Spacer(minLength: 0)
       if case .suit(let suit)? = presenter.scene?.trick.leadSuit {
         HStack(spacing: 8) {
-          suitMark(suit.trump)
+          SuitMark(trump: suit.trump, size: 26)
+            .accessibilityHidden(true)
           fact(suit.trump.name, title: "UI.CardTable.LeadSuit")
         }
         Spacer(minLength: 0)
@@ -265,19 +285,7 @@ struct CardTableView<Banner: View>: View {
         )
       }
     }
-    .wizardCard(padding: isExplained ? 10 : 6)
-  }
-
-  private func suitMark(_ trump: Trump) -> some View {
-    TrumpMark(trump: trump, size: 26)
-      .overlay {
-        if let suit = trump.suit {
-          Image(systemName: suit.symbolName)
-            .font(.system(size: 11))
-            .foregroundStyle(WizardColor.avatarInk)
-        }
-      }
-      .accessibilityHidden(true)
+    .wizardCard(padding: view.stage.isBeforeFirstTrick ? 10 : 6)
   }
 
   private func fact(_ value: String, title: LocalizedStringKey) -> some View {
@@ -297,10 +305,7 @@ struct CardTableView<Banner: View>: View {
   /// What there is to know besides the cards on the table.
   @ViewBuilder
   private var notes: some View {
-    if presenter.scene == nil, view.stage.isBeforeFirstTrick {
-      handNotes
-    }
-    if let note = TableTexts.swapNote(for: view), !isPaused {
+    if let note = TableTexts.witchNote(for: view), !isPaused {
       WizardNote(text: note)
     }
     if view.game.isForesightRound(at: view.roundIndex), case .bidding = view.stage {
@@ -313,28 +318,13 @@ struct CardTableView<Banner: View>: View {
     }
   }
 
-  /// What the special ones among the own cards do, while there is time to read.
-  @ViewBuilder
-  private var handNotes: some View {
-    let cards = TableTexts.cardsToExplain(in: view.hand)
-    if !cards.isEmpty {
-      VStack(spacing: 10) {
-        ForEach(cards, id: \.self) { card in
-          CardNote(card: card, width: 40)
-        }
-      }
-      .wizardCard(padding: 10)
-    }
-    if cards.isEmpty, !view.hand.isEmpty {
-      Text("UI.CardTable.Guide.Hint")
-        .font(.footnote)
-        .foregroundStyle(WizardColor.muted)
-        .multilineTextAlignment(.center)
-    }
+  private func explain(_ card: PlayingCard) {
+    if !isPaused { sheet = .guide(card) }
   }
 
-  private func explain(_ card: PlayingCard) {
-    sheet = .guide(card)
+  private func closeResult() {
+    closedResult = view.roundIndex
+    if view.stage == .finished { onShowFinalStandings() }
   }
 
   // MARK: - Someone is gone
@@ -371,11 +361,16 @@ struct CardTableView<Banner: View>: View {
 
   private var ownSide: some View {
     VStack(spacing: 10) {
-      if !view.hand.isEmpty {
+      if view.hand.isEmpty {
+        // As high as with cards.
+        Color.clear
+          .frame(height: handCardWidth * TableRing.cardRatio)
+      } else {
         HandView(
           cards: view.hand,
           dealtCount: dealing?.cards(of: view.seat) ?? view.hand.count,
           choices: handChoices,
+          canPlay: canPlay,
           cardWidth: handCardWidth,
           deck: CGPoint(x: tableFrame.midX, y: tableFrame.midY),
           selection: $selection.handCard,
@@ -390,25 +385,22 @@ struct CardTableView<Banner: View>: View {
           .foregroundStyle(WizardColor.ember)
           .multilineTextAlignment(.center)
       }
-      if view.stage == .finished, !isPaused {
-        Button("UI.CardTable.FinalStandings", action: onShowFinalStandings)
-          .buttonStyle(.wizardPrimary)
-      } else {
-        TableActionPanel(
-          view: view,
-          isPaused: isPaused,
-          selection: $selection,
-          isEnabled: table.isReady,
-          onDealForDealer: table.hosting.map { hosting in { hosting.dealForDealer() } },
-          onSend: { table.send($0) }
-        )
-      }
+      TableActionPanel(
+        view: view,
+        isPaused: isPaused,
+        selection: selection,
+        isEnabled: table.isReady,
+        onSend: { table.send($0) }
+      )
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 10)
     .frame(maxWidth: 720)
     .frame(maxWidth: .infinity)
     .background(WizardColor.background)
+    .overlay(alignment: .top) {
+      if isMyTurn { TurnEdge() }
+    }
     .animation(.snappy, value: view.options)
   }
 
@@ -416,6 +408,11 @@ struct CardTableView<Banner: View>: View {
   private var handChoices: [PlayingCard]? {
     if let cards = view.options.handCards { return cards }
     return presenter.scene == nil ? nil : view.hand
+  }
+
+  private var canPlay: Bool {
+    guard let card = selection.handCard else { return false }
+    return !isPaused && table.isReady && view.options.allows(.play(card))
   }
 
   /// Second tap or drag: plays right away. Passing on and swapping always go through the button.
@@ -448,5 +445,19 @@ struct CardTableView<Banner: View>: View {
     if !news.isEmpty {
       AccessibilityNotification.Announcement(news.joined(separator: ". ")).post()
     }
+  }
+}
+
+/// Lights up the edge of the own side while it is the own turn.
+private struct TurnEdge: View {
+  var body: some View {
+    LinearGradient(
+      colors: [WizardColor.accent.opacity(0), WizardColor.accent, WizardColor.accent.opacity(0)],
+      startPoint: .leading, endPoint: .trailing
+    )
+    .frame(height: 3)
+    .shadow(color: WizardColor.accent, radius: 8)
+    .transition(.opacity)
+    .accessibilityHidden(true)
   }
 }

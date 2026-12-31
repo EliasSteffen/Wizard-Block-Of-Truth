@@ -14,11 +14,13 @@ final class GuestCardTableStore: CardTablePlaying {
   private var pendingMove: UUID?
 
   @ObservationIgnored private let session: GuestSessionService
+  @ObservationIgnored private var progress = ScreenProgress()
 
   init(session: GuestSessionService, snapshot: TableSnapshot) {
     self.session = session
     self.snapshot = snapshot
     self.isConnected = session.connectionState == .connected
+    confirmShown()
   }
 
   var isReady: Bool { isConnected && pendingMove == nil }
@@ -34,11 +36,26 @@ final class GuestCardTableStore: CardTablePlaying {
     }
   }
 
+  func screenDidChange(isOpen: Bool) {
+    progress.isOpen = isOpen
+    confirmShown()
+  }
+
+  func screenDidShow(_ view: SeatView) {
+    progress.shown = view
+    confirmShown()
+  }
+
+  private func confirmShown() {
+    if progress.hasShown(snapshot.view) { session.confirmTableShown() }
+  }
+
   // MARK: - Session
 
   func receive(_ snapshot: TableSnapshot) {
     self.snapshot = snapshot
     refusal = nil
+    confirmShown()
   }
 
   func moveDidFinish(_ id: UUID, outcome: GuestCommandOutcome) {

@@ -19,6 +19,8 @@ struct TableRingView: View {
   let wonTricks: [UUID: Int]
   /// Whose turn it is, once this screen has shown everything before.
   let waitingFor: [UUID]
+  /// Leads the next trick, as soon as this screen has got there.
+  let beginner: UUID?
   let isCompact: Bool
   let onTapPlayer: (UUID) -> Void
   let onExplain: (PlayingCard) -> Void
@@ -86,6 +88,15 @@ struct TableRingView: View {
       DeckView(isShuffling: dealing.packets == nil)
     } else if let card = view.turnedUp, Self.showsTurnedUp(in: view, hasTrick: hasTrick) {
       CardFaceView(card: card, width: 58)
+        .overlay(alignment: .bottomTrailing) {
+          // The card doesn't say which trump somebody picked.
+          if view.trumpChooser != nil, let trump = view.trump {
+            SuitMark(trump: trump, size: 40)
+              .offset(x: 16, y: 10)
+              .transition(.scale(scale: 2.4).combined(with: .opacity))
+          }
+        }
+        .animation(.bouncy, value: view.trump)
         .rotationEffect(.degrees(-4))
         .lyingOnTheTable()
         .transition(.scale(scale: 0.8).combined(with: .opacity))
@@ -107,6 +118,7 @@ struct TableRingView: View {
         presence: player.id == view.seat ? nil : snapshot.presence[player.id],
         wonTricks: wonTricks[player.id] ?? 0,
         isTurn: waitingFor.contains(player.id),
+        begins: beginner == player.id,
         isCompact: isCompact
       )
     }

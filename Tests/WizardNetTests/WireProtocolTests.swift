@@ -117,6 +117,7 @@ final class WireProtocolTests: XCTestCase {
     case .guestCommand: return "guestCommand"
     case .seatAction: return "seatAction"
     case .tableSnapshot: return "tableSnapshot"
+    case .tableShown: return "tableShown"
     case .commandResult: return "commandResult"
     case .sessionEnded: return "sessionEnded"
     case .leaveSession: return "leaveSession"
@@ -173,6 +174,7 @@ final class WireProtocolTests: XCTestCase {
         )
       ),
       .tableSnapshot(TableSnapshotMessage(revision: 7, table: table)),
+      .tableShown(TableShownMessage(guestToken: "token", revision: 7)),
       .commandResult(CommandResultMessage(commandID: commandID, accepted: true, revision: 6)),
       .commandResult(
         CommandResultMessage(commandID: commandID, accepted: false, code: .betSumEqualsHandSize(handSize: 3), detail: "x")
@@ -192,7 +194,7 @@ final class WireProtocolTests: XCTestCase {
       decoder.append(try FrameCodec.encode(envelope))
       XCTAssertEqual(try decoder.nextEnvelope(), envelope, "round trip failed for \(caseName(payload))")
     }
-    XCTAssertEqual(covered.count, 15, "every WirePayload case needs a round-trip sample")
+    XCTAssertEqual(covered.count, 16, "every WirePayload case needs a round-trip sample")
   }
 
   func testReasonCodesRoundTrip() throws {

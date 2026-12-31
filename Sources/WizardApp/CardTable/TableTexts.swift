@@ -64,12 +64,6 @@ enum TableTexts {
     }
   }
 
-  /// The cards of a hand that are more than a number, each kind once.
-  static func cardsToExplain(in hand: [PlayingCard]) -> [PlayingCard] {
-    var names: Set<String> = []
-    return hand.filter { $0.number == nil && names.insert(name(of: $0)).inserted }
-  }
-
   static func name(of declaration: Declaration) -> String {
     switch declaration {
     case .suit(let suit):
@@ -90,35 +84,14 @@ enum TableTexts {
 
   // MARK: - Turns
 
-  /// Whose turn it is and what they have to do.
-  static func prompt(for view: SeatView) -> String {
-    let waitingFor = view.stage.waitingFor
-    if waitingFor.contains(view.seat) { return ownPrompt(for: view) }
-    let names = AppText.list(waitingFor.map { name(of: $0, in: view) })
+  /// What the player has to decide, apart from playing a card. Whose turn it is can be seen at the seats.
+  static func prompt(for view: SeatView) -> String? {
+    guard view.stage.waitingFor.contains(view.seat) else { return nil }
     switch view.stage {
-    case .readyToDeal:
-      return AppText.format("UI.CardTable.Turn.Deals", fallback: "%@ deals.", names)
-    case .choosingTrump:
-      return AppText.format("UI.CardTable.Turn.ChoosesTrump", fallback: "%@ picks the trump suit.", names)
-    case .playing:
-      return AppText.format("UI.CardTable.Turn.Plays", fallback: "It’s %@’s turn.", names)
-    case .bidding, .declaring, .changingBet, .passing, .exchanging:
-      return AppText.format("UI.CardTable.Turn.Waiting", fallback: "Waiting for %@", names)
-    case .notStarted, .finished:
-      return ""
-    }
-  }
-
-  private static func ownPrompt(for view: SeatView) -> String {
-    switch view.stage {
-    case .readyToDeal:
-      return AppText.string("UI.CardTable.You.Deal", fallback: "You deal.")
     case .choosingTrump:
       return AppText.string("UI.CardTable.You.ChooseTrump", fallback: "Pick the trump suit.")
     case .bidding:
       return AppText.string("UI.CardTable.You.Bet", fallback: "How many tricks will you win?")
-    case .playing:
-      return AppText.string("UI.CardTable.You.Play", fallback: "Your turn")
     case .declaring:
       let card = view.trick?.plays.last.map { name(of: $0.effectiveCard) } ?? ""
       return AppText.format("UI.CardTable.You.Declare", fallback: "%@: what is it?", card)
@@ -138,8 +111,8 @@ enum TableTexts {
         "UI.CardTable.You.Exchange",
         fallback: "Witch: pick a card from your hand and the card of the trick you want for it."
       )
-    case .notStarted, .finished:
-      return ""
+    case .notStarted, .readyToDeal, .playing, .finished:
+      return nil
     }
   }
 
@@ -149,17 +122,13 @@ enum TableTexts {
   }
 
   /// The button that sends the picked card.
-  static func confirmTitle(for options: SeatOptions, selection: TableSelection) -> String {
+  static func confirmTitle(for options: SeatOptions) -> String {
     switch options {
-    case .play:
-      return selection.handCard.map {
-        AppText.format("UI.CardTable.PlayCard", fallback: "Play %@", name(of: $0))
-      } ?? ""
     case .pass:
       return AppText.string("UI.CardTable.PassCard", fallback: "Pass the card")
     case .exchange:
       return AppText.string("UI.CardTable.Exchange", fallback: "Swap")
-    case .nothing, .deal, .chooseTrump, .bet, .declare, .changeBet:
+    case .nothing, .deal, .chooseTrump, .bet, .play, .declare, .changeBet:
       return ""
     }
   }
@@ -176,46 +145,57 @@ enum TableTexts {
     return AppText.format("UI.CardTable.Trick.Won", fallback: "%@ wins the trick", name(of: winner, in: view))
   }
 
-  /// What the trump of the round means.
-  static func explanation(of trump: Trump) -> String {
-    trump == .noTrump
-      ? AppText.string("UI.CardTable.Trump.None", fallback: "No suit beats the others in this round.")
-      : AppText.format("UI.CardTable.Trump.Beats", fallback: "%@ beats every other suit.", trump.name)
+  /// How the round got its trump, if the turned-up card left it to a player.
+  static func trumpNote(for view: SeatView) -> String? {
+    guard view.stage.isBeforeFirstTrick else { return nil }
+    var sentences: [String] = []
+    if let swap = view.werewolfSwap {
+      sentences.append(
+        swap.seat == view.seat
+          ? AppText.format(
+            "UI.CardTable.Note.YourWerewolf", fallback: "You swapped the Werewolf for %@.", name(of: swap.took)
+          )
+          : AppText.format(
+            "UI.CardTable.Note.Werewolf",
+            fallback: "%1$@ swapped the Werewolf for %2$@.",
+            name(of: swap.seat, in: view),
+            name(of: swap.took)
+          )
+      )
+    }
+    if case .choosingTrump(let seat) = view.stage, seat != view.seat {
+      sentences.append(
+        AppText.format("UI.CardTable.Turn.ChoosesTrump", fallback: "%@ picks the trump suit.", name(of: seat, in: view))
+      )
+    } else if let chooser = view.trumpChooser, chooser != view.seat, let trump = view.trump {
+      let name = name(of: chooser, in: view)
+      sentences.append(
+        trump == .noTrump
+          ? AppText.format("UI.CardTable.Trump.ChosenNone", fallback: "%@ picked no trump.", name)
+          : AppText.format("UI.CardTable.Trump.Chosen", fallback: "%1$@ picked %2$@ as trump.", name, trump.name)
+      )
+    }
+    return sentences.isEmpty ? nil : sentences.joined(separator: " ")
   }
 
-  /// Swaps everybody at the table would see.
-  static func swapNote(for view: SeatView) -> String? {
-    if let exchange = view.lastTrick?.exchange, view.trick?.plays.isEmpty == true {
-      if exchange.seat == view.seat {
-        return AppText.format(
-          "UI.CardTable.Note.YourWitch",
-          fallback: "Witch: you took %1$@ and left %2$@.",
-          name(of: exchange.took),
-          name(of: exchange.gave)
-        )
-      }
+  /// The swap of the last trick, which everybody at the table would see.
+  static func witchNote(for view: SeatView) -> String? {
+    guard let exchange = view.lastTrick?.exchange, view.trick?.plays.isEmpty == true else { return nil }
+    if exchange.seat == view.seat {
       return AppText.format(
-        "UI.CardTable.Note.Witch",
-        fallback: "Witch: %1$@ took %2$@ and left %3$@.",
-        name(of: exchange.seat, in: view),
+        "UI.CardTable.Note.YourWitch",
+        fallback: "Witch: you took %1$@ and left %2$@.",
         name(of: exchange.took),
         name(of: exchange.gave)
       )
     }
-    if let swap = view.werewolfSwap, view.lastTrick == nil {
-      if swap.seat == view.seat {
-        return AppText.format(
-          "UI.CardTable.Note.YourWerewolf", fallback: "You swapped the Werewolf for %@.", name(of: swap.took)
-        )
-      }
-      return AppText.format(
-        "UI.CardTable.Note.Werewolf",
-        fallback: "%1$@ swapped the Werewolf for %2$@.",
-        name(of: swap.seat, in: view),
-        name(of: swap.took)
-      )
-    }
-    return nil
+    return AppText.format(
+      "UI.CardTable.Note.Witch",
+      fallback: "Witch: %1$@ took %2$@ and left %3$@.",
+      name(of: exchange.seat, in: view),
+      name(of: exchange.took),
+      name(of: exchange.gave)
+    )
   }
 
   /// "Round 3 of 15" for the round on the table, also while its result is shown.

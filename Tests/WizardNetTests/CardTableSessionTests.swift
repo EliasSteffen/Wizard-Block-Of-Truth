@@ -287,28 +287,71 @@ final class CardTableSessionTests: XCTestCase {
     XCTAssertEqual(ben.table?.presence[host.players[2].id], .away)
   }
 
-  func testTheAutopilotPlaysItsSeatsButLeavesDealingToPeople() throws {
+  // MARK: - Autopilot
+
+  func testTheAutopilotDealsAndPlaysItsSeats() throws {
     let host = try makeHost(["Ann", "Merlin", "Circe"], computerSeats: [1, 2])
-    let autopilot = SeatAutopilot(session: host.session, authority: host.authority, pace: { _, _ in .zero })
+    // Nobody says what Ann's phone shows, so this also covers phones that don't answer.
+    let autopilot = SeatAutopilot(
+      session: host.session, authority: host.authority, pace: .init(patience: .zero) { _ in .zero }
+    )
     host.session.onGameSnapshot = { _, _ in autopilot.tableDidChange() }
     let me = host.players[0].id
-    try host.session.startGame(startingDealer: host.players[1].id, rules: GameRules(length: .short(rounds: 3)))
-    drainMainQueue()
-    XCTAssertEqual(host.authority.table.stage, .readyToDeal(dealer: host.players[1].id))
+    try host.session.startGame(startingDealer: me, rules: GameRules(length: .short(rounds: 3)))
 
     let agent = HeuristicAgent()
     var steps = 0
     while host.session.isActive, steps < 500 {
       steps += 1
-      let stage = host.authority.table.stage
-      if case .readyToDeal(let dealer) = stage {
-        host.session.submit(.action(.deal, at: host.authority.table.moment), from: dealer)
-      } else if stage.waitingFor.contains(me) {
-        let view = host.authority.table.view(for: me)
+      let view = host.authority.table.view(for: me)
+      if view.stage.waitingFor.contains(me), view.options != .deal {
         host.session.submit(.action(try XCTUnwrap(agent.action(for: view)), at: view.moment), from: me)
       }
       drainMainQueue(seconds: 0.005)
     }
     XCTAssertTrue(host.game.isFinished)
+  }
+
+  func testTheAutopilotWaitsUntilEveryPhoneHasShownTheTable() throws {
+    let host = try makeHost(["Ann", "Player 2", "Merlin"], computerSeats: [2])
+    let (ben, transport) = makeGuest(host)
+    try join(ben, seat: host.players[1].id, name: "Ben")
+    let autopilot = SeatAutopilot(
+      session: host.session, authority: host.authority, pace: .init(patience: .seconds(3600)) { _ in .zero }
+    )
+    host.session.onGameSnapshot = { _, _ in autopilot.tableDidChange() }
+    host.session.onGuestsChanged = { _ in autopilot.tableDidChange() }
+    host.session.onTableShown = { autopilot.tableDidChange() }
+    let ann = host.players[0].id
+    func round() -> Int { host.authority.table.deal?.roundIndex ?? -1 }
+    try host.session.startGame(startingDealer: ann, rules: GameRules())
+    drainMainQueue()
+    XCTAssertEqual(host.authority.table.stage, .readyToDeal(dealer: ann))
+
+    host.session.seatDidShowTable(ann, revision: host.session.revision)
+    drainMainQueue()
+    XCTAssertEqual(host.authority.table.stage, .readyToDeal(dealer: ann), "Ben is still watching")
+    XCTAssertEqual(ben.revision, host.session.revision)
+    ben.confirmTableShown()
+    drainMainQueue()
+    XCTAssertEqual(round(), 0, "both have seen everything")
+
+    // Ben's phone is gone, nobody waits for it any more.
+    let agent = HeuristicAgent()
+    transport.emitsConnectedOnConnect = false
+    transport.simulateConnectionLoss()
+    drainMainQueue()
+    host.session.setStandIn(for: host.players[1].id, true)
+    var steps = 0
+    while round() == 0, steps < 200 {
+      steps += 1
+      let view = host.authority.table.view(for: ann)
+      if view.stage.waitingFor.contains(ann), view.options != .deal {
+        host.session.submit(.action(try XCTUnwrap(agent.action(for: view)), at: view.moment), from: ann)
+      }
+      host.session.seatDidShowTable(ann, revision: host.session.revision)
+      drainMainQueue(seconds: 0.01)
+    }
+    XCTAssertEqual(round(), 1)
   }
 }

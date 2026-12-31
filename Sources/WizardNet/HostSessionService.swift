@@ -81,6 +81,8 @@ public final class HostSessionService {
   public var onSessionEnded: ((SessionEndReason) -> Void)?
   /// A guest command was rejected (already answered on the wire; for logs/diagnostics only).
   public var onGuestCommandRejected: ((ConnectedGuest, MultiplayerReasonCode) -> Void)?
+  /// Card tables: a phone has shown the latest move.
+  public var onTableShown: (() -> Void)?
 
   private enum ConnectionPhase: Equatable {
     /// Socket open, no valid hello yet. Gets nothing but replies to its own messages.
@@ -107,6 +109,8 @@ public final class HostSessionService {
   private var listenerRestartTask: Task<Void, Never>?
   private var listenerRestartAttempts = 0
   private var nextPingNonce: UInt64 = 1
+  /// Card tables: the last revision each phone has shown.
+  private var shownRevisions: [UUID: Int] = [:]
 
   public var isInSetup: Bool { !game.hasStarted }
   /// Started and not ended.
@@ -351,6 +355,18 @@ public final class HostSessionService {
     didCommitGameChange(wasStarted: true)
   }
 
+  /// Every phone in the session has shown the latest move, so the next one may follow.
+  public var isTableShownToEveryone: Bool {
+    connectedSeats.allSatisfy { shownRevisions[$0] == revision }
+  }
+
+  /// The phone at `seat` has shown the table up to `shown`.
+  public func seatDidShowTable(_ seat: UUID, revision shown: Int) {
+    guard isActive, shown <= revision, shown > shownRevisions[seat] ?? -1 else { return }
+    shownRevisions[seat] = shown
+    if shown == revision { onTableShown?() }
+  }
+
   // MARK: - Seats (host lobby)
 
   /// Renames a seat (any time; the host is the authority). Names follow `SeatNameRules`. A linked player profile is
@@ -593,6 +609,10 @@ public final class HostSessionService {
         .action(message.action, at: message.moment), commandID: message.commandID, token: message.guestToken,
         connectionID: connectionID
       )
+    case .tableShown(let message):
+      guard connections[connectionID]?.phase == .authenticated(token: message.guestToken),
+            let registered = guestRegistry[message.guestToken] else { return }
+      seatDidShowTable(registered.playerId, revision: message.revision)
     case .leaveSession(let leave):
       handleLeave(leave, connectionID: connectionID)
     case .ping(let ping):

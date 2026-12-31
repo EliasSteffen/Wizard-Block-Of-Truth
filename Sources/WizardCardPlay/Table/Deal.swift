@@ -32,6 +32,8 @@ public struct Deal: Hashable, Codable, Sendable {
   /// `nil` until it is settled for the first time.
   var trump: Trump?
   var trumpChoice: TrumpChoice?
+  /// Who picked the trump, if the turned-up card left it to a player.
+  var trumpChooser: UUID?
   var trick: Trick?
   var completedTricks: [CompletedTrick] = []
   /// Still to be done before the next trick, in order.
@@ -86,6 +88,7 @@ public struct Deal: Hashable, Codable, Sendable {
 
   /// Reads the trump off the turned-up card, or asks `chooser` when the card leaves it to a player.
   mutating func settleTrump(chooser: UUID) {
+    trumpChooser = nil
     guard let turnedUp else {
       trump = .noTrump
       return

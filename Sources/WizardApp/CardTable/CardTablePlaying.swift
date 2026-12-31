@@ -16,17 +16,29 @@ protocol CardTablePlaying: AnyObject, Observable {
   var hosting: (any CardTableHosting)? { get }
 
   func send(_ action: SeatAction)
+  /// Without an open screen the others don't wait for this phone.
+  func screenDidChange(isOpen: Bool)
+  /// The screen has shown everything up to `view`. The table goes on once all phones have.
+  func screenDidShow(_ view: SeatView)
 }
 
 /// Keeps the table going when someone can't.
 @MainActor
 protocol CardTableHosting: AnyObject {
-  /// Deals for the dealer, e.g. when that is the computer.
-  func dealForDealer()
   /// Lets the computer play for someone whose phone is gone, until it is back.
   func setStandIn(for seat: UUID, _ isPlaying: Bool)
 }
 
 extension CardTablePlaying {
   var view: SeatView { snapshot.view }
+}
+
+/// How far the table screen of this phone is.
+struct ScreenProgress {
+  var isOpen = false {
+    didSet { if !isOpen { shown = nil } }
+  }
+  var shown: SeatView?
+
+  func hasShown(_ view: SeatView) -> Bool { !isOpen || shown == view }
 }
