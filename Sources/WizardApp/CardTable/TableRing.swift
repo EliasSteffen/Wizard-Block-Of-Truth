@@ -11,7 +11,7 @@ struct TableRing {
   /// How far the table is tilted away, in degrees.
   static let tableTilt: Double = 34
   /// What that leaves of the height of anything lying on it.
-  private static let foreshortening: CGFloat = 0.84
+  static let foreshortening: CGFloat = 0.84
   static let frameWidth: CGFloat = 8
 
   /// Picture, name, bet and won tricks, the same for everyone.

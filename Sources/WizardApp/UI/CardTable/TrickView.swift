@@ -82,20 +82,21 @@ struct TrickView: View {
       CGSize(width: point.x - ring.center.x, height: point.y - ring.center.y)
     }
     var start = CardPose(
-      offset: way(to: ring.hand(ofSeat: index)), scale: TableRingView.cardWidthInHand / ring.cardWidth, isUpright: true
+      offset: way(to: ring.hand(ofSeat: index)), scale: TableRingView.cardWidthInHand / ring.cardWidth,
+      stretch: 1 / TableRing.foreshortening
     )
     if index == 0 {
       let hand = handCenters[play.card].map { CGPoint(x: $0.x - tableFrame.minX, y: $0.y - tableFrame.minY) }
       start = CardPose(
         offset: way(to: hand ?? CGPoint(x: ring.center.x, y: tableFrame.height + 80)),
         scale: handCardWidth / ring.cardWidth,
-        isUpright: true
+        stretch: 1 / TableRing.foreshortening
       )
     }
     // The flight scales the card together with its distance from the center.
     let place = ring.cards[index].offset
     start.offset.width -= place.width * start.scale
-    start.offset.height -= place.height * start.scale
+    start.offset.height -= place.height * start.scale * start.stretch
 
     let end = players.firstIndex { $0.id == winner }.map {
       CardPose(offset: way(to: ring.wonTricks(ofSeat: $0)), scale: TableRing.wonCardWidth / ring.cardWidth)
@@ -109,15 +110,15 @@ struct CardPose {
   /// Seen from its place on the table.
   var offset = CGSize.zero
   var scale: CGFloat = 1
+  /// Makes a card that lies on the tilted table as high again as one held in a hand.
+  var stretch: CGFloat = 1
   var opacity: Double = 1
-  /// Held in a hand, although it lies on the table otherwise.
-  var isUpright = false
 }
 
 extension View {
   /// Tilted away like the table itself.
-  func lyingOnTheTable(_ isLying: Bool = true) -> some View {
-    rotation3DEffect(.degrees(isLying ? TableRing.tableTilt : 0), axis: (x: 1, y: 0, z: 0), perspective: 0.35)
+  func lyingOnTheTable() -> some View {
+    rotation3DEffect(.degrees(TableRing.tableTilt), axis: (x: 1, y: 0, z: 0), perspective: 0.35)
   }
 }
 
@@ -129,10 +130,7 @@ struct CardFlight: Transition {
   func body(content: Content, phase: TransitionPhase) -> some View {
     let pose = pose(in: phase)
     content
-      .rotation3DEffect(
-        .degrees(pose.isUpright ? -TableRing.tableTilt : 0), axis: (x: 1, y: 0, z: 0), perspective: 0.35
-      )
-      .scaleEffect(pose.scale)
+      .scaleEffect(x: pose.scale, y: pose.scale * pose.stretch)
       .opacity(pose.opacity)
       .offset(pose.offset)
   }
