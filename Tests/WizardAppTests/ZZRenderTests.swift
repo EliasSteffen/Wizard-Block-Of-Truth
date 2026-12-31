@@ -10,7 +10,7 @@ import XCTest
 @MainActor
 final class ZZRenderTests: XCTestCase {
   @Observable
-  private final class StillTable: CardTablePlaying {
+  final class StillTable: CardTablePlaying {
     let snapshot: TableSnapshot
     let isReady = true
     let refusal: String? = nil

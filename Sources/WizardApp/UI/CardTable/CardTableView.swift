@@ -97,7 +97,7 @@ struct CardTableView<Banner: View>: View {
             onExplain: explain
           )
           // Takes the space the rest leaves.
-          .frame(minHeight: isCompact ? 268 : 293, maxHeight: 440)
+          .frame(minHeight: isCompact ? 268 : presenter.scene == nil ? 293 : 320, maxHeight: 440)
           Group { notes }
             .fixedSize(horizontal: false, vertical: true)
         }

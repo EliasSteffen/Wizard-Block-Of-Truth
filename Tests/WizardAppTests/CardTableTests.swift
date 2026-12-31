@@ -388,7 +388,7 @@ final class CardTableTests: XCTestCase {
   func testEveryoneAndTheirCardsFitAroundTheTable() {
     let phones: [(CGSize, Bool)] = [
       (CGSize(width: 343, height: 268), true), (CGSize(width: 343, height: 330), true),
-      (CGSize(width: 361, height: 293), false), (CGSize(width: 361, height: 377), false),
+      (CGSize(width: 361, height: 320), false), (CGSize(width: 361, height: 377), false),
       (CGSize(width: 408, height: 440), false), (CGSize(width: 460, height: 440), false),
     ]
     for (size, isCompact) in phones {
@@ -399,7 +399,7 @@ final class CardTableTests: XCTestCase {
           CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height)
             .insetBy(dx: 0.5, dy: 0.5)
         }
-        let places = ring.seats.enumerated().map { rect($1, ring.size(ofSeat: $0)) } + ring.cards.map { rect($0, card) }
+        let places = ring.seats.map { rect($0, ring.seatSize) } + ring.cards.map { rect($0, card) }
         let place = "\(count) players on \(size)"
         XCTAssertGreaterThanOrEqual(ring.cardWidth, 36, place)
         for (index, first) in places.enumerated() {
@@ -439,6 +439,12 @@ final class CardTableTests: XCTestCase {
     XCTAssertEqual(picked.carried(to: table.view(for: me)).action(for: .play([card])), .play(card))
     try step(&table)
     XCTAssertEqual(picked.carried(to: table.view(for: me)), TableSelection(), "it has left the hand")
+  }
+
+  func testTheOwnSeatIsCalledYou() throws {
+    let (table, me) = try makeTable()
+    let view = table.view(for: me)
+    XCTAssertEqual(view.game.players.map { TableTexts.label(of: $0, in: view) }, ["You", "P1", "P2"])
   }
 
   func testEveryCardSaysWhatItIs() {

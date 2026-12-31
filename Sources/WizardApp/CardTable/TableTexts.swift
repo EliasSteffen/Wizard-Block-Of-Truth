@@ -8,6 +8,11 @@ enum TableTexts {
     view.game.players.first { $0.id == seat }?.name ?? AppText.string("UI.Common.EmptyValue", fallback: "—")
   }
 
+  /// "You" for the person holding this phone, otherwise the name.
+  static func label(of player: Player, in view: SeatView) -> String {
+    player.id == view.seat ? AppText.string("UI.GuestWaiting.You", fallback: "You") : player.name
+  }
+
   // MARK: - Cards
 
   static func name(of card: PlayingCard) -> String {
@@ -193,6 +198,14 @@ enum TableTexts {
   /// Swaps everybody at the table would see.
   static func swapNote(for view: SeatView) -> String? {
     if let exchange = view.lastTrick?.exchange, view.trick?.plays.isEmpty == true {
+      if exchange.seat == view.seat {
+        return AppText.format(
+          "UI.CardTable.Note.YourWitch",
+          fallback: "Witch: you took %1$@ and left %2$@.",
+          name(of: exchange.took),
+          name(of: exchange.gave)
+        )
+      }
       return AppText.format(
         "UI.CardTable.Note.Witch",
         fallback: "Witch: %1$@ took %2$@ and left %3$@.",
@@ -202,6 +215,11 @@ enum TableTexts {
       )
     }
     if let swap = view.werewolfSwap, view.lastTrick == nil {
+      if swap.seat == view.seat {
+        return AppText.format(
+          "UI.CardTable.Note.YourWerewolf", fallback: "You swapped the Werewolf for %@.", name(of: swap.took)
+        )
+      }
       return AppText.format(
         "UI.CardTable.Note.Werewolf",
         fallback: "%1$@ swapped the Werewolf for %2$@.",

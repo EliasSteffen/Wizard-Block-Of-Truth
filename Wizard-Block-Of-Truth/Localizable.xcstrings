@@ -2387,6 +2387,38 @@
         }
       }
     },
+    "UI.CardTable.Note.YourWerewolf" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast den Werwolf gegen %@ getauscht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You swapped the Werewolf for %@."
+          }
+        }
+      }
+    },
+    "UI.CardTable.Note.YourWitch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hexe: Du nimmst %1$@ und legst %2$@ hin."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Witch: you took %1$@ and left %2$@."
+          }
+        }
+      }
+    },
     "UI.CardTable.PassCard" : {
       "localizations" : {
         "de" : {

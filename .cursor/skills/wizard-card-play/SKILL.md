@@ -74,7 +74,8 @@ compiler leads through it. Tests: the rule in `SpecialCardTests`; `SimulationTes
 
 - The screen lags behind the table on purpose. Take cards and won tricks from `TrickPresenter` (`scene`, `wonTricks`), not
   from `SeatView`, or the result shows before the last card has landed. Nobody plays while `isBehind`.
-- Everyone sits around the table, the own seat at the bottom, play goes clockwise. The seat whose turn it is glows. Sizes
+- Everyone sits around the table, the own seat at the bottom, play goes clockwise. The own seat looks like the
+  others and is called "You" (`TableTexts.label`), because a host without a name is just "Host". The seat whose turn it is glows. Sizes
   and places come from `TableRing`; its test checks that nothing overlaps from two to six players.
 - `TableRingView` stays the same view for the whole round. Put into another branch it loses its state and the cards
   appear without their flight.

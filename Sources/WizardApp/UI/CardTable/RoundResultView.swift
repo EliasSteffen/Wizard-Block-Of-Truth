@@ -21,10 +21,17 @@ struct RoundResultView: View {
 
   private func row(_ standing: Standing, entry: RoundEntry) -> some View {
     let points = (try? entry.pointsDelta()) ?? 0
+    let name = TableTexts.label(of: standing.player, in: view)
     return HStack(spacing: 12) {
-      PlayerBadge(player: standing.player, players: view.game.players, size: 40, isLeader: standing.place == 1)
+      PlayerBadge(
+        player: standing.player,
+        players: view.game.players,
+        name: name,
+        size: 40,
+        isLeader: standing.place == 1
+      )
       VStack(alignment: .leading, spacing: 2) {
-        Text(verbatim: standing.player.name)
+        Text(verbatim: name)
           .font(.headline)
           .foregroundStyle(WizardColor.text)
           .lineLimit(1)

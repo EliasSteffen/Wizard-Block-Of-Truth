@@ -11,36 +11,35 @@ struct SeatTile: View {
   /// Tricks won in this round; `nil` as long as nobody has any.
   let wonTricks: Int?
   let isTurn: Bool
-  /// The own seat is flat: picture on the left, the rest next to it.
-  let isOwn: Bool
+  /// Picture and name side by side.
   let isCompact: Bool
 
   @Environment(\.locale) private var locale
 
+  private var name: String { TableTexts.label(of: player, in: view) }
   private var bet: Int? { view.round?.entries[player.id]?.bet }
 
   var body: some View {
-    let layout = isOwn ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(spacing: 1))
-    layout {
-      PlayerBadge(
-        player: player,
-        players: view.game.players,
-        size: isOwn || isCompact ? 28 : 34,
-        isDealer: view.round?.dealer == player.id
-      )
-      .overlay(alignment: .topTrailing) { presenceMark }
-      VStack(alignment: isOwn ? .leading : .center, spacing: 0) {
-        Text(verbatim: player.name)
+    let header = isCompact ? AnyLayout(HStackLayout(spacing: 4)) : AnyLayout(VStackLayout(spacing: 1))
+    VStack(spacing: 0) {
+      header {
+        PlayerBadge(
+          player: player,
+          players: view.game.players,
+          name: name,
+          size: isCompact ? 22 : 34,
+          isDealer: view.round?.dealer == player.id
+        )
+        .overlay(alignment: .topTrailing) { presenceMark }
+        Text(verbatim: name)
           .font(.caption.weight(.semibold))
           .foregroundStyle(WizardColor.text)
-        let numbers = isOwn
-          ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-          : AnyLayout(VStackLayout(spacing: -2))
-        if view.seats[player.id]?.hasBet == true {
-          numbers {
-            betLabel
-            if let wonTricks { wonLabel(wonTricks) }
-          }
+      }
+      if view.seats[player.id]?.hasBet == true {
+        betLabel
+        if let wonTricks {
+          wonLabel(wonTricks)
+            .padding(.top, -2)
         }
       }
     }
@@ -114,7 +113,7 @@ struct SeatTile: View {
   }
 
   private var spoken: String {
-    var parts = [player.name]
+    var parts = [name]
     switch presence {
     case .away:
       parts.append(AppText.string("UI.MultiplayerLobby.Seat.PhoneOffline", fallback: "Phone offline"))

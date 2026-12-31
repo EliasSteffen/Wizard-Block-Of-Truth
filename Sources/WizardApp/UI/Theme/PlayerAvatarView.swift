@@ -36,6 +36,8 @@ struct PlayerAvatarView: View {
 struct PlayerBadge: View {
   let player: Player
   let players: [Player]
+  /// What stands next to it, if that isn't the player's name.
+  var name: String?
   var size: CGFloat = 44
   var isLeader = false
   var isDealer = false
@@ -45,7 +47,7 @@ struct PlayerBadge: View {
   var body: some View {
     PlayerAvatarView(
       appearance: profiles.appearance(of: player, among: players),
-      name: player.name,
+      name: name ?? player.name,
       size: size
     )
     .overlay(alignment: .top) {

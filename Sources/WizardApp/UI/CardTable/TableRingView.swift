@@ -40,8 +40,8 @@ struct TableRingView: View {
         centerpiece
           .position(ring.center)
         ForEach(Array(players.enumerated()), id: \.element.id) { index, player in
-          seat(player, isOwn: index == 0)
-            .frame(width: ring.size(ofSeat: index).width, height: ring.size(ofSeat: index).height)
+          seat(player)
+            .frame(width: ring.seatSize.width, height: ring.seatSize.height)
             .position(ring.seats[index])
         }
         // Above all seats, because the cards fly across them.
@@ -93,17 +93,16 @@ struct TableRingView: View {
     }
   }
 
-  private func seat(_ player: Player, isOwn: Bool) -> some View {
+  private func seat(_ player: Player) -> some View {
     Button {
       onTapPlayer(player.id)
     } label: {
       SeatTile(
         player: player,
         view: view,
-        presence: isOwn ? nil : snapshot.presence[player.id],
+        presence: player.id == view.seat ? nil : snapshot.presence[player.id],
         wonTricks: wonTricks?[player.id],
         isTurn: waitingFor.contains(player.id),
-        isOwn: isOwn,
         isCompact: isCompact
       )
     }
@@ -148,7 +147,7 @@ struct TableRingView: View {
       }
       .opacity(isLoser ? 0.5 : 1)
       .onTapGesture { tap(play.card) }
-      .accessibilityLabel(Text(verbatim: "\(player.name): \(TableTexts.name(of: play))"))
+      .accessibilityLabel(Text(verbatim: "\(TableTexts.label(of: player, in: view)): \(TableTexts.name(of: play))"))
       .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
       .accessibilityAction(.default) { tap(play.card) }
   }
