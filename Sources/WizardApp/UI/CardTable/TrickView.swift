@@ -85,7 +85,6 @@ struct TrickView: View {
   }
 
   private func card(_ play: PlayedCard, of player: Player) -> some View {
-    let isChoice = choices.contains(play.card)
     let isSelected = selection == play.card
     let isLoser = winner != nil && winner != player.id && choices.isEmpty
     return PlayedCardView(play: play, width: cardWidth)
