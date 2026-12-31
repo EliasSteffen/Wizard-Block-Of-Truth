@@ -131,7 +131,7 @@ final class ZZRenderTests: XCTestCase {
     try render("b", view(players: 4, round: 2, until: isPlaying), phone)
     try render("c", view(players: 6, round: 8, until: isPlaying), phone)
     let deal = try views(players: 4, round: 4, moves: 1) { if case .readyToDeal = $0.stage { true } else { false } }
-    try render("f", deal[0], phone, then: Array(repeating: (0.03, deal[1]), count: 16)), (0.5, deal[1]), (3, deal[1])])
+    try render("f", deal[0], phone, then: Array(repeating: (0.03, deal[1]), count: 16))
     let trick = try views(players: 4, round: 4, moves: 4) {
       if case .playing = $0.stage { $0.trick?.plays.isEmpty == true && $0.lastTrick != nil } else { false }
     }
